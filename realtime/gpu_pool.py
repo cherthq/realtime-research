@@ -44,8 +44,12 @@ class GPUWorkerPool:
             else None,
         }
 
-    async def acquire(self, session_id: str, image: Path):
+    async def acquire(self, session_id: str, image: Path, *, expected_worker=None):
         async with self.lock:
+            if expected_worker is not None and (
+                self.worker is not expected_worker or self.worker.closed
+            ):
+                raise RuntimeError("The journal-bound resident renderer changed")
             if self.owner is not None:
                 raise RuntimeError("GPU process already leased")
             self.owner = session_id

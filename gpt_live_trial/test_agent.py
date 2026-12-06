@@ -52,7 +52,9 @@ def test_each_new_voice_session_starts_with_the_chert_profile():
             event = json.loads(message)
             self.sent.append(event)
             if event["type"] == "session.start":
-                await self.events.put(json.dumps({"type": "session.started", "session": event["session"]}))
+                await self.events.put(
+                    json.dumps({"type": "session.started", "session": event["session"]})
+                )
             elif event["type"] == "session.close":
                 await self.events.put('{"type":"session.closed"}')
 
@@ -72,7 +74,9 @@ def test_each_new_voice_session_starts_with_the_chert_profile():
         for _ in range(2):
             socket = Socket()
             agent = LiveAgent(settings, Sink())
-            with patch("gpt_live_trial.agent.connect", new=AsyncMock(return_value=socket)):
+            with patch(
+                "gpt_live_trial.agent.connect", new=AsyncMock(return_value=socket)
+            ):
                 await agent.start()
                 try:
                     first = socket.sent[0]
@@ -110,6 +114,7 @@ def test_real_interrupt_and_backchannel_have_different_effects():
     async def scenario():
         sink = Sink()
         agent = LiveAgent(None, sink)
+        agent.send = AsyncMock()
         await agent._audio(block(True))
         for start, text in [(200, "mm"), (400, "-hm")]:
             await agent._caller(dict(start_ms=start, end_ms=start + 200, delta=text))

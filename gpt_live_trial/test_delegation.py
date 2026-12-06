@@ -14,6 +14,14 @@ from gpt_live_trial.delegation import LiveTools
 from gpt_live_trial.knowledge import retrieve
 
 
+def spoken_updates(tools):
+    return [
+        call.kwargs["content"]
+        for call in tools.agent.send.await_args_list
+        if call.args[0] == "session.commentary.append"
+    ]
+
+
 def test_local_documents_have_grounded_answers_and_no_match():
     for query, expected, file in (
         ("waiting queue claim seconds", "30 seconds", "README.md"),
@@ -42,6 +50,38 @@ def make_tools():
     return tools
 
 
+def test_progress_covers_slow_selection_and_does_not_claim_a_web_search():
+    async def run():
+        tools = make_tools()
+        tools.progress_delay = 0.001
+        try:
+
+            async def route(context):
+                assert (
+                    context["recent_reply_delivery"][0]["delivery"]
+                    == "server_published_not_confirmed_heard"
+                )
+                await asyncio.sleep(0.02)
+                return []
+
+            ledger = tools.agent.sink.transcripts
+            ledger.begin("a", 2)
+            ledger.cue("a", 0, "A prior reply.")
+            ledger.published(2, 48000)
+            tools.route = route
+            tools.dispatch(
+                {"offset_ms": 6000, "delegation": {"id": "d1", "target": "client"}}
+            )
+            await tools.task
+            updates = spoken_updates(tools)
+            assert len([u for u in updates if "before selecting a tool" in u]) == 1
+            assert tools.counts["progress_sent"] == 1
+        finally:
+            await tools.close()
+
+    asyncio.run(run())
+
+
 def test_verified_lookup_returns_once_and_cites_played_answer():
     async def scenario():
         tools = make_tools()
@@ -61,7 +101,7 @@ def test_verified_lookup_returns_once_and_cites_played_answer():
                 == "When is that game coming out?"
             )
             tools.search.search.assert_awaited_once()
-            tools.agent.send.assert_awaited_once()
+            assert len(spoken_updates(tools)) == 1
             assert "Out today." in tools.agent.send.await_args.kwargs["content"]
             ledger = tools.agent.sink.transcripts
             ledger.begin("reply", 1)
@@ -84,9 +124,7 @@ def test_failed_search_has_no_evidence_or_source():
             tools.route = AsyncMock(return_value=[("web", "release date")])
             tools.search.search = AsyncMock(return_value=SearchResult("timeout"))
             await tools._run("d1", 6000)
-            assert (
-                '"status": "timeout"' in tools.agent.send.await_args.kwargs["content"]
-            )
+            assert "timeout" in tools.agent.send.await_args.kwargs["content"]
             assert (
                 not tools.pending_sources
                 and tools.agent.sink.transcripts.lookup_state == "idle"
@@ -109,7 +147,7 @@ def test_query_superseded_during_search_does_not_speak_old_result():
 
             tools.search.search = search
             await tools._run("d1", 6000)
-            tools.agent.send.assert_not_awaited()
+            assert spoken_updates(tools) == []
             assert (
                 not tools.pending_sources
                 and tools.agent.sink.transcripts.lookup_state == "idle"

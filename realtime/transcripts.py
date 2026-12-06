@@ -91,6 +91,8 @@ class TranscriptLedger:
                 cues=[],
                 total=None,
                 played=0,
+                published=0,
+                published_text="",
                 order=self.revision,
             )
             while len(self.rows) > 200:
@@ -126,6 +128,45 @@ class TranscriptLedger:
             return
         row["cues"].append((max(0, int(sample)), cumulative_text))
         self.advance(row["epoch"], row["played"])
+        self.published(row["epoch"], row["published"])
+
+    def published(self, epoch, samples):
+        """Source publication is usable context, never proof the caller heard it."""
+        if self.closed:
+            return
+        for row in self.rows.values():
+            if (
+                row["speaker"] != "assistant"
+                or row["epoch"] != epoch
+                or row["state"] == "interrupted"
+            ):
+                continue
+            row["published"] = max(row["published"], samples)
+            for position, value in row["cues"]:
+                if 0 <= position <= row["published"] and row["published"] > 0:
+                    row["published_text"] = value
+
+    def delivery_context(self, limit=3):
+        result = []
+        for row in self.rows.values():
+            if row["speaker"] != "assistant":
+                continue
+            # Cancelled output only retains confirmed text. Never feed an
+            # unpublished/cancelled suffix to a later lookup as established fact.
+            confirmed = row["text"]
+            text = confirmed or (
+                row["published_text"] if row["state"] != "interrupted" else ""
+            )
+            if text:
+                result.append(
+                    dict(
+                        text=text[-400:],
+                        delivery="client_playback_confirmed"
+                        if confirmed
+                        else "server_published_not_confirmed_heard",
+                    )
+                )
+        return result[-limit:]
 
     def finish(self, response_id, total):
         row = self.rows.get("assistant:" + response_id)

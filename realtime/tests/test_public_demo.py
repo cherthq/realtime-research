@@ -71,6 +71,13 @@ def test_public_gateway_keeps_server_secret_and_blocks_admin_routes():
         assert client.get("/api/avatars/call11/image").status_code == 404
         assert client.get("/api/avatars/ref01/image").status_code == 404
         assert client.get("/realtime/.env").status_code == 404
+        assert client.get("/api/facetime/byor/health").status_code == 404
+        assert (
+            client.post(
+                "/api/facetime/byor/prepare", headers={"Origin": origin}, json={}
+            ).status_code
+            == 404
+        )
         assert (
             client.get("/api/health", headers={"Host": "evil.example"}).status_code
             == 400

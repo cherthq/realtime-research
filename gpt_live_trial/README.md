@@ -8,7 +8,7 @@ GPT-Live can delegate a question to Chert while the audio stream continues. Cher
 
 Enable webcam and internet lookups with `CAMERA_VISION=true` and `WEB_SEARCH_ENABLED=true` in the backend environment. The caller must share a camera for visual questions. Document retrieval uses the repository files locally and requires no vector database. The ElevenLabs voice settings apply to the control.
 
-Every new GPT-Live session receives the same [Chert profile](profile.py), regardless of the selected portrait. The profile covers the avatar's name, what the company builds, and which model powers this call. Its product facts come from [Chert's website](https://chert.dev/).
+The default gallery uses the [Chert profile](profile.py), covering the avatar's name, the company and the model powering the call. Its product facts come from [Chert's website](https://chert.dev/). Named [SDK characters](../facetime/README.md#character-selection-through-the-sdk) instead pin their own image, personality and supported voice for each call while retaining the shared conversation, camera and lookup rules.
 
 ## Run on a prepared Chert host
 
@@ -34,9 +34,40 @@ Use the same portrait, microphone and prompts on both sites. Try an ordinary que
 
 Run the local regression checks with `python -m pytest -q gpt_live_trial`. They cover microphone transcript grouping, silence at the speech boundary, brief pauses, explicit interruptions, and single-call admission across both sites.
 
+Private repair diagnostics (default off): `GPT_LIVE_VAD_SHADOW=true` records CPU
+caller-onset observations without cutting audio. It is not an echo or intent
+classifier. `GPT_LIVE_BOUND_OUTPUT_RECOVERY=true` makes a cancellation quarantine
+exceeding five seconds fail visibly with a reconnect instruction; it never uses
+the deadline as permission to resume. The existing quiet-gap release remains
+unverified. Neither flag repairs native FaceTime buffers. See the
+[repair results](../docs/avatar-experiment-log.md)
+before enabling either in an isolated trial. Install the pinned app requirements
+for the optional WebRTC VAD dependency. A POSIX cache-permission test requires Linux.
+
+The optional backend setting `GPT_LIVE_PRESERVE_PAUSES=true` enables a private
+continuous-PCM experiment. It prevents partial avatar chunks from inserting
+silence at a soft speech pause, but the H100 comparison increased first-output
+delay. It is **off by default and not promoted to the demo**. See the
+[continuity experiment](../docs/avatar-experiment-log.md) before enabling it;
+this is not a latency or handset lip-sync fix.
+
 The [experiment log](../docs/avatar-experiment-log.md) records the browser replay results, timing measurements and open issues. To call this preview from an iPhone, follow the [FaceTime setup guide](../facetime/README.md).
 
 OpenAI documents the session and continuous audio event format in its [GPT-Live guide](https://developers.openai.com/api/docs/guides/live) and [WebSocket audio guide](https://developers.openai.com/api/docs/guides/voice-websockets).
+
+## Microphone upload timing
+
+Uploads preserve caller samples and split them into at most 20 ms packets. The
+input pacer allows only 40 ms of burst credit and at most 1.05x catch-up, so a
+queued batch cannot drain immediately after a transport delay. Normal realtime
+capture continues during avatar speech and interruption.
+
+Voice diagnostics include scalar pacing waits, the largest one-second upload
+window, send gaps and a sanitized provider error code. These are transport
+measurements, not response latency or evidence that every word was heard. An
+active provider failure still stops the call; rejected audio is not silently
+replayed in a new conversation. The private validation status is recorded in
+the [V1 progress log](../docs/avatar-experiment-log.md).
 
 ## Warm call startup
 

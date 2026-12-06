@@ -39,8 +39,9 @@ def atomic_json(path, value):
 
 
 class CallLogs:
-    def __init__(self, root: Path, secret: str):
+    def __init__(self, root: Path, secret: str, *, owner: str = "default"):
         self.root, self.secret = root, secret
+        self.owner = owner
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.db = root / "calls.sqlite3"
         with self.connect() as db:
@@ -48,7 +49,16 @@ class CallLogs:
                 "CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, started TEXT, source TEXT, status TEXT, duration REAL, version TEXT, error TEXT)"
             )
             db.execute(
-                "UPDATE calls SET status='interrupted', error='Service restarted before recording finished' WHERE status IN ('recording','processing')"
+                "CREATE TABLE IF NOT EXISTS call_owners (id TEXT PRIMARY KEY, owner TEXT NOT NULL)"
+            )
+            # Legacy calls belonged to the single-process default owner.
+            db.execute(
+                "INSERT OR IGNORE INTO call_owners SELECT id,'default' FROM calls"
+            )
+            db.execute(
+                "UPDATE calls SET status='interrupted', error='Service restarted before recording finished' "
+                "WHERE status IN ('recording','processing') AND id IN (SELECT id FROM call_owners WHERE owner=?)",
+                (owner,),
             )
         os.chmod(self.db, 0o600)
 
@@ -68,6 +78,7 @@ class CallLogs:
                 "INSERT INTO calls VALUES (?,?,?,?,?,?,?)",
                 (ident, utc(), source, "recording", 0, version, None),
             )
+            db.execute("INSERT INTO call_owners VALUES (?,?)", (ident, self.owner))
         return folder
 
     def update(self, ident, status, duration, error=None, source=None):

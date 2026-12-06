@@ -28,6 +28,13 @@ class Backend:
         return {"host_peak_rss_bytes": 123456, "scope": "synthetic test fixture"}
 
     def generate(self, audio, cancelled):
+        if audio.response_id == "configuration-check":
+            # AvatarForever's adapter requires future context even for silent
+            # preparation. The IPC envelope alone allows empty lookahead.
+            if len(audio.lookahead) != LOOKAHEAD_SAMPLES or np.any(audio.lookahead):
+                raise ValueError("Configuration preparation lost silent lookahead")
+            if np.any(audio.pcm):
+                raise ValueError("Configuration preparation must be silent")
         if audio.response_id == "lookahead":
             if len(audio.lookahead) != LOOKAHEAD_SAMPLES or not np.all(
                 audio.lookahead == 7

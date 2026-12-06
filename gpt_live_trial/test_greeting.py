@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 from unittest.mock import AsyncMock
 
 import numpy as np
@@ -14,8 +15,9 @@ from realtime.contracts import FRAME_SAMPLES
 def clip():
     # A different value per native video frame makes sample loss/reordering visible.
     pcm = np.repeat(np.arange(1, 81, dtype=np.int16), FRAME_SAMPLES)
-    return GreetingClip(pcm, ((1000, "Hi, I'm Chert."),
-                             (len(pcm), greeting_text(True))))
+    return GreetingClip(
+        pcm, ((1000, "Hi, I'm Chert."), (len(pcm), greeting_text(True)))
+    )
 
 
 def agent(sink=None):
@@ -33,12 +35,18 @@ def test_cache_integrity_and_invalidation(tmp_path):
     greeting = clip()
     path = cache.save(descriptor, greeting.pcm, greeting.cues)
     assert np.array_equal(cache.load(descriptor).pcm, greeting.pcm)
-    assert path.stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":
+        assert path.stat().st_mode & 0o777 == 0o600
     for field in ("model", "voice", "instructions_sha256", "text", "rate", "version"):
         assert cache.load({**descriptor, field: "changed"}) is None
     original = json.loads(path.read_text())
-    for change in ({"sha256": "bad"}, {"pcm": "!"}, {"cues": [[-1, "bad"]]},
-                   {"cues": [[0, "Missing the notice"]]}, {"identity": {}}):
+    for change in (
+        {"sha256": "bad"},
+        {"pcm": "!"},
+        {"cues": [[-1, "bad"]]},
+        {"cues": [[0, "Missing the notice"]]},
+        {"identity": {}},
+    ):
         path.write_text(json.dumps({**original, **change}))
         assert cache.load(descriptor) is None
     path.write_bytes(b"x" * 2_000_001)
@@ -78,6 +86,7 @@ def test_cached_pcm_preserves_continuous_video_history_and_exact_sample_order():
         assert not voice.cached_greeting and voice.segment == "gpt-live-2"
         assert voice.words == "Live answer"
         assert voice.sink.begins == 2
+
     asyncio.run(run())
 
 
@@ -94,11 +103,15 @@ def test_model_output_cannot_overwrite_cached_audio_and_caller_can_interrupt():
         await voice._caller(dict(start_ms=100, end_ms=400, delta="Tell me about this"))
         assert not voice.cached_greeting and voice.sink.cuts == 1
         assert voice.sink.buffer.epoch != old_epoch and not voice.sink.buffer.active
-        assert voice.sink.transcripts.rows["assistant:cached-greeting"]["state"] == "interrupted"
+        assert (
+            voice.sink.transcripts.rows["assistant:cached-greeting"]["state"]
+            == "interrupted"
+        )
         await voice._audio(block(True))
         assert voice.sink.begins == 2 and voice.segment == "gpt-live-2"
         await voice.greet()
         assert voice.sink.begins == 2  # late bridge retry cannot replay opening
+
     asyncio.run(run())
 
 
@@ -122,4 +135,19 @@ def test_caller_first_cache_miss_and_failed_context_send():
         except RuntimeError:
             pass
         assert not voice.greeted and not voice.sink.buffer.active
+
+    asyncio.run(run())
+
+
+def test_named_character_greeting_does_not_override_persona_identity():
+    async def run():
+        voice = agent()
+        voice.named_character = True
+        voice.greeting_clip = None
+        await voice.greet()
+        content = voice.send.call_args.kwargs["content"]
+        assert "I'm Chert" not in content
+        assert "Hi, good to see you." in content
+        assert "This call is recorded." in content
+
     asyncio.run(run())

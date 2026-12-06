@@ -26,6 +26,7 @@ from .config import ROOT, Settings, settings
 from .contracts import HEIGHT, WIDTH, FPS, PUBLISH_FPS
 from .gpu_pool import GPUWorkerPool
 from .start_receipts import StartReceipts
+from .release import source_release
 from .worker import DemoWorker, delete_room, room_token
 from .voices import VoicePreparationError, VoiceService
 from .voices import digest, save_json
@@ -39,6 +40,7 @@ class Session:
     avatar_id: str
     worker: DemoWorker
     created: float = field(default_factory=time.monotonic)
+    call_started: float | None = None
     ended: bool = False
     end_reason: str | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -68,14 +70,21 @@ class SessionManager:
         self.active: str | None = None
         self.lock = asyncio.Lock()
         self.gpu_pool = GPUWorkerPool(config)
+        # Opt-in durable call owners can fence all callers at reservation time.
+        # The hook must be synchronous and must not allocate resources.
+        self.admission_guard = None
 
     async def create(
         self,
         avatar_id: str,
         voice_selection: dict | None = None,
         model_id: str = "mock",
+        *,
+        on_reserved=None,
     ):
         async with self.lock:
+            if self.admission_guard:
+                self.admission_guard()
             if self.active is not None:
                 raise HTTPException(409, "The demo is busy. End the active call first.")
             sid = secrets.token_hex(12)
@@ -103,6 +112,10 @@ class SessionManager:
                 if self.sessions[old_id].ended:
                     del self.sessions[old_id]
         try:
+            # Persist external operation ownership before any renderer/voice/room
+            # preparation. A failed hook follows the same bounded teardown path.
+            if on_reserved is not None:
+                on_reserved(session)
             if model_id == "mock":
                 await self.gpu_pool.close()
             timeout = (
@@ -143,9 +156,10 @@ class SessionManager:
                 # second outer timeout could release the lease while they drain.
                 await session.worker.close()
             finally:
-                await asyncio.wait_for(
-                    delete_room(self.config, session.worker.room_name), timeout=5
-                )
+                if getattr(session.worker, "owns_room", True):
+                    await asyncio.wait_for(
+                        delete_room(self.config, session.worker.room_name), timeout=5
+                    )
         except Exception as exc:
             session.final_metrics["cleanup_error"] = type(exc).__name__
             raise
@@ -192,7 +206,16 @@ class SessionManager:
                 worker = session.worker
                 if worker.status == "preparing":
                     continue  # startup has its own bounded deadline
-                age = time.monotonic() - session.created
+                now = time.monotonic()
+                if worker.connected_user and session.call_started is None:
+                    session.call_started = now
+                # Queueing and renderer setup do not consume the caller's time.
+                # Never reset this clock after an interruption or reconnection.
+                age = (
+                    now - session.call_started
+                    if session.call_started is not None
+                    else 0
+                )
                 abandoned = (
                     not worker.connected_user
                     and time.monotonic() - worker.last_presence
@@ -246,6 +269,10 @@ def create_app(config: Settings = settings) -> FastAPI:
     manager = SessionManager(config, catalog)
     start_receipts = StartReceipts()
     access = DemoAccess(config.demo_access_token.get_secret_value())
+    # Build TLS configuration once during app setup and reuse the connection.
+    # Constructing AsyncClient inside a health request synchronously loads CA
+    # certificates on the same event loop that feeds realtime audio/video.
+    health_client = httpx.AsyncClient(timeout=2)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -253,6 +280,7 @@ def create_app(config: Settings = settings) -> FastAPI:
         yield
         cleanup.cancel()
         await asyncio.gather(cleanup, return_exceptions=True)
+        await health_client.aclose()
         await start_receipts.close()
         for session in list(manager.sessions.values()):
             if not session.ended or (
@@ -341,8 +369,7 @@ def create_app(config: Settings = settings) -> FastAPI:
             "ws://", "http://"
         )
         try:
-            async with httpx.AsyncClient(timeout=2) as client:
-                livekit = (await client.get(url)).status_code == 200
+            livekit = (await health_client.get(url)).status_code == 200
         except httpx.HTTPError:
             livekit = False
         gpu = manager.gpu_pool.snapshot()
@@ -353,6 +380,7 @@ def create_app(config: Settings = settings) -> FastAPI:
             ui_asset = match.group(1) if match else None
         return {
             "status": "ok",
+            "release": source_release(),
             "geometry": {
                 "width": WIDTH,
                 "height": HEIGHT,
@@ -558,6 +586,13 @@ def create_app(config: Settings = settings) -> FastAPI:
     @app.get("/api/sessions/{sid}")
     async def get_session(session: Session = Depends(own)):
         return session.public()
+
+    @app.get("/api/sessions/{sid}/control")
+    async def get_control(session: Session = Depends(own)):
+        return {
+            "cancel_epoch": session.worker.playback.cancel_epoch,
+            "ended": session.ended,
+        }
 
     @app.delete("/api/sessions/{sid}")
     async def end(session: Session = Depends(own)):

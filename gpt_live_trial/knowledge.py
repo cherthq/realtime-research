@@ -27,6 +27,34 @@ STOP = set(
 PUBLIC = "https://github.com/cherthq/realtime-research/blob/main/"
 
 
+def local_document_query(text):
+    """Bypass the model router only for a single, explicit demo-doc question."""
+    query = text.strip()
+    lower = query.lower()
+    if not query or len(query) > 400:
+        return None
+    # Mixed requests, private recall and camera/current-world questions still use
+    # the full router. Do not send caller context to the web as a shortcut.
+    if re.search(
+        r"\b(?:and|also|then|camera|webcam|screen|holding|showing|internet|web|news|today|latest|remember|said|say|mentioned)\b",
+        lower,
+    ):
+        return None
+    scoped = re.search(
+        r"\b(?:chert|this demo|the demo|waiting queue|portrait gallery)\b", lower
+    )
+    topic = re.search(
+        r"\b(?:queue|portraits?|gallery|call limit|time limit|session limit|claim|simultaneous|frame rate|fps)\b",
+        lower,
+    )
+    capacity = re.search(
+        r"\b(?:how many|number of|maximum)\s+(?:people|users|callers|calls)\b"
+        r"|\b(?:at (?:the )?same time|concurrent (?:calls|users|callers))\b",
+        lower,
+    )
+    return query if scoped and (topic or capacity) else None
+
+
 @lru_cache(maxsize=1)
 def index():
     db = sqlite3.connect(":memory:")
@@ -73,5 +101,5 @@ def retrieve(query):
         return SearchResult("no_matching_documents")
     links = {path: {"url": PUBLIC + path, "title": label} for label, _, path in rows}
     return SearchResult(
-        "ok", "\n".join(body for _, body, _ in rows)[:2600], tuple(links.values())
+        "ok", "\n\n".join(body for _, body, _ in rows)[:2600], tuple(links.values())
     )

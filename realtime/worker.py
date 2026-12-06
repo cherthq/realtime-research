@@ -38,7 +38,12 @@ from .startup import StartupTrace, start_parallel
 
 
 def room_token(
-    settings: Settings, room: str, identity: str, *, worker: bool = False
+    settings: Settings,
+    room: str,
+    identity: str,
+    *,
+    worker: bool = False,
+    agent: bool = False,
 ) -> str:
     return (
         api.AccessToken(
@@ -51,6 +56,7 @@ def room_token(
             api.VideoGrants(
                 room_join=True,
                 room=room,
+                agent=agent,
                 can_publish=True,
                 can_subscribe=True,
                 can_publish_data=worker,
@@ -81,7 +87,14 @@ class DemoWorker:
         self.startup_task = None
         self.parallel_startup = False
         self.room_name = f"chert-{session_id}"
+        self.owns_room = True
+        self.caller_identity = "browser"
+        self.publisher_identity = "avatar"
+        self.publisher_is_agent = False
         self.settings = settings
+        self.publish_video = True
+        self.caller_video_enabled = settings.camera_vision
+        self.video_max_bitrate = 1_600_000
         self.catalog = catalog
         self.model_id = model_id
         self.continuous_motion = (
@@ -91,6 +104,7 @@ class DemoWorker:
             ContinuousRunner(self) if self.continuous_motion else None
         )
         self.gpu_pool = gpu_pool
+        self.expected_gpu = None
         self.renderer = (
             MockRenderer(catalog.image(avatar_id)) if model_id == "mock" else None
         )
@@ -130,6 +144,9 @@ class DemoWorker:
         self.frame_hashes: set[bytes] = set()
         self.generation_seconds = 0.0
         self.control_task = None
+        from .cancel_control import CancelControl
+
+        self.cancel_control = CancelControl()
         self.caption_task = None
         self.held_frames = 0
         self.idle_motion_frames = 0
@@ -148,6 +165,7 @@ class DemoWorker:
         )
         self.playback = PlaybackLedger()
         self.transcripts = TranscriptLedger()
+        self.call_overlay = None
         self.camera = CameraInput()
         self.state_changed = asyncio.Event()
         self.room = rtc.Room()
@@ -170,8 +188,10 @@ class DemoWorker:
                 video_queue_size_ms=80,
             )
         )
+        self.video.on_capture = self._paired_capture
         self.media_task: asyncio.Task | None = None
         self.mic_tasks: set[asyncio.Task] = set()
+        self.mic_ingress = None
         self.closed = False
         self._closing: asyncio.Task | None = None
         self.connected_user = False
@@ -217,7 +237,13 @@ class DemoWorker:
     async def _prepare_renderer(self):
         if self.gpu_pool:
             self.gpu = await self.gpu_pool.acquire(
-                self.id, self.catalog.image(self.avatar_id)
+                self.id,
+                self.catalog.image(self.avatar_id),
+                **(
+                    {"expected_worker": self.expected_gpu}
+                    if self.expected_gpu is not None
+                    else {}
+                ),
             )
         elif self.gpu:
             await self.gpu.start()
@@ -225,19 +251,42 @@ class DemoWorker:
             if self.settings.avatar_idle_motion and not self.continuous_motion:
                 await self.gpu.prepare_idle(self.catalog.image(self.avatar_id))
 
+    def _paired_capture(self, frame, epoch, valid):
+        if valid:
+            position = getattr(frame, "playback_position", (epoch, 0, False))[1]
+            self.transcripts.published(epoch, position)
+        trace = getattr(self.voice, "conversation_timing", None)
+        if trace and valid and getattr(frame, "playback_audible", False):
+            trace.published(
+                epoch, self.first_chunk_started_at, self.first_chunk_decoded_at
+            )
+
     async def _connect_media(self):
         self.last_presence = time.monotonic()
+        if getattr(self, "paired_handoff", None):
+            from .paired_handoff import activate_handoff
+
+            await activate_handoff(self)
+
+        @self.room.on("data_received")
+        def control_receipt(packet):
+            if (
+                packet.topic == "chert-control"
+                and packet.participant is not None
+                and packet.participant.identity == self.caller_identity
+            ):
+                self.cancel_control.receive(packet.data)
 
         @self.room.on("participant_connected")
         def joined(participant):
-            if participant.identity == "browser":
+            if participant.identity == self.caller_identity:
                 self.connected_user = True
                 self.startup.mark("caller_connected")
                 self.last_presence = time.monotonic()
 
         @self.room.on("participant_disconnected")
         def left(participant):
-            if participant.identity == "browser":
+            if participant.identity == self.caller_identity:
                 self.camera.clear()
                 self.connected_user = False
                 self.last_presence = time.monotonic()
@@ -245,7 +294,7 @@ class DemoWorker:
         @self.room.on("track_subscribed")
         def subscribed(track, publication, participant):
             if (
-                participant.identity == "browser"
+                participant.identity == self.caller_identity
                 and track.kind == rtc.TrackKind.KIND_AUDIO
             ):
                 task = asyncio.create_task(self._microphone(track))
@@ -253,8 +302,8 @@ class DemoWorker:
                 task.add_done_callback(self._mic_done)
             elif (
                 self.voice
-                and self.settings.camera_vision
-                and participant.identity == "browser"
+                and self.caller_video_enabled
+                and participant.identity == self.caller_identity
                 and publication.source == rtc.TrackSource.SOURCE_CAMERA
                 and track.kind == rtc.TrackKind.KIND_VIDEO
             ):
@@ -263,7 +312,7 @@ class DemoWorker:
         @self.room.on("track_unsubscribed")
         def unsubscribed(track, publication, participant):
             if (
-                participant.identity == "browser"
+                participant.identity == self.caller_identity
                 and publication.sid == self.camera.track_sid
             ):
                 self.camera.clear()
@@ -271,7 +320,7 @@ class DemoWorker:
         @self.room.on("track_muted")
         def muted(publication, participant):
             if (
-                participant.identity == "browser"
+                participant.identity == self.caller_identity
                 and publication.sid == self.camera.track_sid
             ):
                 self.camera.clear()
@@ -280,8 +329,8 @@ class DemoWorker:
         def unmuted(publication, participant):
             if (
                 self.voice
-                and self.settings.camera_vision
-                and participant.identity == "browser"
+                and self.caller_video_enabled
+                and participant.identity == self.caller_identity
                 and publication.source == rtc.TrackSource.SOURCE_CAMERA
                 and publication.track
             ):
@@ -289,24 +338,35 @@ class DemoWorker:
 
         await self.room.connect(
             self.settings.livekit_url,
-            room_token(self.settings, self.room_name, "avatar", worker=True),
+            room_token(
+                self.settings,
+                self.room_name,
+                self.publisher_identity,
+                worker=True,
+                agent=self.publisher_is_agent,
+            ),
             options=rtc.RoomOptions(connect_timeout=10, single_peer_connection=False),
         )
-        self.connected_user = "browser" in self.room.remote_participants
-        video = rtc.LocalVideoTrack.create_video_track("avatar-video", self.video)
+        self.connected_user = self.caller_identity in self.room.remote_participants
+        if getattr(self, "paired_handoff", None):
+            # CLI owns the sole outbound tracks; this room connection consumes
+            # caller mic/camera and keeps the existing scoped session lifecycle.
+            return
         audio = rtc.LocalAudioTrack.create_audio_track("avatar-audio", self.audio)
-        await self.room.local_participant.publish_track(
-            video,
-            rtc.TrackPublishOptions(
-                source=rtc.TrackSource.SOURCE_CAMERA,
-                stream="avatar",
-                simulcast=False,
-                frame_metadata_features=[rtc.FrameMetadataFeature.FMF_FRAME_ID],
-                video_encoding=rtc.VideoEncoding(
-                    max_framerate=PUBLISH_FPS, max_bitrate=1_600_000
+        if self.publish_video:
+            video = rtc.LocalVideoTrack.create_video_track("avatar-video", self.video)
+            await self.room.local_participant.publish_track(
+                video,
+                rtc.TrackPublishOptions(
+                    source=rtc.TrackSource.SOURCE_CAMERA,
+                    stream="avatar",
+                    simulcast=False,
+                    frame_metadata_features=[rtc.FrameMetadataFeature.FMF_FRAME_ID],
+                    video_encoding=rtc.VideoEncoding(
+                        max_framerate=PUBLISH_FPS, max_bitrate=self.video_max_bitrate
+                    ),
                 ),
-            ),
-        )
+            )
         await self.room.local_participant.publish_track(
             audio,
             rtc.TrackPublishOptions(
@@ -349,7 +409,7 @@ class DemoWorker:
                             self.room.local_participant.publish_data(
                                 encoded,
                                 reliable=True,
-                                destination_identities=["browser"],
+                                destination_identities=[self.caller_identity],
                                 topic="chert-captions",
                             ),
                             1,
@@ -379,9 +439,17 @@ class DemoWorker:
             capacity=10,
             frame_size_ms=20,
         )
+        from .microphone_queue import observe_microphone
+
+        self.mic_ingress = observe_microphone(stream)
         voiced = 0
         try:
             async for event in stream:
+                if self.mic_ingress.dropped_samples:
+                    self.error = "Microphone ingress overflowed; reconnect to avoid missing words."
+                    if self.voice:
+                        self.voice._fail(self.error)
+                    return
                 samples = (
                     np.frombuffer(event.frame.data, dtype=np.int16).astype(np.float32)
                     / 32768
@@ -426,6 +494,8 @@ class DemoWorker:
         self.first_media_ms = None
         self.published_response_samples = 0
         self.status = "buffering"
+        if self.call_overlay:
+            self.call_overlay.response(epoch)
         return epoch
 
     def server_played_ms(self):
@@ -485,6 +555,10 @@ class DemoWorker:
     async def cancel_media(self, *, count: bool = True):
         mark = time.monotonic()
         self.buffer.cancel()
+        if self.call_overlay:
+            self.call_overlay.cancel(self.buffer.epoch, counted=count)
+        if self.continuous_runner:
+            self.continuous_runner.record_transition("cancel_requested", counted=count)
         self.playback.cancelled(self.buffer.epoch)
         self.state_changed.set()
         if self.control_task:
@@ -518,16 +592,15 @@ class DemoWorker:
     async def _notify_cancel(self, epoch):
         # Small room-scoped notice bypasses status-poll latency. Status remains
         # authoritative and recovers a notice lost during a disconnect.
-        with contextlib.suppress(Exception):
-            await asyncio.wait_for(
-                self.room.local_participant.publish_data(
-                    json.dumps({"type": "cancel", "epoch": epoch}),
-                    reliable=True,
-                    destination_identities=["browser"],
-                    topic="chert-control",
-                ),
-                1,
+        async def publish(payload):
+            await self.room.local_participant.publish_data(
+                payload,
+                reliable=True,
+                destination_identities=[self.caller_identity],
+                topic="chert-control",
             )
+
+        await self.cancel_control.send(epoch, publish)
 
     async def _generate_gpu(self):
         try:
@@ -778,6 +851,9 @@ class DemoWorker:
             "hold_reasons": dict(self.continuous_runner.hold_reasons)
             if self.continuous_runner
             else {},
+            "continuous_trace": self.continuous_runner.trace.snapshot()
+            if self.continuous_runner and self.continuous_runner.trace.enabled
+            else None,
             "max_consecutive_hold_ms": self.continuous_runner.max_consecutive_holds
             * 1000
             / FPS
@@ -810,6 +886,12 @@ class DemoWorker:
                 )
             ),
             "avatar_timing": self.avatar_timing(),
+            "call_overlay": self.call_overlay.snapshot()
+            if self.call_overlay
+            else {"enabled": False},
+            "conversation_timing": self.voice.conversation_timing.snapshot()
+            if getattr(self.voice, "conversation_timing", None)
+            else None,
             "distinct_generated_frames": len(self.frame_hashes),
             "exact_duplicate_frames": self.generated_frames - len(self.frame_hashes),
             "distinct_generation_fps": round(
@@ -840,6 +922,9 @@ class DemoWorker:
             "interruptions": self.interruptions,
             "mic_rms": round(self.mic_rms, 4),
             "mic_packets": self.mic_packets,
+            "microphone_ingress": self.mic_ingress.snapshot()
+            if self.mic_ingress
+            else None,
             "response_id": self.buffer.response_id,
             "epoch": self.buffer.epoch,
             "connected_user": self.connected_user,
@@ -877,6 +962,7 @@ class DemoWorker:
                 else "unconfirmed_zero",
                 "physical_audio_stop_ms": None,
             },
+            "relay_cancel_control": self.cancel_control.snapshot(),
             "timing_note": "Generation FPS excludes cold load and transport. Browser receipts confirm displayed frames and mute operations, not physical speaker timing.",
         }
 

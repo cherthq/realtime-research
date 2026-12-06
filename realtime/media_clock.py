@@ -6,6 +6,7 @@ import contextlib
 import time
 
 from livekit import rtc
+import numpy as np
 
 
 class AudioClock:
@@ -28,6 +29,10 @@ class AudioClock:
         async with self.audio_lock:
             position = getattr(frame, "playback_position", None)
             stale = position is not None and self.epoch() not in (None, position[0])
+            if position is not None:
+                frame.playback_audible = not stale and bool(
+                    len(pcm) and np.mean(pcm.astype(np.float32) ** 2) > 48**2
+                )
             data = bytes(len(pcm) * 2) if stale else pcm.tobytes()
             await self.audio.capture_frame(
                 rtc.AudioFrame(data, self.audio.sample_rate, 1, len(pcm))
@@ -50,13 +55,17 @@ class AudioClock:
             try:
                 due += getattr(self.video, "presentation_delay_seconds", 0.0)
                 await asyncio.sleep(max(0, due - time.monotonic()))
+                captured_at = time.monotonic()
+                # TaggedVideoSource explicitly rejects stale or rate-limited
+                # frames. Ordinary RTC sources return None on success.
+                if self.video.capture_frame(frame) is False:
+                    continue
                 self.max_lateness_ms = max(
-                    self.max_lateness_ms, (time.monotonic() - due) * 1000
+                    self.max_lateness_ms, (captured_at - due) * 1000
                 )
-                self.video.capture_frame(frame)
                 if self.startup:
                     self.startup.mark("first_video_captured")
-                self.captured.append(time.monotonic())
+                self.captured.append(captured_at)
             finally:
                 self.queue.task_done()
 

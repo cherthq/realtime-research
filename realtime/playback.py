@@ -116,6 +116,8 @@ class TaggedVideoSource(rtc.VideoSource):
         self.rate_limited_frames = 0
         self.rate_inputs = 0
         self.rate_outputs = 0
+        self.frame_transform = None
+        self.on_capture = None
 
     @property
     def presentation_delay_seconds(self):
@@ -127,6 +129,7 @@ class TaggedVideoSource(rtc.VideoSource):
         return max(0.0, self.rate_outputs / PUBLISH_FPS - self.rate_inputs / FPS)
 
     def capture_frame(self, frame, **kwargs):
+        """Return whether this frame reached the native source, not a receiver."""
         current = self.epoch()
         epoch, position, valid = getattr(
             frame, "playback_position", (current, 0, False)
@@ -135,15 +138,18 @@ class TaggedVideoSource(rtc.VideoSource):
         # clears its queue. Drop that frame at the actual capture boundary too.
         if epoch != current:
             if not self.preserve_stale or valid:
-                return
+                return False
             epoch, position, valid = current, 0, False
         self.rate_phase += PUBLISH_FPS
         self.rate_inputs += 1
         if self.rate_phase < FPS:
             self.rate_limited_frames += 1
-            return
+            return False
         self.rate_phase -= FPS
         ident = frame_id(epoch, position, valid)
+        if self.frame_transform:
+            frame.playback_position = (epoch, position, valid)
+            frame = self.frame_transform(frame)
         super().capture_frame(
             frame, metadata=rtc.FrameMetadata(frame_id=ident), **kwargs
         )
@@ -151,6 +157,9 @@ class TaggedVideoSource(rtc.VideoSource):
             self.startup.mark("first_video_captured")
         self.rate_outputs += 1
         self.ledger.capture(ident, epoch, position, valid)
+        if self.on_capture:
+            self.on_capture(frame, epoch, valid)
+        return True
 
 
 def tag(frame, epoch: int, position: int, valid: bool):

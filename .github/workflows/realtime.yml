@@ -1,9 +1,9 @@
 name: Realtime demo checks
 on:
   push:
-    paths: ['realtime/**', 'avatar-config/**', 'avatar_config_runtime/**', 'gpt_live_trial/**', 'facetime/**', 'configs/**', 'scripts/**', 'infra/**', 'docs/recreate-demo.md', '.github/workflows/realtime.yml']
+    paths: ['realtime/**', 'avatar-config/**', 'avatar_config_runtime/**', 'gpt_live_trial/**', 'facetime/**', 'facetime_runtime/**', 'configs/**', 'scripts/**', 'infra/**', 'docs/recreate-demo.md', '.github/workflows/realtime.yml']
   pull_request:
-    paths: ['realtime/**', 'avatar-config/**', 'avatar_config_runtime/**', 'gpt_live_trial/**', 'facetime/**', 'configs/**', 'scripts/**', 'infra/**', 'docs/recreate-demo.md', '.github/workflows/realtime.yml']
+    paths: ['realtime/**', 'avatar-config/**', 'avatar_config_runtime/**', 'gpt_live_trial/**', 'facetime/**', 'facetime_runtime/**', 'configs/**', 'scripts/**', 'infra/**', 'docs/recreate-demo.md', '.github/workflows/realtime.yml']
 permissions:
   contents: read
 jobs:
@@ -23,16 +23,24 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: realtime/web/package-lock.json
+          cache-dependency-path: |
+            realtime/web/package-lock.json
+            facetime/package-lock.json
       - run: python -m pip install -r realtime/requirements.txt -c realtime/constraints-linux-py311.txt ruff==0.14.1
       - run: python -m pip check
       - run: python scripts/check_public_tree.py
-      - run: ruff check realtime scripts --select E9,F
-      - run: ruff format --check realtime scripts/check_public_tree.py
-      - run: python -m pytest realtime/tests avatar_config_runtime/tests gpt_live_trial -q
+      - run: ruff check realtime scripts facetime_runtime avatar_config_runtime gpt_live_trial facetime/probes --select E9,F
+      - run: ruff format --check realtime scripts/check_public_tree.py facetime_runtime avatar_config_runtime gpt_live_trial facetime/probes
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pytest realtime/tests avatar_config_runtime/tests gpt_live_trial facetime_runtime facetime/probes/test_phone_capture.py -q
       - run: npm test && npm run check
         working-directory: avatar-config
-      - run: node --test facetime/test.mjs
+      - run: npm ci --ignore-scripts
+        working-directory: facetime
+      - run: npm audit --audit-level=high
+        working-directory: facetime
+      - run: npm test
+        working-directory: facetime
       - run: npm ci
         working-directory: realtime/web
       - run: npm run build

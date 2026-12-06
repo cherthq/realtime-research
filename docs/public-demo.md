@@ -5,6 +5,8 @@ Host the app and restricted gateway on the GPU machine, and embed that HTTPS
 origin in your website or link to it directly. LiveKit Cloud transports media.
 
 Complete [local setup](recreate-demo.md) and keep `AVATAR_CATALOG=demo`.
+This guide describes the single-GPU gateway. For the two-H100 worker pool and
+shared browser/FaceTime queue, see [two-GPU deployment](dual-gpu-deployment.md).
 The public gateway refuses research mode. Keep the app bound to loopback and
 use the existing private profile; never put its access code into the website.
 
@@ -39,7 +41,7 @@ The gateway:
   API calls. The first visitor can start immediately when the demo is free.
 - Removes abandoned waiting places after 90 seconds without a heartbeat. Visitors
   can leave immediately, or refresh the same tab without losing their place.
-- Keeps the ten-minute call limit and uses polling for bounded HTTP responses.
+- Keeps the backend's call limit (five minutes by default) and uses polling for bounded HTTP responses.
 
 Run exactly **one gateway process and one application process**, as in the supplied
 launchers. Admission is serialized in the gateway; the application independently

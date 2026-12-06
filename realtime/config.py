@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     livekit_api_secret: SecretStr = SecretStr("secret")
     openai_api_key: SecretStr = SecretStr("")
     openai_realtime_model: str = "gpt-realtime"
+    # Experimental continuous-PCM tail policy. Keep off: the H100 replay
+    # preserved pauses but has not passed the response-onset latency gate.
+    gpt_live_preserve_pauses: bool = False
+    # Private diagnostics: no VAD-triggered cuts. Deadline failure is explicit;
+    # it does not supply a provider-confirmed replacement-audio boundary.
+    gpt_live_vad_shadow: bool = False
+    gpt_live_bound_output_recovery: bool = False
+    facetime_overlay: bool = True
     tts_provider: Literal["openai", "qwen", "elevenlabs"] = "openai"
     web_search_enabled: bool = False
     web_search_model: str = "gpt-4.1-mini"
@@ -42,7 +50,7 @@ class Settings(BaseSettings):
     demo_access_token: SecretStr = SecretStr("")
     control_transport: Literal["sse", "poll"] = "sse"
     assets_dir: Path = ROOT / "data" / "eval" / "facetime-zero-shot-v1"
-    session_limit_seconds: float = 600
+    session_limit_seconds: float = Field(default=300, gt=0)
     reconnect_grace_seconds: float = 30
     avatarforever_enabled: bool = False
     avatarforever_compile_blocks: bool = False
@@ -51,6 +59,7 @@ class Settings(BaseSettings):
     avatar_idle_motion: bool = False
     avatar_continuous_motion: bool = True
     avatar_startup_buffer_ms: int = Field(default=480, ge=0, le=1280)
+    avatar_transition_trace: bool = False  # Bounded diagnostic timing, opt in per run.
     avatarforever_python: Path = ROOT / ".venv-avatarforever/bin/python"
     avatarforever_weights: Path = ROOT / "checkpoints/avatarforever"
     gpu_load_timeout_seconds: float = 300

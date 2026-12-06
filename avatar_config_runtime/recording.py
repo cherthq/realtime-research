@@ -365,25 +365,31 @@ class CallRecorder:
 
     async def start(self):
         self.writer = MediaWriter(self.folder)
+        caller = getattr(self.worker, "caller_identity", "browser")
+        avatar = getattr(
+            self.worker,
+            "recording_publisher_identity",
+            getattr(self.worker, "publisher_identity", "avatar"),
+        )
 
         @self.room.on("participant_connected")
         def joined(participant):
-            if participant.identity == "browser":
+            if participant.identity == caller:
                 self.writer.begin()
 
         @self.room.on("participant_disconnected")
         def left(participant):
-            if participant.identity == "browser":
+            if participant.identity == caller:
                 self.writer.ended = time.monotonic()
 
         @self.room.on("track_subscribed")
         def subscribed(track, publication, participant):
             if (
-                participant.identity not in ("browser", "avatar")
+                participant.identity not in (caller, avatar)
                 or publication.sid in self.track_tasks
             ):
                 return
-            role = "caller" if participant.identity == "browser" else "agent"
+            role = "caller" if participant.identity == caller else "agent"
             if role == "caller" and self.writer.started is None:
                 self.writer.begin()
             task = asyncio.create_task(self.read_track(track, role))
@@ -397,7 +403,7 @@ class CallRecorder:
         def muted(publication, participant):
             if publication.kind == rtc.TrackKind.KIND_VIDEO:
                 self.writer.frames.pop(
-                    "caller" if participant.identity == "browser" else "agent", None
+                    "caller" if participant.identity == caller else "agent", None
                 )
 
         @self.room.on("track_unsubscribed")
@@ -407,7 +413,7 @@ class CallRecorder:
                 task.cancel()
             if track.kind == rtc.TrackKind.KIND_VIDEO:
                 self.writer.frames.pop(
-                    "caller" if participant.identity == "browser" else "agent", None
+                    "caller" if participant.identity == caller else "agent", None
                 )
 
         @self.room.on("disconnected")
@@ -426,6 +432,7 @@ class CallRecorder:
                 api.VideoGrants(
                     room_join=True,
                     room=self.worker.room_name,
+                    agent=getattr(self.worker, "publisher_is_agent", False),
                     can_publish=False,
                     can_subscribe=True,
                     can_publish_data=False,
@@ -436,7 +443,7 @@ class CallRecorder:
         await self.room.connect(
             settings.livekit_url, token, options=rtc.RoomOptions(connect_timeout=10)
         )
-        if "browser" in self.room.remote_participants:
+        if caller in self.room.remote_participants:
             self.writer.begin()
         self.checkpoint = asyncio.create_task(self.persist())
 

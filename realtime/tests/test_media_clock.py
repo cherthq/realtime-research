@@ -7,6 +7,80 @@ import numpy as np
 from realtime.media_clock import AudioClock
 
 
+def test_capture_metrics_exclude_rate_limited_frames(monkeypatch):
+    from livekit import rtc
+    from realtime.playback import PlaybackLedger, TaggedVideoSource, tag
+
+    published = []
+    monkeypatch.setattr(
+        rtc.VideoSource,
+        "capture_frame",
+        lambda _source, frame, **kwargs: published.append(kwargs["metadata"].frame_id),
+    )
+
+    async def run():
+        source = TaggedVideoSource(2, 2, PlaybackLedger(), lambda: 1)
+        clock = AudioClock(QueuedAudio(), source)
+        try:
+            for index in range(25):
+                frame = tag(
+                    rtc.VideoFrame(2, 2, rtc.VideoBufferType.RGB24, bytes(12)),
+                    1,
+                    index * 1920,
+                    True,
+                )
+                # Queue directly to isolate capture accounting from audio pacing.
+                await clock.queue.put((frame, time.monotonic() - 1))
+            await asyncio.wait_for(clock.queue.join(), 2)
+            assert len(published) == source.rate_outputs == 24
+            assert source.rate_limited_frames == 1
+            assert len(clock.captured) == len(published)
+        finally:
+            await clock.aclose()
+
+    asyncio.run(run())
+
+
+def test_cancelled_frames_cannot_mark_first_video_or_capture_metrics(monkeypatch):
+    from livekit import rtc
+    from realtime.playback import PlaybackLedger, TaggedVideoSource, tag
+    from realtime.startup import StartupTrace
+
+    published = []
+    monkeypatch.setattr(
+        rtc.VideoSource,
+        "capture_frame",
+        lambda _source, frame, **kwargs: published.append(frame),
+    )
+
+    async def run():
+        startup = StartupTrace("synthetic-capture-test")
+        source = TaggedVideoSource(2, 2, PlaybackLedger(), lambda: 2, startup=startup)
+        clock = AudioClock(QueuedAudio(), source, startup=startup)
+        try:
+            stale = tag(
+                rtc.VideoFrame(2, 2, rtc.VideoBufferType.RGB24, bytes(12)), 1, 0, True
+            )
+            await clock.queue.put((stale, time.monotonic() - 10))
+            await asyncio.wait_for(clock.queue.join(), 2)
+            assert not published
+            assert not clock.captured
+            assert clock.max_lateness_ms == 0
+            assert "first_video_captured" not in startup.events
+            fresh = tag(
+                rtc.VideoFrame(2, 2, rtc.VideoBufferType.RGB24, bytes(12)), 2, 0, True
+            )
+            await clock.queue.put((fresh, time.monotonic()))
+            await asyncio.wait_for(clock.queue.join(), 2)
+            assert published == [fresh]
+            assert len(clock.captured) == 1
+            assert "first_video_captured" in startup.events
+        finally:
+            await clock.aclose()
+
+    asyncio.run(run())
+
+
 class QueuedAudio:
     sample_rate = 48000
 

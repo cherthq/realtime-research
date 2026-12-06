@@ -17,9 +17,10 @@ MAX_SECONDS = 12
 MAX_FILE_BYTES = 2_000_000
 
 
-def greeting_text(recording):
+def greeting_text(recording, *, named_character=False):
     notice = "This call is recorded. " if recording else ""
-    return f"Hi, I'm Chert. {notice}How can I help you?"
+    opening = "Hi, good to see you." if named_character else "Hi, I'm Chert."
+    return f"{opening} {notice}How can I help you?"
 
 
 def normalized(text):
@@ -29,8 +30,14 @@ def normalized(text):
 def identity(model, voice, instructions, text):
     # Image changes need no invalidation: every frame is rendered for this call's
     # actual image/history. Prompt/voice/notice changes cannot reuse stale speech.
-    return dict(version=1, model=model, voice=voice, text=text, rate=SAMPLE_RATE,
-                instructions_sha256=hashlib.sha256(instructions.encode()).hexdigest())
+    return dict(
+        version=1,
+        model=model,
+        voice=voice,
+        text=text,
+        rate=SAMPLE_RATE,
+        instructions_sha256=hashlib.sha256(instructions.encode()).hexdigest(),
+    )
 
 
 def key(descriptor):
@@ -44,13 +51,23 @@ class GreetingClip:
 
 
 def validate(pcm, cues, text):
-    if pcm.dtype != np.dtype("int16") or pcm.ndim != 1 or not SAMPLE_RATE // 2 <= len(pcm) <= SAMPLE_RATE * MAX_SECONDS:
+    if (
+        pcm.dtype != np.dtype("int16")
+        or pcm.ndim != 1
+        or not SAMPLE_RATE // 2 <= len(pcm) <= SAMPLE_RATE * MAX_SECONDS
+    ):
         raise ValueError("Invalid greeting PCM")
     if not np.any(pcm) or not cues or len(cues) > 256:
         raise ValueError("Missing greeting audio or transcript")
     previous = -1
     for sample, words in cues:
-        if type(sample) is not int or not 0 <= sample <= len(pcm) or sample < previous or not isinstance(words, str) or len(words) > 1000:
+        if (
+            type(sample) is not int
+            or not 0 <= sample <= len(pcm)
+            or sample < previous
+            or not isinstance(words, str)
+            or len(words) > 1000
+        ):
             raise ValueError("Invalid greeting caption")
         previous = sample
     if normalized(cues[-1][1]) != normalized(text):
@@ -85,8 +102,14 @@ class GreetingCache:
     def save(self, descriptor, pcm, cues):
         validate(pcm, cues, descriptor["text"])
         raw = pcm.astype("<i2").tobytes()
-        payload = json.dumps(dict(identity=descriptor, pcm=base64.b64encode(raw).decode(),
-                                  sha256=hashlib.sha256(raw).hexdigest(), cues=cues)).encode()
+        payload = json.dumps(
+            dict(
+                identity=descriptor,
+                pcm=base64.b64encode(raw).decode(),
+                sha256=hashlib.sha256(raw).hexdigest(),
+                cues=cues,
+            )
+        ).encode()
         if len(payload) > MAX_FILE_BYTES:
             raise ValueError("Greeting cache is too large")
         self.folder.mkdir(parents=True, exist_ok=True, mode=0o700)

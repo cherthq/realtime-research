@@ -1054,7 +1054,7 @@ function App({
               {queue.notice ||
                 (queue.place?.state === 'ready'
                   ? `Start within ${queue.remaining}s to keep your place.`
-                  : 'One call at a time. Keep this page open; your place updates automatically.')}
+                  : `${queue.place?.capacity || 1} active ${(queue.place?.capacity || 1) === 1 ? 'call' : 'calls'} at a time. ${Math.ceil((queue.place?.session_limit_seconds || 300) / 60)} minutes per call. Your place updates automatically.`)}
             </span>
           </div>
         )}

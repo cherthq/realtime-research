@@ -1,5 +1,9 @@
 # 640 × 480 deployment trial — November 26, 2026
 
+**Historical trial:** the source was restored to 512 × 384 and the project's
+FaceTime framing to Fit on December 2, 2026, following the user's phone test.
+The measurements below describe the earlier trial, not current handset latency.
+
 The private FaceTime/browser backend was changed from `AVATAR_RESOLUTION=512x384`
 to `640x480` and left enabled after validation. It uses the trained two-step
 AvatarForever sampler on an H100 PCIe, with 25 FPS native generation and a

@@ -78,8 +78,14 @@ def main():
     parser.add_argument("--cache-dir", type=Path, default=Path("runs/greeting-cache"))
     parser.add_argument("--recording", action="store_true")
     args = parser.parse_args()
-    result = asyncio.run(prepare(Settings(_env_file=args.env_file),
-                                 args.instructions_file.read_text(), args.recording, args.cache_dir))
+    result = asyncio.run(
+        prepare(
+            Settings(_env_file=args.env_file),
+            args.instructions_file.read_text(),
+            args.recording,
+            args.cache_dir,
+        )
+    )
     print(f"Prepared greeting {result['key']} ({result['duration_seconds']}s)")
 
 

@@ -6,6 +6,8 @@ type Place = {
   waiting: number;
   turn_expires_in: number | null;
   backend_ready: boolean;
+  capacity?: number;
+  session_limit_seconds?: number;
 };
 const storageKey = 'chert-queue-ticket';
 

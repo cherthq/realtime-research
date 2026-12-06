@@ -30,6 +30,12 @@ PRIVATE_SUFFIXES = {
     ".gz",
 }
 PATTERNS = {
+    "GitHub credential": re.compile(
+        r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"
+    ),
+    "JWT credential": re.compile(
+        r"\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{20,}\b"
+    ),
     "OpenAI credential": re.compile(r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}"),
     "Hugging Face credential": re.compile(r"\bhf_[A-Za-z0-9]{30,}"),
     "AWS access key": re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),

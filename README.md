@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/953b779c-8f33-426b-8076-3ae8d0138d2b
 
 Choose one of ten portraits, turn on your microphone and start talking. Try interrupting mid-answer, turning on live captions, or showing the avatar something through your webcam.
 
-The public browser demo serves **one caller at a time**. If someone is on a call, join the waiting queue. Your position updates automatically, and you have **30 seconds** to start when your turn arrives.
+Calls use **one GPU per caller**. The two-H100 deployment admits **two calls at once**, with a **five-minute limit per call**. When both slots are busy, join the waiting queue. Your position updates automatically, and you have **30 seconds** to start when your turn arrives. [Two-GPU routing and setup](docs/dual-gpu-deployment.md)
 
 ## How a call works
 
@@ -30,8 +30,8 @@ The voice backend produces the reply audio. AvatarForever uses that same audio t
 | Call path | What runs | Setup |
 | --- | --- | --- |
 | **Browser** | The documented setup uses OpenAI for conversation and camera questions, and ElevenLabs for the portrait’s stock voice. | [Browser setup](docs/recreate-demo.md) |
-| **GPT-Live browser preview** | GPT-Live 1.1 listens and speaks directly in the Marin voice. Chert can retrieve project docs, search the web, or inspect a shared camera frame when enabled. | [Voice preview](gpt_live_trial/README.md) |
-| **FaceTime** | An inbound call to your Chert line connects to the GPT-Live preview with the **Brick Room** avatar. The connector reserves the GPU when the caller joins. Caller video depends on the line’s camera capability. | [FaceTime connector](facetime/README.md) |
+| **GPT-Live browser preview** | GPT-Live 1.1 listens and speaks directly, with Marin as the default voice. Chert can retrieve project docs, search the web, or inspect a shared camera frame when enabled. | [Voice preview](gpt_live_trial/README.md) |
+| **FaceTime** | An inbound call connects to the GPT-Live preview, using **Brick Room** by default. The character helper can select another image, personality and supported voice before the call. Caller video depends on the line’s camera capability. | [FaceTime connector and character selection](facetime/characters.md) |
 
 ## Quickstart
 
@@ -55,16 +55,22 @@ For public hosting, the HTTPS gateway keeps provider credentials on the server a
 
 ## Known limitations
 
-The current deployment supports **one active call per GPU**. The public browser demo has a **ten-minute call limit**. A FaceTime call and a browser call on the same renderer share that slot.
+The current deployment supports **one active call per GPU** and a **five-minute call limit**. Browser and FaceTime calls share the same GPU pool. Two GPUs do not increase a FaceTime line's own concurrent-call allowance; the waiting room applies after Chert admits the phone call.
 
 Video uses 4:3 framing with a **24 FPS publication cap**. Frames can repeat under load. On longer calls, color or identity can drift, and the mouth can move during silence or miss the first sounds of a reply.
 
 Two inbound FaceTime calls reached the agent and Chert reported outbound audio and video on both. Handset latency, perceived lip-sync, and incoming camera quality still need a phone-side check. [Tested scope](realtime/QUALIFICATION.md) · [Experiment results](docs/avatar-experiment-log.md)
 
+The current V1 work is under private qualification. The optional constrained
+video profile is available for weak-connection testing, but cannot force a fixed
+FaceTime resolution. Long-call visual stability and a same-phone comparison
+remain release requirements. [V1 plan and acceptance checks](docs/v1-call-quality-plan.md)
+
 ## Explore the repository
 
 | For | Start here |
 | --- | --- |
+| Character import, profiles and per-line selection | [Character commands and SDK](facetime/characters.md) |
 | Call handling, web client and GPU worker | [Realtime app](realtime/README.md) |
 | Portraits and stock voice assignments | [Avatar gallery](realtime/demo-avatars/README.md) |
 | Preparing and reviewing 4:3 talking videos | [Data pipeline](data_fetching/README.md) |

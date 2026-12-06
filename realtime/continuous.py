@@ -13,6 +13,7 @@ import time
 import numpy as np
 
 from .contracts import AudioChunk, FRAME_SAMPLES, HEIGHT, SAMPLE_RATE, WIDTH
+from .continuous_trace import ContinuousTrace
 from .playback import tag
 from .streaming import GeneratedBatch, chunk_frames, LOOKAHEAD_SAMPLES
 
@@ -87,6 +88,34 @@ class ContinuousRunner:
         self.consecutive_holds = 0
         self.max_consecutive_holds = 0
         self.waiting_for_audio = False
+        self.trace = ContinuousTrace(
+            enabled=getattr(
+                getattr(worker, "settings", None), "avatar_transition_trace", False
+            )
+        )
+        self.hold_started_at = None
+
+    def record_transition(self, event, **fields):
+        if not self.trace.enabled:
+            return
+        w = self.worker
+        self.trace.add(
+            event,
+            epoch=w.buffer.epoch,
+            model_sample=self.timeline.position,
+            published_sample=self.published,
+            queued_batches=w.batches.qsize(),
+            buffered_samples=len(w.buffer.samples),
+            **fields,
+        )
+
+    def set_audio_wait(self, waiting, needed):
+        if waiting != self.waiting_for_audio:
+            self.record_transition(
+                "audio_wait_started" if waiting else "audio_wait_finished",
+                needed_samples=needed,
+            )
+        self.waiting_for_audio = waiting
 
     def _compute_seed(self):
         gpu = getattr(self.worker, "gpu", None)
@@ -141,7 +170,7 @@ class ContinuousRunner:
                     # chunk is ready. Once speech starts, never insert idle PCM
                     # inside it. If enough listening video is queued, give TTS
                     # the GPU until that reserve approaches one render time.
-                    self.waiting_for_audio = True
+                    self.set_audio_wait(True, needed)
                     if w.buffer.position == 0 and lead <= self.compute_ema + 0.32:
                         pass  # take() preserves partial speech and renders silence
                     else:
@@ -152,7 +181,7 @@ class ContinuousRunner:
                             pass
                         continue
                 else:
-                    self.waiting_for_audio = False
+                    self.set_audio_wait(False, needed)
                 audio, start, speech = self.timeline.take(
                     w.buffer, minimum_speech_samples=needed
                 )
@@ -160,8 +189,26 @@ class ContinuousRunner:
                 if speech and start == 0:
                     w.first_chunk_started_at = time.monotonic()
                 requested = time.monotonic()
+                self.record_transition(
+                    "generation_requested",
+                    audio_epoch=audio.epoch,
+                    audio_sample=audio.sample_start,
+                    response_sample=start,
+                    speech_samples=speech,
+                    frames=len(audio.pcm) // FRAME_SAMPLES,
+                )
                 batch = await w.gpu.generate(audio, continuous=True)
                 roundtrip = time.monotonic() - requested
+                self.record_transition(
+                    "generation_completed",
+                    audio_epoch=audio.epoch,
+                    audio_sample=audio.sample_start,
+                    response_sample=start,
+                    speech_samples=speech,
+                    stale=bool(speech and audio.epoch != w.buffer.epoch),
+                    available=batch is not None,
+                    duration_ms=roundtrip * 1000,
+                )
                 self.roundtrip_seconds += roundtrip
                 w.generating_epoch = None
                 if batch is None:
@@ -244,6 +291,14 @@ class ContinuousRunner:
                         # Skip the unplayed tail, including its padded silence.
                         # Preserve the model's timeline, but never relabel a
                         # cancelled talking pose as current listening motion.
+                        self.record_transition(
+                            "batch_discarded",
+                            audio_epoch=item.batch.audio.epoch,
+                            audio_sample=item.batch.audio.sample_start,
+                            frame_index=index,
+                            remaining_frames=len(frames) - index,
+                            speech_samples=item.speech_samples,
+                        )
                         self.published += (len(frames) - index) * FRAME_SAMPLES
                         w.generation_ready.set()
                         break
@@ -260,10 +315,30 @@ class ContinuousRunner:
                         WIDTH, HEIGHT, rtc.VideoBufferType.RGB24, rgb.tobytes()
                     )
                     tag(frame, epoch, position, speaking)
+                    if item is None and self.hold_started_at is None:
+                        self.hold_started_at = time.monotonic()
+                        self.record_transition("hold_started")
                     await asyncio.wait_for(w.sync.push_pair(frame, pcm), 2)
                     last_frame = rgb
                     w.frames += 1
                     if item:
+                        if self.hold_started_at is not None:
+                            self.record_transition(
+                                "hold_finished",
+                                held_frames=self.consecutive_holds,
+                                duration_ms=(time.monotonic() - self.hold_started_at)
+                                * 1000,
+                            )
+                            self.hold_started_at = None
+                        if index == 0:
+                            self.record_transition(
+                                "batch_published",
+                                audio_epoch=item.batch.audio.epoch,
+                                audio_sample=item.batch.audio.sample_start,
+                                response_sample=item.response_start,
+                                speech_samples=item.speech_samples,
+                                frames=len(frames),
+                            )
                         self.consecutive_holds = 0
                     else:
                         self.consecutive_holds += 1
