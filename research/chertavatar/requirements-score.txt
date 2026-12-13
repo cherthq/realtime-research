@@ -1,0 +1,8 @@
+# Separate Python 3.11 CPU scoring environment
+numpy==1.26.4
+pandas==2.2.3
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+jax==0.7.1
+jaxlib==0.7.1
+protobuf==4.25.9

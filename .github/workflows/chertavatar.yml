@@ -1,0 +1,23 @@
+name: ChertAvatar study
+on:
+  push:
+    paths: ['research/chertavatar/**', '.github/workflows/chertavatar.yml']
+  pull_request:
+    paths: ['research/chertavatar/**', '.github/workflows/chertavatar.yml']
+permissions:
+  contents: read
+jobs:
+  check-tables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: research/chertavatar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m compileall -q .
+      - run: python -m unittest -v
+      - run: python report.py >> "$GITHUB_STEP_SUMMARY"

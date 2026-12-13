@@ -1,0 +1,158 @@
+[
+  {
+    "key": "case-1-call07",
+    "who": "call07",
+    "seed": 12029,
+    "cut": 36,
+    "offset": 60,
+    "pause": [
+      0.8119999999999982,
+      1.547999999999988
+    ],
+    "warnings": [],
+    "expected": {
+      "rgb": "752e5e1458e5eef1d8ebcb8271eaea2c83a39b8a3615e750c8b899a83ba498d3",
+      "noise": "a1c20f39fd14c7eb19b639e91ba7b9cbf6fdbfb3cdafeeb41673a8ee591daed1"
+    },
+    "pcm_sha": "9f58d15a225590a7ac48af5656be861a31c400da63c54970ef68be342a0a28fc",
+    "video_sha": "dc3a898ae2f892614cca349f3cbb733f327ff8403f915cfc48618a8a339d40be"
+  },
+  {
+    "key": "case-1-call02",
+    "who": "call02",
+    "seed": 12030,
+    "cut": 36,
+    "offset": 60,
+    "pause": [
+      0.8119999999999982,
+      1.547999999999988
+    ],
+    "warnings": [],
+    "expected": {
+      "rgb": "9fe296e274ead60ae1efa8baad461cb2006372ec4d6cfc37dcbaa5979af3d57b",
+      "noise": "cad058cfed080a8a54efcff6491eee22cf65c64633716ee3a934ec0a6145b688"
+    },
+    "pcm_sha": "9f58d15a225590a7ac48af5656be861a31c400da63c54970ef68be342a0a28fc",
+    "video_sha": "dc3a898ae2f892614cca349f3cbb733f327ff8403f915cfc48618a8a339d40be"
+  },
+  {
+    "key": "case-2-call07",
+    "who": "call07",
+    "seed": 12129,
+    "cut": 61,
+    "offset": 35,
+    "pause": [
+      0.80799999999992,
+      2.567999999999911
+    ],
+    "warnings": [
+      "quiet_mouth_not_relaxed"
+    ],
+    "expected": {
+      "rgb": "7d2211e25ea0c1c6333b267e13612968e31d3e4296402d093382f00bfdc431ec",
+      "noise": "4be7ae8cb507f4d737396967f461836bb3a97b50bef09d575040bccc064ddac5"
+    },
+    "pcm_sha": "6125a8fb15ac8071b9bc738fd19ba15a53211e4ef2e11a06313d1f6edd504a2c",
+    "video_sha": "84cb12bcaf5386cdd59c831528bbb19ba9914d2fc492b87c83962b42d2a7a8f4"
+  },
+  {
+    "key": "case-2-call02",
+    "who": "call02",
+    "seed": 12130,
+    "cut": 61,
+    "offset": 35,
+    "pause": [
+      0.80799999999992,
+      2.567999999999911
+    ],
+    "warnings": [
+      "quiet_mouth_not_relaxed"
+    ],
+    "expected": {
+      "rgb": "3b5a877f15ba3ec6078c57a5d6e3322acce6004d1788afec0dbf8d8c72844acc",
+      "noise": "f0ede16481adc958400b1b3a1685e35f319feb9d858b484a2896ee1be8ccdb95"
+    },
+    "pcm_sha": "6125a8fb15ac8071b9bc738fd19ba15a53211e4ef2e11a06313d1f6edd504a2c",
+    "video_sha": "84cb12bcaf5386cdd59c831528bbb19ba9914d2fc492b87c83962b42d2a7a8f4"
+  },
+  {
+    "key": "case-3-call07",
+    "who": "call07",
+    "seed": 12229,
+    "cut": 49,
+    "offset": 47,
+    "pause": [
+      0.7839999999998054,
+      2.063999999999778
+    ],
+    "warnings": [
+      "quiet_mouth_not_relaxed"
+    ],
+    "expected": {
+      "rgb": "15cf96543d5d99fd1226b8080633f622c486cc958bcaa4ecf8eed053a18dc695",
+      "noise": "e554bbafc125357d5aedffece9f161ab6dc25b1cc42f9f67a123a9c305981727"
+    },
+    "pcm_sha": "d28aaa34c1b8504686116b8afb310e90ae4c2f6c717f59616221d116571fdc40",
+    "video_sha": "12629c9460b25ebf4b49365dd7f1775192014918b874fd4cf8c32e7d5683109d"
+  },
+  {
+    "key": "case-3-call02",
+    "who": "call02",
+    "seed": 12230,
+    "cut": 49,
+    "offset": 47,
+    "pause": [
+      0.7839999999998054,
+      2.063999999999778
+    ],
+    "warnings": [
+      "quiet_mouth_not_relaxed"
+    ],
+    "expected": {
+      "rgb": "72a416133bb2cdfde70b8ceb11cc7f7c387b4b3d1ed8b91406b026ac754d1cd0",
+      "noise": "713019a225fefd44280b31135c08d3e0a63e219ec18d48870a1a42f2e5f09ec0"
+    },
+    "pcm_sha": "d28aaa34c1b8504686116b8afb310e90ae4c2f6c717f59616221d116571fdc40",
+    "video_sha": "12629c9460b25ebf4b49365dd7f1775192014918b874fd4cf8c32e7d5683109d"
+  },
+  {
+    "key": "case-4-call07",
+    "who": "call07",
+    "seed": 12329,
+    "cut": 36,
+    "offset": 60,
+    "pause": [
+      0.8079999999999927,
+      1.5760000000000218
+    ],
+    "warnings": [
+      "large_head_turn"
+    ],
+    "expected": {
+      "rgb": "fadc6b88920fa820e03778cd6a0a97664fb6e3b8036912684777f881e4046259",
+      "noise": "1f1a58aa647185a76f836999d8b6a18aeca14da35a664450ef3e8261b4e1c123"
+    },
+    "pcm_sha": "fe307c032e3b76a00ddd8df66985335738a46c8389f44ebd0277a19407f31356",
+    "video_sha": "3b937931529a00d461cdff9340de41b04f9200a68ee3cfa26f9288e9c22a50cf"
+  },
+  {
+    "key": "case-4-call02",
+    "who": "call02",
+    "seed": 12330,
+    "cut": 36,
+    "offset": 60,
+    "pause": [
+      0.8079999999999927,
+      1.5760000000000218
+    ],
+    "warnings": [
+      "large_head_turn"
+    ],
+    "expected": {
+      "rgb": "8004f5243b0d8ffd59deb4ff7d43149c0a09a343027bb51f4932502a025d10a2",
+      "noise": "0b40397affc8ec8f5dbc07c77fb7e4846032f1c5dcf806338ef59bd16d523ca8"
+    },
+    "pcm_sha": "fe307c032e3b76a00ddd8df66985335738a46c8389f44ebd0277a19407f31356",
+    "video_sha": "3b937931529a00d461cdff9340de41b04f9200a68ee3cfa26f9288e9c22a50cf"
+  }
+]

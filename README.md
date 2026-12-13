@@ -74,6 +74,7 @@ remain release requirements. [V1 plan and acceptance checks](docs/v1-call-qualit
 | Call handling, web client and GPU worker | [Realtime app](realtime/README.md) |
 | Portraits and stock voice assignments | [Avatar gallery](realtime/demo-avatars/README.md) |
 | Preparing and reviewing 4:3 talking videos | [Data pipeline](data_fetching/README.md) |
+| Streaming avatar research | [ChertAvatar experiments and reproducible results](research/chertavatar/README.md) |
 | Reproducing model comparisons | [Pinned model sources](configs/models.json) · [Baseline workflow](docs/running-baselines.md) · [Zero-shot protocol](docs/zero-shot-baseline.md) |
 | Provisioning the GPU host | [Infrastructure guide](infra/lambda.md) |
 
