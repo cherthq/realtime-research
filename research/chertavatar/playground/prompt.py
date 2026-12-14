@@ -8,11 +8,9 @@ from fractions import Fraction
 
 import av
 import numpy as np
-from scipy.signal import resample_poly
-
-from research.chertavatar.phase2.timing import stages
-
 from call import Call, LocalVoice
+from research.chertavatar.phase2.timing import stages
+from scipy.signal import resample_poly
 
 RATE = 24000
 FRAME = RATE // 25

@@ -26,7 +26,6 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-
 from protocol import (
     BLOCK,
     BLOCKS,
@@ -110,7 +109,6 @@ def worker():
     global conversation
     try:
         import torch
-
         from renderer import Renderer
 
         renderer = Renderer(REPO, voice)
@@ -222,7 +220,9 @@ def config():
             **MODELS,
             **{
                 name: [
-                    f"Checkpoint 16 + {look}",
+                    "Checkpoint 16 + 7 · Paired H.264"
+                    if name == "paired7"
+                    else f"Checkpoint 16 + {look}",
                     f"Interruptible 16-tick segments with {look} ticks of future audio.",
                 ]
                 for name, look in WINDOWS.items()
@@ -339,7 +339,9 @@ async def live_call(
     if (
         socket.headers.get("origin") != "http://" + socket.headers.get("host", "")
         or (mode not in MODELS and mode not in WINDOWS)
-        or mode == "prior"
+        # WebCodecs reopens the decoder for each live packet. Dependent
+        # suffixes work only with the continuous decoder in Prompt.
+        or mode in {"prior", "paired7"}
     ):
         await socket.close(code=1008)
         return

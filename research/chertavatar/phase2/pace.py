@@ -1,10 +1,12 @@
-"""Wall-clock replay through LiveAgent, H100, paired encoder and VM playout.
+"""Replay saved packets through LiveAgent, H100, encoder and VM playout.
 
-No API session is started. Private PCM and logged packet times stay on the VM.
+No API session is started. Optional MP4s contain private audio.
 """
 
 import argparse
 import asyncio
+import gc
+import hashlib
 import random
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +19,7 @@ import torch
 from inputs import ROOT, digest
 from prompt import FRAME, RATE, PromptCall
 from research.chertavatar.phase2.audio import MatchedPCM, inspect_sink
+from research.chertavatar.phase2.timing import CutClock
 from research.chertavatar.phase2.traces import load
 
 
@@ -31,8 +34,23 @@ class Playback(PromptCall):
         self.handed = []
         self.discontinuities = []
         self.trace = []
+        self.picture_hashes = []
+        self.picture_sizes = []
         self.audio_cursor = {}
         self.playback_cut = None
+        self.cut_clock = CutClock()
+        self.playout_polls = []
+        self.collections = []
+        self.collection_start = None
+
+    def _collection(self, event, info):
+        # Observe pauses without changing collection behaviour on the GPU host.
+        now = time.monotonic()
+        if event == "start":
+            self.collection_start = now
+        elif self.collection_start is not None:
+            self.collections.append((self.collection_start, now))
+            self.collection_start = None
 
     async def deliver(self, item, packet, requested):
         a = item.batch.audio
@@ -45,8 +63,16 @@ class Playback(PromptCall):
                 if item.response_start != self.audio_cursor.get(a.epoch, 0):
                     self.discontinuities.append("response offset")
                 self.audio_cursor[a.epoch] = item.response_start + n
-                self.handed.append((a.epoch, a.pcm[:n].copy()))
+                skip = getattr(item, "speech_offset", 0)
+                self.handed.append((a.epoch, a.pcm[skip : skip + n].copy()))
+        previous = len(self.video)
         await super().deliver(item, packet, requested)
+        if self.first_reply is not None:
+            self.cut_clock.audible_at(self.origin + self.first_reply[0] / RATE)
+        self.picture_hashes.append(
+            hashlib.sha256(memoryview(self.video)[previous:]).hexdigest()
+        )
+        self.picture_sizes.append(len(self.video) - previous)
         b = self.blocks[-1]
         self.trace.append(
             [
@@ -63,7 +89,9 @@ class Playback(PromptCall):
     async def play(self):
         await self.started.wait()
         while True:
-            pos = round((time.monotonic() - self.origin) * RATE)
+            now = time.monotonic()
+            self.playout_polls.append(now)
+            pos = round((now - self.origin) * RATE)
             b = next(b for b in reversed(self.blocks) if b["at"] <= pos)
             self.progress(b["start"] + min(len(b["motion"]), (pos - b["at"]) // FRAME))
             await asyncio.sleep(0.01)
@@ -73,15 +101,9 @@ class Playback(PromptCall):
         end = self.origin + self.mark
         actual = []
         for t, data in trace.chunks:
-            if (
-                cut_ms is not None
-                and self.first_reply
-                and self.origin + self.first_reply[0] / RATE + cut_ms / 1000 <= end + t
-            ):
+            if await self.cut_clock.cut_before(end + t, cut_ms):
                 # Stop feeding the discarded answer. This probes the consumer
                 # path after the provider has confirmed cancellation.
-                t0 = self.origin + self.first_reply[0] / RATE + cut_ms / 1000
-                await asyncio.sleep(max(0, t0 - time.monotonic()))
                 self.playback_cut = time.monotonic()
                 await self.cancel_media()
                 # Include a complete switch back to listening. The old path
@@ -95,7 +117,6 @@ class Playback(PromptCall):
                         break
                     await asyncio.sleep(0.02)
                 break
-            await asyncio.sleep(max(0, end + t - time.monotonic()))
             now = time.monotonic()
             actual.append((now - end - t) * 1e3)
             await agent._audio(data, received_at=now)
@@ -133,6 +154,7 @@ class Playback(PromptCall):
                 self.play(),
             )
         ]
+        gc.callbacks.append(self._collection)
         try:
             done, _ = await asyncio.wait(
                 tasks, timeout=36, return_when=asyncio.FIRST_COMPLETED
@@ -144,6 +166,7 @@ class Playback(PromptCall):
             delays = tasks[0].result()
             duration = min(self.end, round((time.monotonic() - self.origin) * RATE))
         finally:
+            gc.callbacks.remove(self._collection)
             self.closed = True
             for task in tasks:
                 task.cancel()
@@ -173,6 +196,9 @@ class Playback(PromptCall):
             "stages": self.detail,
             "gaps_ms": self.gaps * 1000 / RATE,
             "arrival_jitter_p95": float(np.percentile(delays, 95)),
+            "max_poll_interval_ms": max(np.diff(self.playout_polls), default=0) * 1000,
+            "max_collection_ms": max((b - a for a, b in self.collections), default=0)
+            * 1000,
             "peak_bytes": torch.cuda.max_memory_allocated(),
             "available_samples": len(expected),
             "sent_samples": len(sent),
@@ -181,8 +207,11 @@ class Playback(PromptCall):
             "exact": bool(clean),
             "errors": self.discontinuities,
             "stats": dict(getattr(self.runner, "stats", {})),
+            "dispatch_ms": self.runner.roundtrip_seconds * 1000,
             "events": list(getattr(self.runner, "events", [])),
             "packets": self.trace,
+            "video_digests": self.picture_hashes,
+            "video_bytes": self.picture_sizes,
             "cut_ms": cut_ms,
         }
         if self.playback_cut is None:
@@ -196,6 +225,11 @@ class Playback(PromptCall):
                 ]
         if self.playback_cut is not None:
             pos = round((self.playback_cut - self.origin) * RATE)
+            planned = self.origin + audible / RATE + cut_ms / 1000
+            result["collection_at_cut_ms"] = 1000 * sum(
+                max(0.0, min(self.playback_cut, b) - max(planned, a))
+                for a, b in self.collections
+            )
             muted = self.muted_at
             if muted is None or muted < pos:
                 raise ValueError("Missing mute boundary")
@@ -247,7 +281,17 @@ async def run(args, renderer, traces):
                     # 3.64 differs from the pilot's 2.36 by one native block.
                     # A leading phase >= 8 leaves room for all spoken prompts.
                     call = Playback(
-                        "stream7" if mode in {"queue7", "noabort7"} else mode,
+                        "stream7"
+                        if mode
+                        in {
+                            "queue7",
+                            "noabort7",
+                            "inset7",
+                            "cue7",
+                            "standby7",
+                            "guarded7",
+                        }
+                        else mode,
                         render,
                         encode_live,
                         3.64 + phase * 0.04,
@@ -256,6 +300,16 @@ async def run(args, renderer, traces):
                         call.runner.allow_replacement = False
                     if mode == "noabort7":
                         call.runner.preempt = False
+                    if mode == "inset7":
+                        call.runner.max_listen = 8
+                    if mode == "cue7":
+                        call.runner.listening_cues = True
+                    if mode in {"standby7", "guarded7"}:
+                        call.runner.prepare_idle = True
+                    if mode == "guarded7":
+                        # The 80 ms variant failed the delivery-spike screen.
+                        call.runner.continuation_lead = 3
+                        call.runner.deadline_guard = True
                     movie = (
                         ROOT / f"{name}-{phase}-{mode}.mp4"
                         if args.movie and phase == args.phases[0]
@@ -288,7 +342,9 @@ async def run(args, renderer, traces):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument(
+        "--root", type=Path, help="Folder containing private receipt captures"
+    )
     parser.add_argument("--methods", nargs="+", default=["two", "stream7"])
     parser.add_argument("--phases", type=int, nargs="+", default=[0, 8, 16, 24])
     parser.add_argument(
@@ -298,6 +354,27 @@ def main():
     parser.add_argument("--movie", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
+    if not args.root and args.traces != ["pulse"]:
+        parser.error("Provide --root for saved traces or choose --traces pulse")
+    if len(set(args.traces)) != len(args.traces) or len(set(args.methods)) != len(
+        args.methods
+    ):
+        parser.error("Duplicate traces or methods")
+    if set(args.methods) - {
+        "two",
+        "temporary",
+        "queue7",
+        "noabort7",
+        "stream7",
+        "paired7",
+        "inset7",
+        "cue7",
+        "standby7",
+        "guarded7",
+        "stream3",
+        "stream0",
+    }:
+        parser.error("Unknown replay method")
     if any(not 0 <= n < 32 for n in args.phases) or len(set(args.phases)) != len(
         args.phases
     ):
@@ -327,6 +404,7 @@ def main():
                 for n, t in traces.items()
             },
             "methods": args.methods,
+            "guarded7_reserve_ms": 120 if "guarded7" in args.methods else None,
             "phases": args.phases,
             "cut_ms": args.cut_ms,
         },

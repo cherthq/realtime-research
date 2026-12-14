@@ -45,7 +45,9 @@ class SessionBank:
                 raise ValueError("Bad initial cursor")
             b.seed = 12029
             b.reset()
-            cue = replace(b.listening.preview(audio), profile="speaking")
+            cue = b.listening.preview(audio)
+            if not request.listening_cues:
+                cue = replace(cue, profile="speaking")
             with patch.object(b.listening, "preview", lambda _: cue):
                 values = [(audio, f.gen(b, audio).frames)]
             self.renderer = WindowRenderer(b, STEP, self.look)
@@ -56,7 +58,11 @@ class SessionBank:
             self.renderer.restore(self.saved[parent])
             observed = np.concatenate([audio.pcm, audio.lookahead])
             result = self.renderer.render(
-                observed, audio.epoch, "speaking", idle_pair=pair, stop=request.stop
+                observed,
+                audio.epoch,
+                None if request.listening_cues else "speaking",
+                idle_pair=pair,
+                stop=request.stop,
             )
             if pair:
                 front, back, end_state = result

@@ -158,7 +158,7 @@
               aria-label="GPU render time per block in milliseconds"
             ></canvas>
             <div class="strip">
-              <span>1.28 s of video per block</span><span id="first">First frame —</span>
+              <span id="blockBudget">1.28 s per block</span><span id="first">First frame —</span>
             </div>
           </div>
           <div class="group">
@@ -210,15 +210,19 @@
       </p>
       <h3>Render latency</h3>
       <p>
-        Each point shows renderer wall time for one block. The dashed line marks the 640 ms checkpoint or 1.28 s native playback
-        budget after the initial 1 s block. Resources cover the entire VM.
+        Each point shows renderer wall time for one block. The dashed line marks the 640 ms
+        checkpoint or 1.28 s native playback budget after the initial 1 s block. Two listening
+        segments can share a single render. Both show that render's duration. Resources cover the
+        entire VM.
       </p>
       <h3>Model settings</h3>
       <p>
         Two steps uses the experimental distilled adapter. Four steps uses the original schedule.
         The other settings change two-step inference. Quiet stop explicitly uses the listening
         prompt during silence and on a fully quiet final half-block. Weak anchor applies at its
-        start. Earlier cue requires a known restart, so it is available in Recorded test.
+        start. Earlier cue requires a known restart, so it is available in Recorded test. Checkpoint
+        modes send 16 frames at a time and can replace listening frames until they leave the server.
+        The second number is the extra audio available, in 40 ms ticks.
       </p>
       <h3>Recorded test</h3>
       <p>

@@ -8,16 +8,14 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+from protocol import MODELS
 from realtime.continuous import ContinuousRunner
 from realtime.contracts import FRAME_SAMPLES as FS
 from realtime.contracts import ResponseBuffer
 from realtime.transcripts import TranscriptLedger
-
 from research.chertavatar.phase2 import WINDOWS
 from research.chertavatar.phase2.stream import InterruptibleRunner
 from research.chertavatar.phase2.timing import ArrivalTimes
-
-from protocol import MODELS
 
 VOICE_POOL = ThreadPoolExecutor(max_workers=1)
 

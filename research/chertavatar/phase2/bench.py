@@ -45,10 +45,11 @@ def run(b, h, d, mode, first_proof):
     if mode not in {"joint", "temporary", "two"}:
         from research.chertavatar.phase2.windows import WindowRenderer
 
-        step, look = map(int, mode.split("+"))
+        step, look = (16, 7) if mode == "cue7" else map(int, mode.split("+"))
         runner = WindowRenderer(b, step, look)
     else:
         step, look = 32, 7
+    last_cue = None
     for t in range(0, end, step):
         if mode in {"joint", "temporary", "two"}:
             y, ms = f.timed(native, b, feed(x, t), mode)
@@ -56,8 +57,16 @@ def run(b, h, d, mode, first_proof):
         else:
             # No access to future PCM from within the render call.
             observed = x[t * FS : (t + step + look) * FS].copy()
-            y, ms = f.timed(runner.render, observed, 2, "speaking")
+            profile = None if mode == "cue7" else "speaking"
+            y, ms = f.timed(runner.render, observed, 2, profile)
             kept = runner.retained_bytes()
+            if mode == "cue7":
+                cue = runner.cursor.state[-1]
+                expected = 0
+                if np.any(np.abs(observed[: step * FS].astype(np.int32)) > 2):
+                    expected = 1 + (last_cue.speech_chunks if last_cue else 0)
+                assert cue.epoch == 2 and cue.speech_chunks == expected
+                last_cue = cue
         assert y.shape == (step, 384, 512, 3)
         frames.append(y)
         times.append(ms)
@@ -73,6 +82,7 @@ def run(b, h, d, mode, first_proof):
                 "allocated": torch.cuda.memory_allocated(),
                 "peak": torch.cuda.max_memory_allocated(),
                 "stages": b.last_stage_ms,
+                "cue": last_cue.profile if last_cue else None,
             },
         )
     assert b.position == (f.START + end) * FS

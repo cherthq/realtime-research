@@ -78,14 +78,15 @@ def inspect_sink(blocks, audio, handed, rate=24000):
         e, x = next(inputs)
         if (b["epoch"], b["speechSamples"]) != (e, len(x)):
             raise ValueError("Wrong PCM association")
+        skip = b.get("speechOffset", 0) // 2
         if epoch != e:
             correct.append([])
             epoch = e
         else:
-            gaps.append(b["at"] - next_at)
+            gaps.append(b["at"] + skip - next_at)
         correct[-1].append(x)
-        decoded.append(wave[: (len(x) + 1) // 2])
-        next_at = b["at"] + len(decoded[-1])
+        decoded.append(wave[skip : skip + (len(x) + 1) // 2])
+        next_at = b["at"] + skip + len(decoded[-1])
     reference = np.concatenate([downsample(np.concatenate(x)) for x in correct])
     observed = np.concatenate(decoded)
     if len(reference) != len(observed) or next(inputs, None) is not None:

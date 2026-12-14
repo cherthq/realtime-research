@@ -2,10 +2,11 @@
 
 import asyncio
 import sys
+import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 import numpy as np
 
@@ -21,11 +22,207 @@ from research.chertavatar.phase2.audio import (
     inspect_sink,
     packet_pcm,
 )
-from research.chertavatar.phase2.stream import Edge, preview, ready
-from research.chertavatar.phase2.timing import ArrivalTimes, stages
+from research.chertavatar.phase2.codec_probe import decoded, study
+from research.chertavatar.phase2.recovery import tone, validate
+from research.chertavatar.phase2.simulate import VirtualLoop, simulate
+from research.chertavatar.phase2.stream import MAX_PENDING, Edge, preview, ready
+from research.chertavatar.phase2.timing import ArrivalTimes, CutClock, stages
+from video_codec import encode, encode_pair
 
 
 class Windows(unittest.TestCase):
+    def test_paired_prefix_survives_an_abandoned_encoded_suffix(self):
+        rng = np.random.default_rng(122)
+        head = rng.integers(0, 255, (16, HEIGHT, WIDTH, 3), dtype=np.uint8)
+        discarded = np.zeros_like(head)
+        alternate = head[::-1].copy()
+        initial, state = encode_pair(head, 25, None)
+        self.assertEqual(initial, encode(head, True))
+        with self.assertRaises(ValueError):
+            encode_pair(discarded, 57, state)
+        old, _ = encode_pair(discarded, 41, state)
+        self.assertEqual(initial + old, encode(np.vstack([head, discarded]), True))
+        fresh, end = encode_pair(alternate, 41, state)
+        self.assertIsNone(end)
+        self.assertEqual(initial + fresh, encode(np.vstack([head, alternate]), True))
+        self.assertEqual(sum(1 for _ in decoded(initial + fresh)), 32)
+        state.sent = b"different prefix"
+        safe, _ = encode_pair(discarded, 41, state)
+        self.assertEqual(safe, encode(discarded, True))
+        self.assertEqual(sum(1 for _ in decoded(safe)), 16)
+
+    def test_codec_controls_align_on_original_time_after_a_crop(self):
+        frames = np.full((49, HEIGHT, WIDTH, 3), 95, np.uint8)
+        frames[21:, 120:180, 240:280] = 115
+        edges = list(study(frames, 11))
+        self.assertEqual([e["tick"] for e in edges], [32, 48])
+        for mode in ("raw", "short", "native", "single"):
+            self.assertGreater(edges[0][mode], 0)
+            self.assertEqual(edges[1][mode], 0)
+        with self.assertRaises(ValueError):
+            list(decoded(b"\x00\x00\x00\x03X"))
+
+    def test_delayed_receipts_cannot_strand_the_speech_continuation(self):
+        loop = VirtualLoop()
+        self.addCleanup(loop.close)
+        with patch.object(time, "monotonic", loop.time):
+
+            def run(lead, guard):
+                return loop.run_until_complete(
+                    simulate(
+                        0,
+                        "standby7",
+                        100,
+                        (0.57, 0.46),
+                        0.3,
+                        0.14,
+                        0.04,
+                        "receipt",
+                        lead,
+                        guard,
+                    )
+                )
+
+            regular, short, guarded = run(4, False), run(2, False), run(2, True)
+
+            def spike(lead, guard):
+                return loop.run_until_complete(
+                    simulate(
+                        0,
+                        "standby7",
+                        100,
+                        (0.57, 0.46),
+                        0.3,
+                        0.14,
+                        0.04,
+                        "wire120",
+                        lead,
+                        guard,
+                    )
+                )
+
+            early, safer, base = spike(2, True), spike(3, True), spike(4, False)
+        self.assertGreater(short["stalls_ms"], 0)
+        self.assertEqual(guarded["stalls_ms"], 0)
+        self.assertEqual(guarded["wait_ms"], regular["wait_ms"])
+        self.assertGreater(early["stalls_ms"], safer["stalls_ms"])
+        self.assertEqual(safer["stalls_ms"], base["stalls_ms"])
+
+    def test_earlier_continuations_trade_cancellability_for_playback_reserve(self):
+        loop = VirtualLoop()
+        self.addCleanup(loop.close)
+        with patch.object(time, "monotonic", loop.time):
+
+            def trial(lead):
+                return loop.run_until_complete(
+                    simulate(
+                        0,
+                        "stream7",
+                        100,
+                        (0.57, 0.46),
+                        0.3,
+                        0.14,
+                        0.04,
+                        "combined120",
+                        lead,
+                    )
+                )
+
+            original, early = trial(4), trial(7)
+        self.assertEqual(original["wait_ms"], early["wait_ms"])
+        self.assertGreater(original["stalls_ms"], 0)
+        self.assertEqual(early["stalls_ms"], 0)
+        self.assertGreater(early["exposed_ms"], original["exposed_ms"])
+
+    def test_extra_reserve_never_commits_the_first_word_or_an_idle_packet(self):
+        r = Call(None, "stream7", True, None, None).runner
+        self.assertEqual(r.continuation_lead, 4)
+        r.continuation_lead = 7
+        r.sent_speech_epoch = 3
+        item = Mock(speech_samples=16 * FS, response_start=0)
+        item.batch.audio.epoch = 3
+        item.batch.audio.sample_start = 41 * FS
+        r.published = 34 * FS
+        self.assertIsNone(r._send_wait(item))
+        item.response_start = 16 * FS
+        self.assertEqual(r._send_wait(item), 0)
+        item.batch.audio.epoch = 4
+        self.assertIsNone(r._send_wait(item))
+        item.batch.audio.epoch = 3
+        item.speech_samples = 0
+        self.assertIsNone(r._send_wait(item))
+
+    def test_timer_at_continuation_still_needs_real_receipts(self):
+        w = Call(None, "stream7", True, None, None)
+        r = w.runner
+        r.deadline_guard = True
+        r.continuation_lead = 3
+        r.sent_speech_epoch = 5
+        item = Mock(speech_samples=16 * FS, response_start=16 * FS)
+        item.batch.audio.epoch = 5
+        item.batch.audio.sample_start = 41 * FS
+        r.published = 36 * FS
+        r.earliest_play = 9.16
+        with patch.object(time, "monotonic", return_value=9.0):
+            self.assertIsNone(r._send_wait(item))
+            r.published += FS
+            self.assertAlmostEqual(r._send_wait(item), 0.04)
+            item.response_start = 0
+            self.assertEqual(r._send_wait(item), 0)
+            item.response_start = 16 * FS
+            item.batch.audio.epoch = 6
+            self.assertEqual(r._send_wait(item), 0)
+
+    def test_cut_wakes_when_playout_is_announced_between_provider_packets(self):
+        loop = VirtualLoop()
+        self.addCleanup(loop.close)
+        clock = CutClock()
+
+        async def wait():
+            self.assertFalse(await clock.cut_before(0.25, 80))
+            loop.call_later(0.15, clock.audible_at, 0.52)
+            # Next provider packet at 1 s. The independent deadline is 600 ms.
+            self.assertTrue(await clock.cut_before(1, 80))
+            self.assertAlmostEqual(loop.time(), 0.6)
+            self.assertFalse(await clock.cut_before(1, None))
+            self.assertAlmostEqual(loop.time(), 1)
+
+        with patch.object(time, "monotonic", loop.time):
+            loop.run_until_complete(wait())
+
+    def test_public_simulation_recovers_a_missed_replacement_without_cutting_audio(
+        self,
+    ):
+        loop = VirtualLoop()
+        self.addCleanup(loop.close)
+        with patch.object(time, "monotonic", loop.time):
+            for problem in ("normal", "gpu", "receipt", "provider"):
+                result = loop.run_until_complete(
+                    simulate(
+                        16, "stream7", 100, (0.61, 0.50), 0.30, 0.14, 0.04, problem
+                    )
+                )
+                self.assertEqual(result["stalls_ms"], 0)
+                self.assertEqual(result["late"], int(problem == "gpu"))
+
+    def test_recovery_validator_checks_samples_before_and_after_the_mute(self):
+        signal = tone(3, 640)
+        wave = downsample(signal)
+        t = 5200
+        wave[t:] = 0
+        call = Mock(
+            handed=[(7, signal)],
+            blocks=[{"epoch": 7, "speechSamples": len(signal), "at": 1000}],
+            audio=[wave],
+        )
+        self.assertEqual(validate(call, 7, signal, t + 1000), (t, 0))
+        wave[-1] = 1
+        with self.assertRaisesRegex(ValueError, "survived"):
+            validate(call, 7, signal, t + 1000)
+        wave[0] += 1
+        with self.assertRaisesRegex(ValueError, "continuous"):
+            validate(call, 7, signal, t + 1000)
+
     def test_pairing_does_not_hide_changed_provider_audio(self):
         shared = []
 
@@ -143,6 +340,7 @@ class Streaming(unittest.IsolatedAsyncioTestCase):
         self.tasks = []
 
     async def render(self, a, mode, first, onset, last, request):
+        self.assertLessEqual(len(request.retain), MAX_PENDING + 1)
         if not first:
             self.assertIn(request.parent, self.saved)
             self.assertTrue(set(request.retain) <= self.saved)
@@ -213,6 +411,44 @@ class Streaming(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(w.runner.stats["replaced"], 1)
         self.assertEqual(w.sent, 73)
         w.progress(73)
+        self.assertFalse(w.response_active)
+
+    async def test_inset_retains_lookahead_and_counts_only_real_speech(self):
+        await self.start()
+        w = self.w
+        w.runner.max_listen = 8
+        w.progress(2)  # 23 ticks of the initial packet remain.
+        e = w.buffer.begin("voice")
+        wave = np.arange(16 * FS, dtype=np.int16)
+        w.buffer.append("voice", e, wave)
+        audio, req = await self.next_request()
+        self.assertEqual(req.parent.position, 25 * FS)
+        self.assertFalse(np.any(audio.pcm[: 7 * FS]))
+        np.testing.assert_array_equal(audio.pcm[7 * FS :], wave[: 9 * FS])
+        np.testing.assert_array_equal(audio.lookahead, wave[9 * FS :])
+        w.progress(25)
+        item = await self.take()
+        self.assertEqual(item.speech_offset, 7 * FS)
+        self.assertFalse(item.speech_at(6, e))
+        self.assertTrue(item.speech_at(7, e))
+        self.assertFalse(item.speech_at(16, e))
+        self.assertEqual(w.buffer.position, 9 * FS)
+        w.progress(32)
+        self.assertEqual(w.played, 0)
+        w.progress(34)
+        self.assertEqual(w.played, 2 * FS)
+        # A resumed response cannot get a new silent prefix, even near a deadline.
+        with self.assertRaises(ValueError):
+            preview(w.buffer, req.children[0], 7, True, 7)
+        w.buffer.finish("voice", e)
+        w.progress(41)
+        final = await self.take()
+        self.assertEqual(
+            (final.speech_offset, final.response_start, final.speech_samples),
+            (0, 9 * FS, 7 * FS),
+        )
+        w.progress(57)
+        self.assertEqual(w.played, len(wave))
         self.assertFalse(w.response_active)
 
     async def test_missed_deadline_retries_from_surviving_branch(self):
@@ -292,6 +528,106 @@ class Streaming(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(np.all(item.batch.audio.pcm[:39] == 348))
         self.assertEqual(w.runner.stats["aborted"], 1)
         self.assertFalse(w.runner.pending_speech)
+
+    async def standby_branch(self):
+        await self.start()
+        w = self.w
+        w.runner.prepare_idle = True
+        w.progress(5)  # Leave time for two speech packets to be ready together.
+        samples = np.arange(32 * FS, dtype=np.int16)
+        w.buffer.replace("message", samples)
+        await self.next_request()
+        await self.next_request()
+        w.progress(21)
+        front = await self.take()
+        np.testing.assert_array_equal(front.batch.audio.pcm, samples[: 16 * FS])
+        standby, req = await self.next_request()
+        self.assertEqual(standby.response_id, "idle")
+        self.assertEqual(req.parent, w.runner.sent)
+        self.assertEqual(w.runner.queue[0].item.speech_samples, 16 * FS)
+        self.assertEqual(w.runner.stats["standby_started"], 1)
+        return samples
+
+    async def test_standby_cannot_win_without_confirmed_cancellation(self):
+        samples = await self.standby_branch()
+        w = self.w
+        w.progress(37)
+        back = await self.take()
+        self.assertEqual(back.response_start, 16 * FS)
+        np.testing.assert_array_equal(back.batch.audio.pcm, samples[16 * FS :])
+        w.progress(57)
+        await self.next_request()
+        self.assertEqual(w.runner.stats["standby_discarded"], 1)
+        self.assertFalse(w.runner.stats["standby_used"])
+        self.assertFalse(w.response_active)
+
+    async def test_standby_keeps_the_last_sent_parent_after_cancel(self):
+        await self.standby_branch()
+        w = self.w
+        await w.cancel_media()
+        w.progress(37)
+        back = await self.take()
+        self.assertEqual(
+            (back.speech_samples, back.batch.audio.sample_start), (0, 41 * FS)
+        )
+        self.assertFalse(np.any(back.batch.audio.pcm))
+        self.assertEqual(w.runner.stats["standby_used"], 1)
+        self.assertFalse(w.runner.pending_speech)
+
+    async def test_timer_still_needs_a_receipt_and_observes_real_cancellation(self):
+        r = self.w.runner
+        r.deadline_guard = True
+        r.continuation_lead = 2
+        await self.standby_branch()
+        self.assertIsNone(r._send_wait(r.queue[0].item))
+        # A slow connection must never force the next packet out on time alone.
+        r.earliest_play = time.monotonic() - 1
+        self.assertIsNone(r._send_wait(r.queue[0].item))
+        r.earliest_play = time.monotonic() + 0.16
+        self.w.progress(37)
+        await asyncio.sleep(0.005)
+        self.assertTrue(self.out.empty())
+        await self.w.cancel_media()
+        packet = await self.take()
+        self.assertEqual(packet.speech_samples, 0)
+        self.assertEqual(r.stats["standby_used"], 1)
+
+    async def test_many_turns_reuse_only_committed_ancestors(self):
+        await self.start()
+        w = self.w
+        previous_sent = w.sent
+        # No caller-side recovery pause. Alternate reply lengths and cover
+        # every possible receipt position in the first packet before a cut.
+        for i in range(64):
+            w.runner.prepare_idle = i >= 32
+            e = await w.begin_voice_response(f"r{i}")
+            samples = np.full((16 + i % 17) * FS + 23, i + 1, dtype=np.int16)
+            w.buffer.append(f"r{i}", e, samples)
+            w.buffer.finish(f"r{i}", e)
+            # Never trust an old receipt to advance or roll back the frontier.
+            w.progress(0)
+            for _ in range(MAX_PENDING + 2):
+                w.progress(w.sent)
+                item = await self.take()
+                self.assertEqual(item.batch.audio.sample_start, previous_sent * FS)
+                previous_sent += len(item.batch.frames)
+                self.assertEqual(w.sent, previous_sent)
+                if item.speech_samples:
+                    break
+            self.assertEqual(item.batch.audio.epoch, e)
+            self.assertEqual(item.speech_samples, 16 * FS)
+            self.assertEqual(item.response_start, 0)
+            np.testing.assert_array_equal(item.batch.audio.pcm, samples[: 16 * FS])
+            w.progress(w.sent - 16 + i % 16)
+            self.assertEqual(w.played, (i % 16) * FS)
+            self.assertLessEqual(len(w.runner.queue), MAX_PENDING)
+            self.assertLessEqual(len(self.saved), MAX_PENDING + 3)
+            self.assertLessEqual(len(w.unplayed), 1)
+            self.assertFalse(w.buffer.append("late", e - 1, samples))
+        await w.cancel_media()
+        self.assertFalse(w.runner.pending_speech)
+        self.assertFalse(w.unplayed)
+        self.assertLessEqual(len(w.arrivals.attempts), 32)
 
     async def test_unfinished_utterance_never_gets_an_idle_insert(self):
         await self.start()

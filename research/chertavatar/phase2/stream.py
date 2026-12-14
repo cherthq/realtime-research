@@ -35,12 +35,23 @@ class Edge:
 
 
 @dataclass(frozen=True)
+class Paired(ContinuousBatch):
+    # Optional real listening time *before* response sample zero.
+    speech_offset: int = 0
+
+    def speech_at(self, frame, epoch):
+        offset = frame * FS - self.speech_offset
+        return self.batch.audio.epoch == epoch and 0 <= offset < self.speech_samples
+
+
+@dataclass(frozen=True)
 class Request:
     session: object
     parent: Edge
     children: tuple[Edge, ...]
     retain: tuple[Edge, ...]
     stop: threading.Event | None = None
+    listening_cues: bool = False
 
 
 @dataclass(frozen=True)
@@ -57,17 +68,25 @@ def ready(buffer, required):
     )
 
 
-def preview(buffer, edge, look, speak):
+def preview(buffer, edge, look, speak, listen=0):
     """Read without consuming, so a losing branch cannot eat the next word."""
     n = (STEP if edge.position else FIRST) * FS
     future = (look if edge.position else 7) * FS
-    audible = min(len(buffer.samples), n) if speak else 0
+    if listen and (
+        not speak
+        or not edge.position
+        or buffer.position
+        or not 1 <= listen <= STEP // 2
+    ):
+        raise ValueError("Only the first speech packet can begin with listening")
+    offset = listen * FS
+    audible = min(len(buffer.samples), n - offset) if speak else 0
     data = np.zeros(n + future, dtype=np.int16)
     if speak:
-        if not ready(buffer, n + future):
+        if not ready(buffer, n + future - offset):
             raise ValueError("Incomplete audio")
-        observed = buffer.samples[: n + future]
-        data[: len(observed)] = observed
+        observed = buffer.samples[: n + future - offset]
+        data[offset : offset + len(observed)] = observed
     return (
         AudioChunk(
             buffer.response_id if speak else "idle",
@@ -100,7 +119,17 @@ class InterruptibleRunner(ContinuousRunner):
         self.replace_reserve = REPLACE_RESERVE
         self.allow_replacement = True
         self.preempt = True
+        # The offset experiment is enabled explicitly by the replay driver.
+        self.max_listen = 0
+        self.listening_cues = False
         self.inflight = None
+        # Optional experiment, disabled even in the interactive checkpoint modes.
+        self.prepare_idle = False
+        self.sent_speech_epoch = None
+        # The offline simulator varies this reserve. Live trials keep four.
+        self.continuation_lead = 4
+        self.deadline_guard = False
+        self.earliest_play = 0.0
 
     def _edges(self):
         return [self.sent, *(packet.end for packet in self.queue)]
@@ -167,6 +196,58 @@ class InterruptibleRunner(ContinuousRunner):
             and packet.item.batch.audio.epoch != self.worker.buffer.epoch
         )
 
+    def _can_prepare_idle(self):
+        """Spend slack on a silent sibling only with real speech already covered."""
+        return (
+            self.prepare_idle
+            and self.preempt
+            and self.sent_speech_epoch == self.worker.buffer.epoch
+            and bool(self.queue)
+            and self.queue[0].item.speech_samples > 0
+            and self.sent.position - self.published >= 7 * FS
+        )
+
+    def _send_wait(self, item):
+        """Return seconds to wait or None when another receipt is mandatory."""
+        left = item.batch.audio.sample_start - self.published
+        # A first word, a change of response and a return to listening always
+        # keep the normal reserve. Adjust only already-encoded continuations.
+        continuation = (
+            item.speech_samples
+            and item.response_start
+            and self.sent_speech_epoch == item.batch.audio.epoch
+        )
+        if continuation and not self.deadline_guard:
+            return 0.0 if left <= self.continuation_lead * FS else None
+        # Even the guarded timer cannot push us beyond the normal queue bound.
+        if left > 4 * FS:
+            return None
+        if continuation and left > self.continuation_lead * FS:
+            # A direct receiver cannot have played the previous media faster
+            # than its duration. Do not bet on another timely progress report.
+            return max(
+                0.0,
+                self.earliest_play
+                - time.monotonic()
+                - self.continuation_lead * FS / RATE,
+            )
+        return 0.0
+
+    async def _accept_idle(self, parent, epoch):
+        # A completed standby packet cannot win on a timer, a pause or a hint.
+        # Wake on either a real cancellation or the irrevocable speech send.
+        w = self.worker
+        while self.sent == parent and w.buffer.epoch == epoch:
+            if w.closed or w.error:
+                return False
+            w.generation_ready.clear()
+            await w.generation_ready.wait()
+        if self.sent == parent and not self.queue and w.buffer.epoch != epoch:
+            self._log("standby_used")
+            return True
+        self._log("standby_discarded")
+        return False
+
     def _plan(self):
         w = self.worker
         b = w.buffer
@@ -189,14 +270,42 @@ class InterruptibleRunner(ContinuousRunner):
                 choices = self._edges()[after:]
                 for edge in choices[:-1]:
                     if edge.position and edge.position >= minimum:
-                        return edge, True
+                        return edge, True, 0
             if len(self.queue) < MAX_PENDING and lead <= 1.45:
-                return end, True
+                return end, True, 0
         elif not (b.receiving and b.position):
+            if (
+                self.max_listen
+                and self.look == 7
+                and self.allow_replacement
+                and not b.position
+                and b.receiving
+                and self.sent.position
+                and len(self.queue) < MAX_PENDING
+                and not any(p.item.speech_samples for p in self.queue)
+            ):
+                # A 640 ms packet can start with quiet, then contain the first
+                # words. Keep the seven real lookahead ticks intact. Only do
+                # this if waiting for a whole packet would miss this slot.
+                listen = (need - len(b.samples) + FS - 1) // FS
+                if 0 < listen <= self.max_listen:
+                    # Shorter first speech leaves less time for the *next*
+                    # batch. Reserve the full active budget, including an
+                    # extra 160 ms, before choosing this faster start.
+                    low = self.compute_ema + self.active_reserve
+                    for edge in self._edges():
+                        remaining = (edge.position - self.published) / RATE
+                        if remaining < low:
+                            continue
+                        if remaining < low + listen * FS / RATE:
+                            if remaining <= low + 0.10:
+                                return edge, True, listen
+                            return None
+                        break
             # Keep the GPU available while the provider is collecting audio.
             limit = self.compute_ema + (self.active_reserve if b.active else 0.54)
             if len(self.queue) <= MAX_PENDING - 2 and lead <= limit:
-                return end, False
+                return end, False, 0
         return None
 
     def _request(self, parent, audio, speech):
@@ -214,6 +323,7 @@ class InterruptibleRunner(ContinuousRunner):
             tuple(children),
             tuple(self._edges()),
             threading.Event() if self.preempt else None,
+            self.listening_cues,
         )
 
     async def generate(self):
@@ -222,16 +332,21 @@ class InterruptibleRunner(ContinuousRunner):
             while not w.closed and not w.error:
                 w.generation_ready.clear()
                 self.cancel()
-                plan = self._plan()
+                standby = self._can_prepare_idle()
+                if standby:
+                    self._log("standby_started")
+                plan = (self.sent, False, 0) if standby else self._plan()
                 if plan is None:
                     await w.generation_ready.wait()
                     continue
-                parent, speak = plan
-                audio, offset, speech = preview(w.buffer, parent, self.look, speak)
+                parent, speak, listen = plan
+                audio, offset, speech = preview(
+                    w.buffer, parent, self.look, speak, listen
+                )
                 request = self._request(parent, audio, speech)
                 w.generating_epoch = audio.epoch if speech else None
                 begin = time.monotonic()
-                w.arrivals.request(audio, begin)
+                w.arrivals.request(audio, begin, listen)
                 self.inflight = request
                 try:
                     parts = await w.render(
@@ -247,7 +362,7 @@ class InterruptibleRunner(ContinuousRunner):
                         raise
                     elapsed = time.monotonic() - begin
                     self.roundtrip_seconds += elapsed
-                    self._log("aborted", duration_ms=elapsed * 1000)
+                    self._log("aborted", duration_ms=elapsed * 1000, standby=standby)
                     continue
                 finally:
                     self.inflight = None
@@ -264,6 +379,8 @@ class InterruptibleRunner(ContinuousRunner):
                 # A speculative idle pair is produced by a single timed evaluation.
                 w.generation_seconds += parts[0].compute_seconds
                 self.cancel()
+                if standby and not await self._accept_idle(parent, audio.epoch):
+                    continue
                 if speech and audio.epoch != w.buffer.epoch:
                     self._log("stale_render")
                     continue
@@ -274,7 +391,8 @@ class InterruptibleRunner(ContinuousRunner):
                     continue
                 if speech:
                     if w.buffer.position != offset or not np.array_equal(
-                        w.buffer.samples[:speech], audio.pcm[:speech]
+                        w.buffer.samples[:speech],
+                        audio.pcm[listen * FS : listen * FS + speech],
                     ):
                         raise RuntimeError("PCM changed within an epoch")
                     w.buffer.samples = w.buffer.samples[speech:]
@@ -294,7 +412,7 @@ class InterruptibleRunner(ContinuousRunner):
                         or child.position != self.timeline.position + n
                     ):
                         raise RuntimeError("Broken render timeline")
-                    item = ContinuousBatch(batch, offset, speech)
+                    item = Paired(batch, offset, speech, listen * FS)
                     self.queue.append(Pending(child, item, begin, stop))
                     self.timeline.position = child.position
                 assert len(self.queue) <= MAX_PENDING
@@ -321,10 +439,18 @@ class InterruptibleRunner(ContinuousRunner):
             # Encode before the deadline. The packet may still be replaced until
             # the actual send. GPU generation proceeds independently.
             while self.queue and self.queue[0] is packet and not self.stale(packet):
-                if a.sample_start - self.published <= 4 * FS:
+                wait = self._send_wait(item)
+                if wait is not None and wait <= 1e-6:
                     break
                 self.changed.clear()
-                await self.changed.wait()
+                if wait is None:
+                    await self.changed.wait()
+                else:
+                    try:
+                        async with asyncio.timeout(wait):
+                            await self.changed.wait()
+                    except TimeoutError:
+                        pass  # Recheck cancellation and parent identity before sending.
             if not self.queue or self.queue[0] is not packet or self.stale(packet):
                 continue
             if w.sent * FS != a.sample_start:
@@ -333,17 +459,23 @@ class InterruptibleRunner(ContinuousRunner):
             self._pop(packet)
             previous = pixels
             self.sent = packet.end
+            self.sent_speech_epoch = a.epoch if item.speech_samples else None
             self._stop_obsolete()
             w.sent = packet.end.position // FS
             if item.speech_samples:
                 w.unplayed.append(
-                    (a.sample_start // FS, item.response_start, item.speech_samples)
+                    (
+                        (a.sample_start + item.speech_offset) // FS,
+                        item.response_start,
+                        item.speech_samples,
+                    )
                 )
                 w.transcripts.published(
                     a.epoch, item.response_start + item.speech_samples
                 )
                 self._log(
                     "sent_speech",
+                    prefix_ticks=item.speech_offset // FS,
                     response_start=item.response_start,
                     rendered=packet.ready,
                     encoded=encoded_at,
@@ -352,4 +484,8 @@ class InterruptibleRunner(ContinuousRunner):
                 )
             w.generation_ready.set()
             w.encoded_at = encoded_at
+            if self.deadline_guard:
+                self.earliest_play = (
+                    max(self.earliest_play, time.monotonic()) + a.valid_samples / RATE
+                )
             await w.deliver(item, encoded, packet.requested)

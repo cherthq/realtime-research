@@ -1,10 +1,46 @@
 """Separate arrived audio, available GPU time and delivery on the VM clock."""
 
+import asyncio
 import itertools
+import time
 from collections import deque
 from dataclasses import dataclass, field
 
 from realtime.contracts import FRAME_SAMPLES as FS
+
+
+class CutClock:
+    """Wake an audio feeder even if playout begins during a packet gap."""
+
+    def __init__(self):
+        self.announced = asyncio.Event()
+        self.onset = None
+
+    def audible_at(self, onset):
+        if self.onset is None:
+            self.onset = onset
+            self.announced.set()
+
+    async def cut_before(self, delivery, cut_ms):
+        if cut_ms is not None:
+            if self.onset is None:
+                try:
+                    async with asyncio.timeout(max(0, delivery - time.monotonic())):
+                        await self.announced.wait()
+                except TimeoutError:
+                    pass
+            if self.onset is not None:
+                deadline = self.onset + cut_ms / 1000
+                if deadline <= max(delivery, time.monotonic()):
+                    await asyncio.sleep(max(0, deadline - time.monotonic()))
+                    return True
+        await asyncio.sleep(max(0, delivery - time.monotonic()))
+        # Never inject an extra packet after a delayed loop wake-up.
+        return (
+            cut_ms is not None
+            and self.onset is not None
+            and self.onset + cut_ms / 1000 <= time.monotonic()
+        )
 
 
 @dataclass
@@ -21,12 +57,12 @@ class ArrivalTimes:
             self.epoch = buffer.epoch
         if buffer.position or not len(buffer.samples):
             return
-        for ticks in (8, 11, 15, 16, 19, 23, 32, 39):
+        for ticks in (8, 11, *range(15, 24), 32, 39):
             if not buffer.receiving or len(buffer.samples) >= ticks * FS:
                 self.times.setdefault(ticks, now)
 
-    def request(self, audio, at):
-        ticks = (len(audio.pcm) + len(audio.lookahead)) // FS
+    def request(self, audio, at, listen=0):
+        ticks = (len(audio.pcm) + len(audio.lookahead)) // FS - listen
         ready = self.times.get(ticks) if self.epoch == audio.epoch else None
         if audio.response_id != "idle":
             self.attempts.append((audio.epoch, audio.sample_start, at, ready))

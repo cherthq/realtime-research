@@ -1,5 +1,9 @@
 # ChertAvatar streaming experiments
 
+**Can we start the reply while the avatar is still listening?** The [interruptible renderer](PHASE2.md) saves a checkpoint halfway through a 32-frame block. If the next 16 listening frames are still on the server, it can replace them with speech. On one recorded arithmetic question at 32 start positions, the median delay to the first audible reply fell from **4.10 to 3.26 seconds** on the VM. The phone path was outside the experiment. Rendering the same duration cost more GPU time, and some interruptions still caused visible holds.
+
+[Replay the measurements](phase2/README.md) · [Private playground](playground/README.md)
+
 **When should the renderer start listening?** On one screened recording replayed with two portraits, the avatar's mouth opened 200 and 240 ms before the recorded mouth. Applying the listening prompt to the **preceding block** moved both openings to 40 ms after the recorded opening. Changing the restart block alone left the early movement intact.
 
 This is an offline AvatarForever study. The restart times were supplied to the experiment. A live system would have to infer them. The demo still uses its existing renderer.
@@ -14,7 +18,7 @@ This is an offline AvatarForever study. The restart times were supplied to the e
 | Can a listening cue preserve articulation? | [Timing sweep](PHASE1_RESULTS.md), [history isolation](PULSE_RESULTS.md) and [selective correction](SELECTIVE_HISTORY.md) | Some settings reduce early opening. First-word loss or extra compute still disqualifies them. |
 | Can we prevent a blackout without rendering twice? | [Saved history](AUTO14_PROSPECT.md) and [experiment summary](AUTO14_SUMMARY.md) | Both known failures stayed visible. Five of six mild synthetic lighting changes also triggered the detector. Keep it offline. |
 
-The split experiment uses a full render for the prefix and a restricted second pass. It consumes the cached prefix during that second pass. Independent publication, mid-call rollback and measured conversation latency remain separate work. No serving code or model weights change here.
+The Phase 1 split uses a full render for the prefix and a restricted second pass. It consumes the cached prefix during that second pass. Phase 2 tests independent publication and rollback in the private playground. The public demo and model weights are unchanged.
 
 ## Reproduce the tables on a CPU
 

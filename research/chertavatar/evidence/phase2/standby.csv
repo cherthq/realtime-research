@@ -1,0 +1,8 @@
+job,recording,variant,n,same_plan,identical_video,same_pcm,started,used,dispatch_ms_change,holds_avoided
+confirm16,answer,guarded7,16,14,14,15,16,7,1.5843237,0
+confirm16,answer,standby7,16,16,16,16,16,6,19.6261533,1
+guard4,answer,guarded7,4,4,4,4,16,0,957.212763,0
+guard4,pulse,guarded7,4,4,4,4,10,0,237.096807,0
+standby16,answer,standby7,16,16,16,16,15,6,11.0966186,0
+uncut4,answer,standby7,4,4,4,4,19,0,1038.67167,0
+uncut4,pulse,standby7,4,4,4,4,13,0,256.465914,0

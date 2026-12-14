@@ -33,6 +33,7 @@ class Checkpoint:
     cache: object = None
     kv: dict | None = None
     latents: tuple | None = None
+    prepared_profile: str | None = None
 
     @property
     def position(self):
@@ -151,11 +152,33 @@ class WindowRenderer:
             for t in pair
         )
 
+    def prefill(self, profile):
+        """Prepare strict history before any current-block samples are available."""
+        p = self.cursor
+        if not self.strict or len(p.pcm) or p.cache is not None:
+            raise ValueError("Prefill needs an empty strict boundary")
+        self.restore(p)
+        quiet = np.zeros((BLOCK + NATIVE_LOOK) * FS, np.int16)
+        chunk = AudioChunk(
+            "prefill",
+            0,
+            p.position,
+            quiet[: BLOCK * FS],
+            BLOCK * FS,
+            quiet[BLOCK * FS :],
+        )
+        prepared, _ = history.precompute(self.b, p.state, chunk, profile)
+        self.cursor = replace(p, cache=prepared, prepared_profile=profile)
+
     def render(self, observed, epoch, profile, *, idle_pair=False, stop=None):
         """Commit one segment to this cursor. Call restore to choose another branch."""
         b = self.b
         p = self.cursor
-        if b.reference is not self.reference or profile not in b.prompt_contexts:
+        if p.prepared_profile is not None and p.prepared_profile != profile:
+            raise ValueError("A different prompt invalidates the prepared history")
+        if b.reference is not self.reference or (
+            profile is not None and profile not in b.prompt_contexts
+        ):
             raise ValueError("Stale reference or unknown prompt")
         if observed.dtype != np.int16 or observed.shape != (
             (self.step + self.look) * FS,
@@ -179,6 +202,18 @@ class WindowRenderer:
             BLOCK * FS,
             total[BLOCK * FS :],
         )
+        # An explicit cue ablation uses the existing quiet/onset policy on
+        # this packet alone. No later waveform can select the current cue.
+        automatic = profile is None
+        if automatic:
+            cue = b.listening.preview(
+                replace(
+                    audio, pcm=observed[: self.step * FS], valid_samples=self.step * FS
+                )
+            )
+            profile = cue.profile
+        else:
+            cue = replace(b.listening.preview(audio), profile=profile)
         kv = {}
         cache = p.cache
         if cache is None:
@@ -191,7 +226,6 @@ class WindowRenderer:
                 cache, _ = history.precompute(b, p.state, blank, profile)
             else:
                 cache = history.worker.ARFeatureCache()
-        cue = replace(b.listening.preview(audio), profile=profile)
         decoder = history.worker.decode_video
 
         def decode(z, *args, **kwargs):
@@ -220,8 +254,12 @@ class WindowRenderer:
                     x[:, :, :n].clone()
                     for x, n in zip(b.previous, (end // 8, end), strict=True)
                 )
+                # The sampler rewinds to the native block entry, but a cue
+                # tracks committed segments. Retain its count on this branch
+                # only. Without it both halves would see the same onset count.
+                entry = (*p.state[:-1], cue) if automatic else p.state
                 self.cursor = Checkpoint(
-                    self.session, p.state, total[: end * FS].copy(), cache, kv, left
+                    self.session, entry, total[: end * FS].copy(), cache, kv, left
                 )
                 if idle_pair:
                     # Both branches come from the same idle-only evaluation. This

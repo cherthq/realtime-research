@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from inputs import digest
 
 
 @dataclass(frozen=True)
@@ -26,7 +25,33 @@ class Trace:
     answer_bounds: tuple[float, float] | None = None
 
 
+def pulse_trace():
+    """Transport fixture. A modulated tone with a pause, never a quality sample."""
+    # 100 ms provider packets. Align the first loud packet 600 ms after the
+    # trigger and leave 800 ms of captured silence at the end for turn closure.
+    data = np.zeros(42 * 2400, dtype="<i2")
+    for a, b in ((10, 21), (23, 34)):
+        t = np.arange((b - a) * 2400) / 24000
+        # Vary frequency and amplitude to expose a missing or replayed segment.
+        y = np.cos(2 * np.pi * (146 * t + 42 * t**2))
+        data[a * 2400 : b * 2400] = (5500 * y * np.sin(np.pi * t / 0.22) ** 2).astype(
+            "<i2"
+        )
+    times = [(i - 4) / 10 for i in range(42)]
+    return Trace(
+        "synthetic trigger to first tone",
+        tuple(zip(times, map(np.ndarray.tobytes, data.reshape(42, 2400)), strict=True)),
+        hashlib.sha256(data.tobytes()).hexdigest(),
+        hashlib.sha256(json.dumps(times).encode()).hexdigest(),
+        0,
+    )
+
+
 def load(root, name):
+    if name == "pulse":
+        return pulse_trace()
+    from inputs import digest
+
     folder = Path(root)
     caller = bounds = None
     if name in {"a", "b"}:

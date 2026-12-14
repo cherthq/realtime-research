@@ -423,6 +423,8 @@ function drawMetrics(run, t) {
   );
   $("mutedKey").hidden = !cancelled.some(Boolean);
   const latency = blocks.flatMap((b) => Array(b.motion.length).fill(b.ms));
+  const checkpoints = promptTab && cfg.promptOnly?.includes(run?.mode ?? $("model").value);
+  $("blockBudget").textContent = checkpoints ? "640 ms per segment" : "1.28 s per block";
   const opts = { axis: true, n: run?.ticks || cfg.ticks, at: blocks.length ? t : null };
   $("gap").textContent = motion[t] != null ? motion[t].toFixed(2) + "%" : "—";
   chart("mouth", [[motion, ink]], Math.max(2, Math.ceil(Math.max(0, ...motion))), {
@@ -434,9 +436,11 @@ function drawMetrics(run, t) {
     "timing",
     [[latency, ink]],
     Math.max(1600, Math.ceil(Math.max(0, ...latency) / 400) * 400),
-    { ...opts, mark: blocks.some((b) => b.motion.length === 16) ? 640 : 1280 },
+    { ...opts, mark: checkpoints ? 640 : 1280 },
   );
-  $("latency").textContent = blocks.length ? ms(mean(run)) + " / block" : "—";
+  $("latency").textContent = blocks.length
+    ? ms(mean(run)) + (checkpoints ? " / segment" : " / block")
+    : "—";
   $("first").textContent = promptTab
     ? "VM stalls " + ms(run?.gapsMs)
     : run?.wait
@@ -513,7 +517,12 @@ async function init() {
   for (const [id, [label]] of Object.entries(cfg.models)) $("model").add(new Option(label, id));
   $("cut").value = cfg.defaultCut;
   $("scrub").max = cfg.ticks;
-  $("model").onchange = () => (promptTab ? promptTitle() : choose());
+  $("model").onchange = () => {
+    if (promptTab) {
+      promptTitle();
+      plotMovie();
+    } else choose();
+  };
   $("promptTab").onclick = () => !promptTab && switchTab(true);
   $("clipTab").onclick = () => promptTab && switchTab(false);
   initPrompt();

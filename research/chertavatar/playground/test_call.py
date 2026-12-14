@@ -13,13 +13,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from realtime.contracts import FRAME_SAMPLES as FS
-from realtime.contracts import HEIGHT, WIDTH
-from realtime.streaming import GeneratedBatch
-
 import live_voice
 from call import Call, LocalVoice
 from protocol import BLOCK
+from realtime.contracts import FRAME_SAMPLES as FS
+from realtime.contracts import HEIGHT, WIDTH
+from realtime.streaming import GeneratedBatch
 
 
 class Calls(unittest.IsolatedAsyncioTestCase):
@@ -195,3 +194,15 @@ class VoiceSetup(unittest.IsolatedAsyncioTestCase):
         with patch.object(server, "provider", return_value="gpt-live"):
             await server.live_call(socket, "two")
         self.assertEqual(socket.close.await_args.kwargs["code"], 1008)
+
+    async def test_dependent_suffixes_never_reach_independent_socket_decoder(self):
+        import server
+
+        socket = AsyncMock()
+        socket.headers = {"host": "localhost", "origin": "http://localhost"}
+        self.assertIn("paired7", server.config()["promptOnly"])
+        with patch.object(server, "provider") as provider:
+            await server.live_call(socket, "paired7", h264=True)
+            provider.assert_not_called()
+        socket.accept.assert_not_called()
+        socket.close.assert_awaited_once_with(code=1008)

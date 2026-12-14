@@ -30,7 +30,7 @@ function drawBreakdown(r) {
   $("roundTotal").textContent = ms(r?.delayMs);
   $("timingNote").textContent = !r
     ? "End of prompt to first audible reply"
-    : !r.timing
+    : !timing
       ? "The response began before the prompt ended. Stages overlap."
       : `Prompt ends at ${(r.promptMs / 1000).toFixed(2)} s · Reply starts at ${(r.replyMs / 1000).toFixed(2)} s`;
   for (const [id, label, color] of r?.stages ? measuredStages : stages) {
@@ -97,6 +97,7 @@ function readyMovie(meta, blob, mode) {
   clearMovie();
   result = {
     ...meta,
+    mode,
     url: URL.createObjectURL(blob),
     ticks: meta.blocks.reduce((sum, b) => sum + b.motion.length, 0),
   };

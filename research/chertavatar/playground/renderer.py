@@ -1,6 +1,5 @@
 """Run the pinned research renderer in a single owner thread."""
 
-import io
 import json
 import os
 import subprocess
@@ -28,11 +27,10 @@ from fixed import (
     start,
     take,
 )
-from PIL import Image
+from protocol import BLOCK, BLOCKS, restart, signals, timeline
 from realtime.streaming import GeneratedBatch
 from research.chertavatar.phase2 import WINDOWS
-
-from protocol import BLOCK, BLOCKS, restart, signals, timeline
+from video_codec import encode, encode_pair
 
 
 def render_block(b, pcm, t, mode, cut):
@@ -66,40 +64,6 @@ def render_block(b, pcm, t, mode, cut):
             return history.render(b, take(b), pcm, t, profile, strict=mode == "strict")
     with patch.object(b.listening, "preview", lambda _: cue):
         return gen(b, full).frames
-
-
-def encode(frames, h264):
-    """One independently decodable block for streaming over the private tunnel."""
-    packet = io.BytesIO()
-    if h264:
-        from fractions import Fraction
-
-        import av
-
-        codec = av.CodecContext.create("libx264", "w")
-        codec.width, codec.height, codec.pix_fmt = 512, 384, "yuv420p"
-        codec.time_base = Fraction(1, 25)
-        codec.thread_count = 4
-        codec.options = {
-            "preset": "veryfast",
-            "tune": "zerolatency",
-            "crf": "20",
-            "profile": "baseline",
-            "level": "3.0",
-        }
-        for i, frame in enumerate(frames):
-            image = av.VideoFrame.from_ndarray(frame, format="rgb24")
-            image.pts = i
-            (chunk,) = codec.encode(image)
-            packet.write(chunk.size.to_bytes(4, "big"))
-            packet.write(bytes(chunk))
-    else:
-        for frame in frames:
-            image = io.BytesIO()
-            Image.fromarray(frame).save(image, "JPEG", quality=78)
-            packet.write(image.tell().to_bytes(4, "big"))
-            packet.write(image.getbuffer())
-    return packet.getvalue()
 
 
 class Renderer:
@@ -242,6 +206,12 @@ def encode_live(item, previous, h264, mode):
 
     batch = item.batch
     audio = batch.audio
+    prefix = None
+    if mode == "paired7":
+        if not h264:
+            raise ValueError("Paired frames require the H.264 movie receiver")
+        if previous is not None:
+            previous, prefix = previous
     tail = None
     if mode in WINDOWS and previous is not None:
         previous, tail = previous
@@ -260,9 +230,14 @@ def encode_live(item, previous, h264, mode):
         "start": audio.sample_start // FS,
         "response": item.response_start,
         "speechSamples": item.speech_samples,
+        "speechOffset": getattr(item, "speech_offset", 0),
         "audioSize": len(wave),
     }
     header = json.dumps(meta, allow_nan=False).encode()
-    return len(header).to_bytes(4, "big") + header + wave + encode(
-        batch.frames, h264
-    ), pixels
+    if mode == "paired7" and audio.sample_start:
+        data, prefix = encode_pair(batch.frames, audio.sample_start // FS, prefix)
+    else:
+        data = encode(batch.frames, h264)
+    if mode == "paired7":
+        pixels = (pixels, prefix)
+    return len(header).to_bytes(4, "big") + header + wave + data, pixels

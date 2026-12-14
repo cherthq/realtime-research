@@ -34,6 +34,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install numpy==2.2.6 scipy==1.16.2 av==15.1.0 livekit==1.2.0
+      - run: python -m pip install numpy==2.2.6 scipy==1.16.2 av==15.1.0 livekit==1.2.0 pillow==12.3.0
       - run: cd playground && python -m unittest -v test_stream test_prompt test_protocol
       - run: node --test playground/test_prompt.cjs playground/test_playback.cjs
