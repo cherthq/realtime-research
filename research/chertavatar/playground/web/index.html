@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ChertAvatar Playground</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+    <script defer src="/prompt.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topline">
+        <h1>
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28">
+            <rect x="0" y="0" width="28" height="28" rx="8" fill="#1b2b28" />
+            <path
+              d="M6 12v4m4-8v12m4-15v18m4-14v10m4-7v4"
+              stroke="white"
+              stroke-linecap="round"
+              stroke-width="1.7"
+            /></svg
+          >ChertAvatar <span>Playground</span>
+        </h1>
+        <div class="status"><i id="dot"></i><span id="phase" role="status">Connecting</span></div>
+        <button class="plain" id="help">How it works</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="toolbar">
+        <nav aria-label="Playground">
+          <button id="promptTab" aria-pressed="true">Prompt</button>
+          <button id="clipTab" aria-pressed="false">Recorded test</button>
+        </nav>
+        <label
+          >Model
+          <select id="model"></select
+        ></label>
+      </div>
+      <div class="controls" id="tests" hidden>
+        <div class="cut">
+          <div>
+            <label><input id="interrupt" type="checkbox" checked /> Interruption</label>
+            <output id="when" for="cut"></output>
+          </div>
+          <input
+            type="range"
+            aria-label="Interruption time"
+            min="40"
+            max="119"
+            value="103"
+            id="cut"
+          />
+        </div>
+        <button class="primary" id="render" disabled>Generate clip</button>
+      </div>
+
+      <p id="description" hidden></p>
+      <div role="alert" hidden id="alert"></div>
+      <div class="workspace">
+        <div class="left">
+          <div id="stage">
+            <div class="view">
+              <img src="/portrait" alt="Brick room reference portrait" /><canvas
+                width="512"
+                height="384"
+                id="frame"
+              ></canvas
+              ><video
+                id="movie"
+                controls
+                playsinline
+                hidden
+                aria-label="Spoken prompt and avatar reply"
+              ></video>
+              <span class="tag" id="title">Ready</span>
+            </div>
+          </div>
+          <div id="promptPanel">
+            <div class="strip" id="movieTools" hidden>
+              <span id="clipName"></span>
+              <button id="jumpReply" class="plain">End of prompt</button>
+              <a id="saveMovie" download="chert-reply.mp4">Save MP4</a>
+              <button id="clearMovie" class="plain">Clear</button>
+            </div>
+            <form id="questionForm">
+              <label for="question">Prompt</label>
+              <textarea
+                id="question"
+                maxlength="240"
+                rows="2"
+                required
+                placeholder="What would a day on Mars be like?"
+              ></textarea>
+              <div class="promptAction">
+                <small id="tip"></small>
+                <button type="submit" class="primary" id="generate" disabled>Generate reply</button>
+              </div>
+            </form>
+            <small id="stageMessage" role="status"></small>
+            <div id="captions" hidden>
+              <p><b>Heard</b><span id="heard"></span></p>
+              <p><b>Chert</b><span id="answer"></span></p>
+            </div>
+          </div>
+          <div id="replay" hidden>
+            <div class="transport">
+              <button id="play" class="icon" aria-label="Play" disabled></button>
+              <span id="time">0.00 / 8.96 s</span>
+              <input aria-label="Scrub clip" id="scrub" type="range" min="0" max="224" value="0" />
+              <button class="plain" id="speed" title="Toggle half speed">1×</button>
+              <button id="sound" class="icon" aria-label="Mute"></button>
+            </div>
+            <div class="strip">
+              <span id="progress" aria-live="polite">Same portrait and voice for every model</span
+              ><button id="jump" class="plain" disabled>Replay cut</button
+              ><button class="plain" id="export" disabled>Save CSV</button>
+            </div>
+          </div>
+        </div>
+        <section class="metrics">
+          <div class="group" id="breakdown">
+            <div class="title">
+              <h2>Reply latency</h2>
+              <strong id="roundTotal">—</strong>
+            </div>
+            <div id="segments" aria-hidden="true"></div>
+            <div id="timingKey"></div>
+            <small id="timingNote">End of spoken prompt to first audible reply</small>
+          </div>
+          <div class="group">
+            <div class="title">
+              <h2>Motion &amp; speech</h2>
+              <strong id="gap">—</strong>
+            </div>
+            <canvas
+              class="chart"
+              id="mouth"
+              aria-label="Mean frame change in percent, with shaded bands for speech"
+            ></canvas>
+            <div class="legend">
+              <span><b class="key"></b>Frame change (%)</span
+              ><span><b class="shade"></b>Speech input</span
+              ><span id="mutedKey" hidden
+                ><b class="shade" style="background: #f1c987"></b>Muted after cut</span
+              >
+            </div>
+          </div>
+          <div class="group">
+            <div class="title">
+              <h2>Render latency</h2>
+              <strong id="latency">—</strong>
+            </div>
+            <canvas
+              class="chart"
+              id="timing"
+              aria-label="GPU render time per block in milliseconds"
+            ></canvas>
+            <div class="strip">
+              <span>1.28 s of video per block</span><span id="first">First frame —</span>
+            </div>
+          </div>
+          <div class="group">
+            <div class="title">
+              <h2>Live resources</h2>
+              <small id="gpuName">H100</small>
+            </div>
+            <div class="pair">
+              <div>
+                GPU usage <strong id="gpu">—</strong><canvas class="chart" id="gpuGraph"></canvas>
+              </div>
+              <div>
+                GPU memory <strong id="vram">—</strong
+                ><canvas class="chart" id="memoryGraph"></canvas>
+              </div>
+            </div>
+            <div class="strip"><span id="cpu">CPU —</span><span id="ram">RAM —</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="details">
+      <form method="dialog"><button class="plain">Close</button></form>
+      <h2>How it works</h2>
+      <p>
+        Type a short English question. Piper reads it to the voice model in real time. The VM runs
+        the avatar continuously, then sends the finished MP4 with both voices. Each run starts a
+        fresh conversation. No microphone is used.
+      </p>
+      <h3>Reply latency</h3>
+      <p>
+        The timer runs from the last audible 20 ms window of the prompt to the first audible 20 ms
+        of the reply on the VM timeline. Voice model response includes turn detection and the
+        connection to the voice provider. Audio context wait includes gathering audio and waiting
+        for a render slot. Avatar render measures the first audible reply block. VM overhead includes
+        dispatch, scoring and encoding. Playback queue wait covers queued video and silence before
+        the first audible words.
+      </p>
+      <p>
+        Prompt synthesis, initial setup, MP4 packaging and download are outside the timer. The
+        player preserves delays on the VM. Scrub to inspect motion or jump to the end of the
+        question. Clear removes the recording from this tab.
+      </p>
+      <h3>Motion &amp; speech</h3>
+      <p>
+        The line measures average absolute RGB change between consecutive frames as a percentage of
+        the full color range. Head motion and lighting also count. Shading marks 40 ms intervals of
+        avatar audio above −46 dBFS. The graph covers the generated frames, including silence.
+      </p>
+      <h3>Render latency</h3>
+      <p>
+        Each point shows renderer wall time for one block. The dashed line marks the 1.28 s playback
+        budget after the initial 1 s block. Resources cover the entire VM.
+      </p>
+      <h3>Model settings</h3>
+      <p>
+        Two steps uses the experimental distilled adapter. Four steps uses the original schedule.
+        The other settings change two-step inference. Quiet stop explicitly uses the listening
+        prompt during silence and on a fully quiet final half-block. Weak anchor applies at its
+        start. Earlier cue requires a known restart, so it is available in Recorded test.
+      </p>
+      <h3>Recorded test</h3>
+      <p>
+        Choose a model and insert silence at a specific time. The 4.12 s example illustrates a
+        difference between Two steps and Quiet stop. Recorded tests use a fixed clip and seed.
+        Choose another model to replay the same input. The CSV includes lip measurements for each
+        frame.
+      </p>
+      <h3>Private evaluation</h3>
+      <p>
+        Audio excerpt from
+        <a href="https://www.youtube.com/watch?v=3ytLt3BDqFU" rel="noreferrer" target="_blank"
+          >SiliconANGLE theCUBE, Amy Haworth, Citrix &amp; Tamara McCleary, Thulium, April 2020</a
+        >
+        under Creative Commons Attribution. Starts at 346.76 s with a 140 ms alignment adjustment.
+        The avatar is a separate portrait.
+      </p>
+    </dialog>
+  </body>
+</html>
