@@ -4,6 +4,18 @@
 
 This is an offline AvatarForever study. The restart times were supplied to the experiment. A live system would have to infer them. The demo still uses its existing renderer.
 
+[Phase 1 checklist](PHASE1.md) · [Restart tests](PHASE1_RESULTS.md) · [Cached listening cue](FAST_CUE.md) · [Long replay and resolution](SCALE_RESULTS.md)
+
+## Phase 1 review guide
+
+| Question | Evidence | Decision |
+| --- | --- | --- |
+| Can we keep the first 16 frames fixed? | [Split history implementation](replay/history.py) and [motion checks](#attention-and-movement) | Yes for changes after the seven-tick lookahead in the tested cases. The offline renderer still joins both halves before returning. |
+| Can a listening cue preserve articulation? | [Timing sweep](PHASE1_RESULTS.md), [history isolation](PULSE_RESULTS.md) and [selective correction](SELECTIVE_HISTORY.md) | Some settings reduce early opening. First-word loss or extra compute still disqualifies them. |
+| Can we prevent a blackout without rendering twice? | [Saved history](AUTO14_PROSPECT.md) and [experiment summary](AUTO14_SUMMARY.md) | Both known failures stayed visible. Five of six mild synthetic lighting changes also triggered the detector. Keep it offline. |
+
+The split experiment uses a full render for the prefix and a restricted second pass. It consumes the cached prefix during that second pass. Independent publication, mid-call rollback and measured conversation latency remain separate work. No serving code or model weights change here.
+
 ## Reproduce the tables on a CPU
 
 From the repository root, use Python 3.11 or later. No packages, API keys, model weights or network requests are required.
@@ -11,7 +23,7 @@ From the repository root, use Python 3.11 or later. No packages, API keys, model
 ```bash
 cd research/chertavatar
 python report.py
-python -m unittest -v
+python -m unittest -v test_report
 ```
 
 [report.py](report.py) computes the tables from [paired scores](evidence/). Tests check the reported values, sample pairing and failure cases. This verifies the analysis from measured scores. [Rerunning generation and scoring](#rerun-generation-and-scoring) requires the original inputs.
@@ -114,6 +126,18 @@ python3.11 "$R/report.py" "$OUT/tables"
 ```
 
 [run.py](run.py) isolates each job. [Scoring](replay/score.py) tracks face geometry and optical flow locally. [Reduction](reduce.py) discards media and per-frame tracks from the summary tables. Keep the raw output directory private. Replays check hashes before comparing variants. Different kernels can affect bitwise equality. Investigate any mismatch before interpreting scores.
+
+## Phase 1 analysis checks
+
+Run these commands from `research/chertavatar` with Python 3.11. They exercise the analysis and detector logic on CPU. No recordings or GPU are required.
+
+```bash
+python -m pip install numpy==1.26.4 pandas==2.2.3
+python -m unittest -v
+(cd replay && python -m unittest -v test_auto_watch test_auto_envelope)
+```
+
+The [replay instructions](AUTO14_REPLAY.md) cover the additional dependencies and private inputs needed to regenerate the experiments. The [trial ledger](AUTO14.tsv) records failed candidates as well as controls.
 
 ## Reading the evidence
 
