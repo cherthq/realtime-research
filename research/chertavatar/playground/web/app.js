@@ -434,7 +434,7 @@ function drawMetrics(run, t) {
     "timing",
     [[latency, ink]],
     Math.max(1600, Math.ceil(Math.max(0, ...latency) / 400) * 400),
-    { ...opts, mark: 1280 },
+    { ...opts, mark: blocks.some((b) => b.motion.length === 16) ? 640 : 1280 },
   );
   $("latency").textContent = blocks.length ? ms(mean(run)) + " / block" : "—";
   $("first").textContent = promptTab
@@ -576,7 +576,11 @@ async function switchTab(live) {
   for (const id of ["replay", "tests", "description"]) $(id).hidden = live;
   const prior = $("model").querySelector('[value="prior"]');
   prior.hidden = prior.disabled = live;
-  if (live && $("model").value === "prior") $("model").value = "two";
+  for (const name of cfg.promptOnly ?? []) {
+    const choice = $("model").querySelector(`[value="${name}"]`);
+    choice.hidden = choice.disabled = !live;
+  }
+  if ($("model").selectedOptions[0]?.disabled) $("model").value = "two";
   $("frame").getContext("2d").clearRect(0, 0, 512, 384);
   if (live) {
     promptTitle();

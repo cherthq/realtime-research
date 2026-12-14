@@ -192,10 +192,10 @@
       <p>
         The timer runs from the last audible 20 ms window of the prompt to the first audible 20 ms
         of the reply on the VM timeline. Voice model response includes turn detection and the
-        connection to the voice provider. Audio context wait includes gathering audio and waiting
-        for a render slot. Avatar render measures the first audible reply block. VM overhead includes
-        dispatch, scoring and encoding. Playback queue wait covers queued video and silence before
-        the first audible words.
+        connection to the voice provider. Collect audio ends once enough samples arrive. Wait for
+        renderer covers scheduling after that. Hold before send is time the server keeps an encoded
+        packet replaceable. Playback queue and leading silence cover the remaining wait. Older
+        results combine some of these stages. A search acknowledgment can arrive before the answer.
       </p>
       <p>
         Prompt synthesis, initial setup, MP4 packaging and download are outside the timer. The
@@ -210,7 +210,7 @@
       </p>
       <h3>Render latency</h3>
       <p>
-        Each point shows renderer wall time for one block. The dashed line marks the 1.28 s playback
+        Each point shows renderer wall time for one block. The dashed line marks the 640 ms checkpoint or 1.28 s native playback
         budget after the initial 1 s block. Resources cover the entire VM.
       </p>
       <h3>Model settings</h3>

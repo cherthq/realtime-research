@@ -13,6 +13,10 @@ from realtime.contracts import FRAME_SAMPLES as FS
 from realtime.contracts import ResponseBuffer
 from realtime.transcripts import TranscriptLedger
 
+from research.chertavatar.phase2 import WINDOWS
+from research.chertavatar.phase2.stream import InterruptibleRunner
+from research.chertavatar.phase2.timing import ArrivalTimes
+
 from protocol import MODELS
 
 VOICE_POOL = ThreadPoolExecutor(max_workers=1)
@@ -32,14 +36,19 @@ class Call:
         self.gpu = self
         self.generation_ready = asyncio.Event()
         self.batches = asyncio.Queue(maxsize=2)
-        self.buffer = ResponseBuffer(on_change=self.generation_ready.set)
+        self.arrivals = ArrivalTimes()
+        self.encoded_at = None
+        self.buffer = ResponseBuffer(on_change=self.audio_changed)
         self.generating_epoch = None
         self.generated_frames = 0
         self.generation_seconds = 0
         self.frame_hashes = set()
         self.transcripts = TranscriptLedger()
         self.camera = SimpleNamespace(generation=0, track_sid=None)
-        self.runner = ContinuousRunner(self)
+        self.interruptible = mode in WINDOWS
+        self.runner = (
+            InterruptibleRunner(self) if self.interruptible else ContinuousRunner(self)
+        )
         self.continuous_runner = self.runner
         self.requests = {}
         self.sent = 0
@@ -49,6 +58,16 @@ class Call:
         self.last_input = time.monotonic()
         self.last_progress = self.last_input
         self.voice = None
+
+    def audio_changed(self):
+        self.arrivals.observe(self.buffer, time.monotonic())
+        if self.interruptible:
+            self.runner.cancel()
+        self.generation_ready.set()
+
+    async def release_renderer(self):
+        if self.interruptible:
+            await self.render(None, self.mode, False, False, 0, self.runner.session)
 
     @staticmethod
     def _hash_frames(frames):
@@ -88,7 +107,9 @@ class Call:
         last = 0
         if speaking and not self.buffer.active:
             last = (self.buffer.position - 1) % len(audio.pcm) + 1
-        self.requests[audio.sample_start] = (self.mode, time.monotonic())
+        requested = time.monotonic()
+        self.arrivals.request(audio, requested)
+        self.requests[audio.sample_start] = (self.mode, requested)
         return await self.render(audio, self.mode, first, onset, last)
 
     def progress(self, tick, underrun=False):
@@ -99,6 +120,10 @@ class Call:
         if underrun and self.lead_frames:
             self.lead_frames = min(42, self.lead_frames + 8)
         target = min(self.sent, tick + self.lead_frames) * FS
+        if self.interruptible:
+            # A jitter reserve is not a playback receipt and must not force a commit.
+            target = tick * FS
+            self.runner.changed.set()
         if target > self.runner.published:
             self.runner.published = target
             self.last_progress = time.monotonic()
@@ -114,6 +139,8 @@ class Call:
             self.unplayed.popleft()
 
     async def publish(self):
+        if self.interruptible:
+            return await self.runner.publish()
         previous = None
         while True:
             item = await self.batches.get()
@@ -125,6 +152,7 @@ class Call:
             packet, previous = await asyncio.to_thread(
                 self.encode, item, previous, self.h264, mode
             )
+            self.encoded_at = time.monotonic()
             start = a.sample_start // FS
             assert self.sent == start
             self.sent += len(item.batch.frames)
@@ -168,7 +196,9 @@ class Call:
             if "played" in event:
                 self.progress(event["played"], event.get("underrun") is True)
             elif event.get("mode") in MODELS and event["mode"] != "prior":
-                self.mode = event["mode"]
+                # Changing cursor layout in mid-call would mix incompatible states.
+                if not self.interruptible and event["mode"] not in WINDOWS:
+                    self.mode = event["mode"]
             elif isinstance(self.voice, LocalVoice):
                 await self.voice.control(event.get("mic"))
 
@@ -216,7 +246,10 @@ class Call:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-            await self.voice.close()
+            try:
+                await self.voice.close()
+            finally:
+                await self.release_renderer()
 
 
 class LocalVoice:

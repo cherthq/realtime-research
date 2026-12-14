@@ -30,6 +30,7 @@ from fixed import (
 )
 from PIL import Image
 from realtime.streaming import GeneratedBatch
+from research.chertavatar.phase2 import WINDOWS
 
 from protocol import BLOCK, BLOCKS, restart, signals, timeline
 
@@ -144,8 +145,22 @@ class Renderer:
         torch.cuda.synchronize()
 
     @torch.inference_mode()
-    def continuous(self, audio, mode, first, onset, last_samples):
+    def continuous(self, audio, mode, first, onset, last_samples, request=None):
         """Expose native output from frame zero. Never restart at a speech boundary."""
+        if request is not None:
+            from research.chertavatar.phase2.resident import SessionBank
+
+            if audio is None:
+                if (
+                    getattr(self, "stream", None) is not None
+                    and self.stream.session is request
+                ):
+                    self.stream = None
+                return
+            if first:
+                self.select(2)
+                self.stream = SessionBank(self.b, request.session, WINDOWS[mode])
+            return self.stream.render(audio, request)
         self.select(4 if mode == "four" else 2)
         b = self.b
         if first:
@@ -223,19 +238,20 @@ class Renderer:
 
 
 def encode_live(item, previous, h264, mode):
-    from scipy.signal import resample_poly
+    from research.chertavatar.phase2.audio import downsample, packet_pcm
 
     batch = item.batch
     audio = batch.audio
+    tail = None
+    if mode in WINDOWS and previous is not None:
+        previous, tail = previous
     metrics, pixels = signals(batch.frames, audio.pcm, previous)
     wave = b""
-    if item.speech_samples:
-        wave = (
-            resample_poly(audio.pcm.astype(np.float32), 1, 2)
-            .clip(-32768, 32767)
-            .astype("<i2")
-            .tobytes()
-        )
+    if mode in WINDOWS:
+        wave, tail = packet_pcm(audio, tail) if item.speech_samples else (b"", None)
+        pixels = (pixels, tail)
+    elif item.speech_samples:
+        wave = downsample(audio.pcm).tobytes()
     meta = {
         **metrics,
         "mode": mode,

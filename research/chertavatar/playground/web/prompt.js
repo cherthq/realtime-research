@@ -10,7 +10,19 @@ const stages = [
   ["play", "Playback queue wait", "#803db4"],
 ];
 
+const measuredStages = [
+  ["voice", "Voice model response", "#1766c2"],
+  ["context", "Collect audio", "#d08d00"],
+  ["slot", "Wait for renderer", "#a9571a"],
+  ["render", "Avatar render", "#00865d"],
+  ["overhead", "Dispatch and encode", "#dd5246"],
+  ["hold", "Hold before send", "#876a47"],
+  ["queue", "Playback queue", "#803db4"],
+  ["leading", "Leading silence", "#596776"],
+];
+
 function drawBreakdown(r) {
+  const timing = r?.stages ?? r?.timing;
   const bar = $("segments"),
     key = $("timingKey");
   bar.replaceChildren();
@@ -21,14 +33,14 @@ function drawBreakdown(r) {
     : !r.timing
       ? "The response began before the prompt ended. Stages overlap."
       : `Prompt ends at ${(r.promptMs / 1000).toFixed(2)} s · Reply starts at ${(r.replyMs / 1000).toFixed(2)} s`;
-  for (const [id, label, color] of stages) {
+  for (const [id, label, color] of r?.stages ? measuredStages : stages) {
     const item = document.createElement("span"),
       dot = document.createElement("i");
     dot.style.background = color;
     const value = document.createElement("b");
     value.textContent = "—";
-    if (r?.timing && r.delayMs > 0) {
-      const duration = Math.max(0, r.timing[id]),
+    if (timing && r.delayMs > 0) {
+      const duration = Math.max(0, timing[id]),
         pct = (100 * duration) / r.delayMs;
       const seg = document.createElement("span");
       seg.style.width = pct + "%";

@@ -10,6 +10,8 @@ import av
 import numpy as np
 from scipy.signal import resample_poly
 
+from research.chertavatar.phase2.timing import stages
+
 from call import Call, LocalVoice
 
 RATE = 24000
@@ -62,7 +64,9 @@ class PromptCall(Call):
         self.gaps = 0
         self.voice_start = {}
         self.first_reply = None
+        self.detail = None
         self.last_speech = 0
+        self.muted_at = None
         self.captions = {}
         self.phase = "Connecting voice"
 
@@ -80,6 +84,7 @@ class PromptCall(Call):
             self.voice_start[event["epoch"]] = time.monotonic()
         if "cancel" in event and self.origin is not None:
             now = round((time.monotonic() - self.origin) * RATE)
+            self.muted_at = now
             for block, pcm in zip(self.blocks, self.audio):
                 if len(pcm) and block["at"] + len(pcm) > now:
                     pcm[max(0, now - block["at"]) :] = 0
@@ -112,6 +117,21 @@ class PromptCall(Call):
         if len(active):
             self.last_speech = start + int(active[-1] + 1) * TICK
             if self.first_reply is None:
+                self.detail = stages(
+                    end=self.origin + len(self.prompt) / 48000,
+                    voice=self.voice_start[meta["epoch"]],
+                    available=(
+                        self.arrivals.lookup(item.batch.audio, requested)
+                        if item.response_start == 0
+                        else None
+                    ),
+                    requested=requested,
+                    compute=item.batch.compute_seconds,
+                    encoded=self.encoded_at or now,
+                    delivered=now,
+                    start=max(now, self.origin + start / RATE),
+                    audible=self.origin + (start + int(active[0]) * TICK) / RATE,
+                )
                 self.first_reply = (
                     start + int(active[0]) * TICK,
                     self.voice_start[meta["epoch"]],
@@ -190,7 +210,10 @@ class PromptCall(Call):
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-            await self.voice.close()
+            try:
+                await self.voice.close()
+            finally:
+                await self.release_renderer()
         self.phase = "Preparing replay"
         audible, voice, request, compute, ready = self.first_reply
         duration = len(self.prompt) / 48000
@@ -207,6 +230,7 @@ class PromptCall(Call):
             "promptMs": duration * 1000,
             "replyMs": audible * 1000 / RATE,
             "delayMs": (audible / RATE - duration) * 1000,
+            "stages": self.detail,
             "timing": breakdown(
                 self.origin + duration,
                 voice,
