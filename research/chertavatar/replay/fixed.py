@@ -18,7 +18,7 @@ from adapters import STUDENT_SIGMAS, TEACHER_SIGMAS, SamplerAdapter
 from inputs import ASSETS, ROOT
 from inputs import digest as sha
 from ltx_core.model.transformer import model as upstream
-from realtime.contracts import FRAME_SAMPLES, AudioChunk
+from realtime.contracts import FRAME_SAMPLES, HEIGHT, WIDTH, AudioChunk
 from realtime.gpu.avatarforever import AvatarForeverBackend
 from realtime.streaming import LOOKAHEAD_SAMPLES, chunk_frames
 
@@ -190,8 +190,8 @@ def gen(b, a):
     out = b.generate(a, CANCEL)
     assert out.frames.dtype == np.uint8 and out.frames.shape == (
         a.valid_samples // FRAME_SAMPLES,
-        384,
-        512,
+        HEIGHT,
+        WIDTH,
         3,
     )
     assert torch.isfinite(b.previous[0]).all() and torch.isfinite(b.previous[1]).all()
