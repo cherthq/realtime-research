@@ -37,6 +37,9 @@ MODELS = {
     ),
 }
 
+# Earlier cue requires a scripted restart.
+PROMPT_MODES = frozenset(MODELS).difference({"prior"})
+
 
 def restart(cut):
     # One whole silent block follows the interrupted block.
