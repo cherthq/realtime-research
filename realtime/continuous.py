@@ -175,11 +175,12 @@ class ContinuousRunner:
                     # inside it. If enough listening video is queued, give TTS
                     # the GPU until that reserve approaches one render time.
                     self.set_audio_wait(True, needed)
-                    if (
-                        w.buffer.position > 0
-                        or lead > self.compute_ema + 0.32
-                        or self.timeline.defer_idle(w.buffer, needed)
-                    ):
+                    # The resume and repair screens substitute this exact
+                    # admission condition. Apply the timeline policy afterward.
+                    wait_for_audio = True
+                    if w.buffer.position == 0 and lead <= self.compute_ema + 0.32:
+                        wait_for_audio = self.timeline.defer_idle(w.buffer, needed)
+                    if wait_for_audio:
                         w.generation_ready.clear()
                         try:
                             await asyncio.wait_for(w.generation_ready.wait(), 0.04)
