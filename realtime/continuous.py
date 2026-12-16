@@ -35,6 +35,10 @@ class ContinuousTimeline:
     def __init__(self):
         self.position = 0
 
+    def defer_idle(self, buffer, needed):
+        """Opt-in scheduling policy for an incomplete first speech block."""
+        return False
+
     def take(self, buffer, *, minimum_speech_samples=0):
         count = chunk_frames(self.position) * FRAME_SAMPLES
         available = min(count, len(buffer.samples))
@@ -171,9 +175,12 @@ class ContinuousRunner:
                     # inside it. If enough listening video is queued, give TTS
                     # the GPU until that reserve approaches one render time.
                     self.set_audio_wait(True, needed)
+                    # The resume and repair screens substitute this exact
+                    # admission condition. Apply the timeline policy afterward.
+                    wait_for_audio = True
                     if w.buffer.position == 0 and lead <= self.compute_ema + 0.32:
-                        pass  # take() preserves partial speech and renders silence
-                    else:
+                        wait_for_audio = self.timeline.defer_idle(w.buffer, needed)
+                    if wait_for_audio:
                         w.generation_ready.clear()
                         try:
                             await asyncio.wait_for(w.generation_ready.wait(), 0.04)

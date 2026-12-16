@@ -35,3 +35,18 @@ test("graphs exclude unplayed frames and account for a 200 ms stall", () => {
   assert.equal(last.motion.length, 10);
   assert.equal(last.speech.length, 10);
 });
+
+test("deadline replay distinguishes a wait, a fallback and no intervention", () => {
+  assert.match(player.deadlineNote([{deferredIdle: true, speechSamples: 61440}]), /started speech/);
+  assert.match(player.deadlineNote([{deferredIdle: true, speechSamples: 0}]), /listening block/);
+  assert.equal(player.deadlineNote([{ deferredIdle: false }]), "");
+});
+
+test("fixed audio survives a model switch", () => {
+  player.$("fixedReply").checked = true;
+  for (const model of ["two", "four", "stop", "strict", "temporary", "anchor"]) {
+    player.$("model").value = model;
+    assert.equal(player.fixedReply(), true);
+  }
+  player.$("model").value = "two";
+});

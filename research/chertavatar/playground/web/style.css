@@ -572,6 +572,22 @@ nav button[aria-pressed="true"] {
 #questionForm {
   margin: 16px 0 10px;
 }
+.sourceLine {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+#questionForm #fixedChoice {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+}
+#startMs {
+  width: 100%;
+}
 #questionForm label {
   display: block;
   font-size: 15px;

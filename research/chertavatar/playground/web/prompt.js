@@ -15,21 +15,25 @@ function drawBreakdown(r) {
     key = $("timingKey");
   bar.replaceChildren();
   key.replaceChildren();
-  $("roundTotal").textContent = ms(r?.delayMs);
+  const delay = r?.fixture ? r.delayMs - r.timing.voice : r?.delayMs;
+  $("roundTotal").textContent = ms(delay);
   $("timingNote").textContent = !r
     ? "End of prompt to first audible reply"
-    : !r.timing
-      ? "The response began before the prompt ended. Stages overlap."
-      : `Prompt ends at ${(r.promptMs / 1000).toFixed(2)} s · Reply starts at ${(r.replyMs / 1000).toFixed(2)} s`;
+    : r.fixture
+      ? `Audio arrives at ${((r.promptMs + r.timing.voice) / 1000).toFixed(2)} s · Reply starts at ${(r.replyMs / 1000).toFixed(2)} s`
+      : !r.timing
+        ? "The response began before the prompt ended. Stages overlap."
+        : `Prompt ends at ${(r.promptMs / 1000).toFixed(2)} s · Reply starts at ${(r.replyMs / 1000).toFixed(2)} s`;
   for (const [id, label, color] of stages) {
+    if (r?.fixture && id === "voice") continue;
     const item = document.createElement("span"),
       dot = document.createElement("i");
     dot.style.background = color;
     const value = document.createElement("b");
     value.textContent = "—";
-    if (r?.timing && r.delayMs > 0) {
+    if (r?.timing && delay > 0) {
       const duration = Math.max(0, r.timing[id]),
-        pct = (100 * duration) / r.delayMs;
+        pct = (100 * duration) / delay;
       const seg = document.createElement("span");
       seg.style.width = pct + "%";
       seg.style.background = color;
@@ -81,6 +85,14 @@ function trimToPlayback(run, duration) {
   run.ticks = last.start + last.motion.length;
 }
 
+function deadlineNote(blocks) {
+  const decision = blocks.find((b) => b.deferredIdle);
+  if (!decision) return "";
+  return decision.speechSamples
+    ? "Waited for audio and started speech at the next block boundary."
+    : "Waited for audio, then rendered another listening block to avoid a stall.";
+}
+
 function readyMovie(meta, blob, mode) {
   clearMovie();
   result = {
@@ -91,7 +103,8 @@ function readyMovie(meta, blob, mode) {
   const video = $("movie");
   video.src = result.url;
   video.hidden = $("movieTools").hidden = false;
-  $("clipName").textContent = cfg.models[mode][0];
+  $("clipName").textContent = cfg.models[mode][0] + (meta.fixture ? " · Fixed" : "");
+  $("jumpReply").textContent = meta.fixture ? "Audio arrival" : "End of prompt";
   $("saveMovie").href = result.url;
   $("saveMovie").download = "chert-" + mode + "-" + Date.now() + ".mp4";
   $("heard").textContent = meta.captions.user || "—";
@@ -99,7 +112,7 @@ function readyMovie(meta, blob, mode) {
   $("captions").hidden = !meta.captions.user && !meta.captions.assistant;
   $("stageMessage").textContent = meta.truncated
     ? "Replay limited to 45 seconds after the prompt."
-    : "";
+    : deadlineNote(meta.blocks);
   promptTitle();
   drawBreakdown(result);
   plotMovie();
@@ -118,7 +131,11 @@ function generatePrompt(event) {
   if (pending) return cancelPrompt();
   const text = $("question").value.trim(),
     mode = $("model").value;
-  if (!text || phase !== "Ready" || !promptTab) return;
+  const fixed = fixedReply();
+  if ((!text && !fixed) || phase !== "Ready" || !promptTab) return;
+  const request = fixed
+    ? { provider: "fixture", startMs: +$("startMs").value }
+    : { text, provider: cfg.provider };
   issue(null);
   $("movie").pause();
   const socket = (pending = new WebSocket(`ws://${location.host}/prompt/${mode}`));
@@ -127,7 +144,7 @@ function generatePrompt(event) {
   promptTitle();
   let meta;
   socket.onopen = () => {
-    if (pending === socket) socket.send(JSON.stringify({ text, provider: cfg.provider }));
+    if (pending === socket) socket.send(JSON.stringify(request));
   };
   socket.onmessage = ({ data }) => {
     if (pending !== socket) return;
@@ -149,17 +166,33 @@ function generatePrompt(event) {
     promptTitle();
   };
 }
-function initPrompt() {
-  $("tip").textContent =
-    cfg.provider === "gpt-live"
+function fixedReply() {
+  return $("fixedReply").checked;
+}
+
+function updateSource() {
+  const fixed = fixedReply();
+  $("inputLabel").textContent = fixed ? "Audio arrival after" : "Prompt";
+  $("inputLabel").htmlFor = fixed ? "startMs" : "question";
+  $("startMs").hidden = !fixed;
+  $("question").hidden = fixed;
+  $("tip").textContent = fixed
+    ? "Same six-second clip, streamed in real time. No API call."
+    : cfg.provider === "gpt-live"
       ? "Piper reads your prompt to GPT-Live. OpenAI usage charges apply."
       : "Piper reads your prompt to the local voice model.";
+  buttons();
+  promptTitle();
+}
+
+function initPrompt() {
+  $("fixedReply").onchange = updateSource;
   $("question").oninput = buttons;
   $("questionForm").onsubmit = generatePrompt;
   $("clearMovie").onclick = clearMovie;
   const video = $("movie");
   $("jumpReply").onclick = () => {
-    video.currentTime = result.promptMs / 1000;
+    video.currentTime = (result.promptMs + (result.fixture ? result.timing.voice : 0)) / 1000;
   };
   video.onloadedmetadata = () => {
     if (result && video.currentSrc === result.url) trimToPlayback(result, video.duration);

@@ -21,9 +21,93 @@ starts on demand once the entire file is in the browser. **End of prompt**
 seeks to the start of the response delay. Use **Save MP4** before clearing,
 replacing or leaving the replay. The VM keeps no prompt replay library.
 
+### What the models share
+
+The selector compares inference settings on one AvatarForever backbone.
+The GPU worker owns one renderer. `Renderer.select` attaches the trained
+adapter for two-step inference or detaches it for four steps, then sets
+the corresponding noise schedule. Each replay starts with fresh state.
+The shared generator in `../replay/fixed.py` calls the same backend for
+audio conditioning, transformer inference and VAE decoding.
+
+| Setting | What changes |
+| --- | --- |
+| Two steps | Distilled adapter and two sampling steps |
+| Four steps | Original weights and four sampling steps |
+| Quiet stop | Two steps with a listening cue and a split at a speech cutoff |
+| Strict history | Compute a separate history cache before rendering the halves |
+| Temporary history | Carry temporary attention state between the halves |
+| Weak anchor | Adjust the history contribution at selected speech onsets |
+| Earlier cue | Advance a known listening cue in Recorded test only |
+
+`renderer.py` shares joint rendering and the prefix and suffix operations
+in `../replay/history.py`. Prompt receives audio incrementally. Recorded
+test knows the cut in advance and can check history between halves. Keep
+the different sources of timing information separate to avoid giving the
+streaming experiment future audio. CPU postprocessing overlaps GPU work
+in both tabs for every setting.
+
+### Shared playback scheduling
+
+All Prompt variants use the same deadline rule. Each run measures its
+own rendering cost. Fixed reply provides the same paced audio for all
+variants. Recorded test has all its audio upfront and needs no wait
+decision. The deadline rule only applies while the first speech block
+is filling and the original scheduler would otherwise generate more
+listening video.
+
+The rule estimates the time to receive the missing audio at real-time
+speed. It adds the slowest of the last four measured render-to-ready
+durations, including encoding, plus a 100 ms safety margin. It waits only
+when that fits within the video already ready to play. The VM rechecks
+as audio arrives and playback advances. If the estimate no longer fits,
+it falls back to rendering listening video. Without a full-history render
+sample, it uses the original scheduler. This never discards queued frames
+or changes the speech audio. Each block records whether the scheduler
+deferred a listening decision, even if it ultimately rendered silence.
+
+Select **Fixed reply** and choose an audio arrival time to compare the
+same six seconds of speech across runs. This bypasses the voice API and
+feeds 20 ms packets at real-time speed. The delay starts at the first
+packet. Benchmark output goes to `runs/playground/listening-*`.
+
+Run these separately with the VM idle. The first compares the original
+Two steps policy with the shared default. The second runs all Prompt
+variants at one audio arrival time.
+
+```sh
+.venv-avatarforever/bin/python research/chertavatar/playground/bench_listening.py --deadline
+.venv-avatarforever/bin/python research/chertavatar/playground/bench_listening.py --all-models --starts 2400
+```
+
+Use the total time from first injected audio to audible reply, VM stalls,
+and rendering cost through the first speech block together. The playback
+queue segment alone can shrink if the scheduler moves a wait earlier.
+
+#### Deadline pilot on one H100, 2026-12-14
+
+One paired pass used the same six-second clip and seed, alternating the
+order of the two schedules. Delay is from first packet injection to
+audible playback. The decoded reply audio matched sample for sample
+after alignment. Both arms had zero VM stalls.
+
+| Arrival | Original delay | Deadline delay | Original queue | Deadline queue |
+| --- | ---: | ---: | ---: | ---: |
+| 2.40 s | 3719 ms | 2439 ms | 1149 ms | 262 ms |
+| 2.72 s | 3400 ms | 3399 ms | 1140 ms | 1153 ms |
+| 3.04 s | 3080 ms | 3080 ms | 894 ms | 888 ms |
+| 3.36 s | 2760 ms | 2760 ms | 561 ms | 562 ms |
+
+Only the 2.40 s case changed a scheduling decision. The first speech
+block started at frame 121 instead of 153, saving 1.28 s. Mean delay
+fell by 320 ms and mean playback queue time by 220 ms. Mean cumulative
+renderer time through the first speech block went from 3370 to 3220 ms.
+The other three cases kept the original block boundaries. Repeat with
+more arrival timings and provider jitter before generalizing the latency gains.
+
 ### Reading the charts
 
-Reply latency runs from the end of the last audible prompt window to
+For typed prompts, reply latency runs from the last audible prompt window to
 the start of the first audible reply window on the VM (20 ms resolution,
 −46 dBFS RMS). It excludes prompt synthesis, startup, packaging and download.
 The stacked bar partitions this delay into five stages.
@@ -56,6 +140,30 @@ cached run if available. Generate clip always renders again. The VM caches
 up to 24 recorded runs in memory until shutdown. Use the same cut and
 portrait for sequential comparisons. The CSV includes original lip metrics,
 motion and speech activity.
+
+### CPU and GPU overlap
+
+In Prompt the GPU worker hands completed RGB frames to a separate CPU
+worker for motion scoring, resampling and H.264 encoding. The next render
+can start when the scheduler has enough audio and the queue has room.
+The listening sweep prints the wall time spent in CPU postprocessing
+during later render calls, followed by eligible CPU wall time. It excludes
+the last block because no subsequent render is observed. The measurements
+cover only the blocks included in the replay.
+
+In Recorded test one CPU worker processes each block while the GPU owner
+renders the next. The worker computes metrics, drives the mouth tracker,
+encodes JPEGs and publishes in order. There is at most one CPU job in
+flight. The last job completes before the run becomes available in the cache.
+
+Both paths expose per-block `renderStartMs`, `ms`, `cpuStartMs` and
+`cpuMs`. Times are relative to the start of the recorded job or to the
+first playable Prompt block. In Prompt, setup before playback has negative
+timestamps. Use `pipeline.overlap(blocks)` to intersect the intervals.
+Renderer wall time includes GPU synchronization and RGB readback. The
+overlap metric cannot establish GPU kernel occupancy. CPU wall time
+includes subprocess waits. It excludes the separate hash task and final
+MP4 packaging.
 
 ## Enable the demo voice
 
