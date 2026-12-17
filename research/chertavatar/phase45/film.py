@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from .intervals import write
+from .continuous import movie_record
 
 SIZE = 250
 TICKS = 2001
@@ -171,7 +172,7 @@ def frames(movie, w, h, count=TICKS, size=SIZE):
 def sections(folder):
     from inputs import digest
 
-    doc = json.loads((folder / "complete.json").read_text())
+    doc = movie_record(folder)
     wavepath = folder / "source.wav"
     movie = folder / ("result.mp4" if "release" in doc else "loop.mp4")
     if (
@@ -306,7 +307,7 @@ def main():
         raise ValueError("Repeated movie")
     base = None
     for job in a.jobs:
-        meta = json.loads((ROOT.parent / job / "complete.json").read_text())
+        meta = movie_record(ROOT.parent / job)
         keys = tuple(meta[k] for k in ("image", "wave", "seed", "frames"))
         if base is not None and keys != base:
             raise ValueError("Different source")

@@ -258,7 +258,10 @@ def main():
     speed(args.root)
     core(args.root)
     if not args.partial:
+        from .checks import audit
+
         replay(args.root)
+        audit(args.root)
         completed = ledger(args.root)
         need(
             set(pd.read_csv(args.root / "timings.csv").job) <= completed,

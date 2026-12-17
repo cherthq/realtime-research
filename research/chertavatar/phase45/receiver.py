@@ -134,6 +134,7 @@ def alignment(root, name, t):
 def write(root, output, full, cuts):
     output.mkdir(parents=True, exist_ok=True)
     plays, rel, heard, reads = [], [], [], []
+    clocks = []
     for case in full:
         name, sync = case.split(":")
         src = root / name
@@ -141,6 +142,21 @@ def write(root, output, full, cuts):
         t.attrs["job"] = name
         plays.extend(playback.aggregate(src))
         rel.extend(paired(t, name))
+        keep = [
+            "name",
+            "mode",
+            "phase",
+            "delay_ms",
+            "gaps_ms",
+            "annotated_lo",
+            "annotated_hi",
+            "exact",
+            "inserted_ms",
+            "overlap_ms",
+            "resample_changed",
+            *COSTS,
+        ]
+        clocks.append(t[keep].assign(job=name))
         if {"plan7", "slot7"} <= set(t["mode"]):
             rel.extend(paired(t[t["mode"].isin(["plan7", "slot7"])], name, ref="plan7"))
         heard.extend(alignment(root, sync, t))
@@ -148,6 +164,7 @@ def write(root, output, full, cuts):
             reads.extend(playback.refresh(src))
     save(output / "playout.csv", plays)
     save(output / "delay.csv", rel)
+    save(output / "turns.csv", pd.concat(clocks, ignore_index=True))
     save(output / "decoded.csv", heard)
     if reads:
         save(output / "received.csv", reads)

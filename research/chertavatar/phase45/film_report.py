@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import tables
-from .continuous import starts
+from .continuous import movie_record, starts
 
 TOTAL = 2001
 BINS = list(range(0, TOTAL - 1, 250))
@@ -23,7 +23,7 @@ BINS = list(range(0, TOTAL - 1, 250))
 
 def metadata(root, name):
     path = root / name
-    result = json.loads((path / "complete.json").read_text())
+    result = movie_record(path)
     protocol = json.loads((path / "protocol.json").read_text())
     if any(result[k] != v for k, v in protocol.items()):
         raise ValueError(f"Changed protocol {name}")
@@ -81,6 +81,33 @@ def service(doc, data):
         "block_late": int((block > 1280).sum()),
         "exact_n": doc["exact"],
     }
+    if doc.get("realtime_slots", False):
+        # Never present an intentionally paced run as a throughput result.
+        row.pop("chert_rate")
+        epoch = data[3]["slot"]
+        begin = np.array([q["begin"] for q in data[3:]])
+        done = np.array([q["until_pipe"] for q in data[3:]])
+        slots = np.array([q["slot"] for q in data[3:]])
+        if (
+            not np.allclose(
+                slots - epoch, 1.28 * np.arange(len(slots)), rtol=0, atol=1e-6
+            )
+            or not np.isfinite(begin).all()
+            or not np.isfinite(done).all()
+            or epoch < data[2]["until_pipe"]
+            or (begin < slots - 1e-6).any()
+            or (done - begin < block / 1000 - 1e-6).any()
+            or (begin[1:] < done[:-1]).any()
+        ):
+            raise ValueError("Broken release clock")
+        slack = 1000 * (1.28 - (done - slots))
+        row.update(
+            prefix_s=epoch,
+            slot_late=int((slack < 0).sum()),
+            min_slack_ms=float(slack.min()),
+            p05_slack_ms=float(np.quantile(slack, 0.05)),
+            slot_jitter_p95_ms=1000 * np.quantile(begin - slots, 0.95),
+        )
     if split:
         for part in ["front", "back"]:
             x = np.asarray([d[part] for d in data[3:]])
@@ -94,10 +121,14 @@ def movies(root, jobs):
         raise ValueError("Repeated job")
     rows, docs, blocks = [], {}, {}
     media = set()
+    paced = set()
     for name in jobs:
         doc = docs[name] = metadata(root, name)
         geometry = doc.get("geometry", "768x512")
         media.add((doc["image"], doc["wave"]))
+        paced.add(doc.get("realtime_slots", False))
+        if doc.get("alignment") is not None:
+            raise ValueError("Exclude the clock intervention from all movie speeds")
         if "release" in doc:
             if not (0 < doc["generation_seconds"] <= doc["script_seconds"] + 0.01):
                 raise ValueError("Unexpected vendor clocks")
@@ -116,7 +147,25 @@ def movies(root, jobs):
                 for line in (root / name / "stream.jsonl").read_text().splitlines()
             ]
             row = service(doc, data)
-        rows.append({"job": name, "geometry": geometry, "frames": TOTAL, **row})
+        heat = doc.get("thermal", {"SW": 0, "HW": 0})
+        if any(heat.values()):
+            # Keep the image identity, never the speed or deadline measures.
+            keep = {"path", "exact_n", "release", "fast", "cache"}
+            row = {k: v for k, v in row.items() if k in keep}
+        rows.append(
+            {
+                "job": name,
+                "paced": doc.get("realtime_slots", False),
+                "geometry": geometry,
+                "frames": TOTAL,
+                "clock_ok": not any(heat.values()),
+                "sw_us": heat["SW"],
+                "hw_us": heat["HW"],
+                **row,
+            }
+        )
+    if len(paced) != 1:
+        raise ValueError("Keep fixed slots and unpaced timings separate")
     if len(media) != 1:
         raise ValueError("Input differs across clocks")
     for job, data in blocks.items():
@@ -204,7 +253,9 @@ def main():
     if a.sizes:
         tables.save(a.out / "geometry.csv", tables.rates(a.root, a.sizes))
     if a.movies:
-        tables.save(a.out / "movies.csv", movies(a.root, a.movies))
+        h = movies(a.root, a.movies)
+        target = "paced_movies.csv" if h[0]["paced"] else "movies.csv"
+        tables.save(a.out / target, h)
     if a.scores:
         if not a.movies:
             p.error("Give movie IDs to check scorer coverage")

@@ -71,6 +71,52 @@ class FilmTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "skipped"):
             report.service(self.doc, self.data)
 
+    def test_release_clock_keeps_first_epoch(self):
+        for j, row in enumerate(self.data[3:]):
+            row["slot"] = 3.75 + 1.28 * j
+            row["begin"] = row["slot"] + 0.002
+            row["until_pipe"] = row["slot"] + 1.273
+        self.doc.update(realtime_slots=True, clock=81, fps=2001 / 81)
+        x = report.service(self.doc, self.data)
+        self.assertNotIn("chert_rate", x)
+        self.assertEqual(x["slot_late"], 0)
+        self.assertAlmostEqual(x["min_slack_ms"], 7)
+        self.data[-1]["until_pipe"] += 0.010
+        x = report.service(self.doc, self.data)
+        self.assertEqual(x["slot_late"], 1)
+        self.data[-1]["slot"] += 0.001
+        with self.assertRaisesRegex(ValueError, "clock"):
+            report.service(self.doc, self.data)
+
+    def test_disallow_unqualified_rate(self):
+        import pandas as pd
+        from phase45.checks import clocks
+
+        d = pd.DataFrame(
+            [dict(job="test", sw_us=1, hw_us=0, clock_ok=False, chert_rate=30)]
+        )
+        with self.assertRaisesRegex(ValueError, "thermally invalid"):
+            clocks(d)
+        clocks(d.drop(columns="chert_rate"))
+        d["clock_ok"] = True
+        with self.assertRaisesRegex(ValueError, "Unqualified"):
+            clocks(d)
+
+    def test_rejected_movies_cannot_enter_timing(self):
+        self.put("hot", dict(self.doc, thermal={"SW": 9, "HW": 0}))
+        folder = self.root / "hot"
+        with self.assertRaisesRegex(ValueError, "thermal"):
+            report.movies(self.root, ["hot"])
+        (folder / "complete.json").rename(folder / "rejected.json")
+        (row,) = report.movies(self.root, ["hot"])
+        self.assertFalse(row["clock_ok"])
+        self.assertEqual(row["sw_us"], 9)
+        self.assertNotIn("chert_rate", row)
+        self.assertNotIn("front_late", row)
+        self.put("hot", self.doc)
+        with self.assertRaisesRegex(ValueError, "one movie"):
+            report.movies(self.root, ["hot"])
+
     def test_changed_history_after_matching_frames(self):
         self.put("control", dict(self.doc, method="native"))
         trial = dict(self.doc, method="whole", compare="control", exact=len(self.data))

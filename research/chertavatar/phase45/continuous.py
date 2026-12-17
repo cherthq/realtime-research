@@ -3,7 +3,7 @@
 This is the Chert streaming implementation, not the authors' offline CLI.
 Use the same raw input and grid as the 2001-frame study. Include the cold
 history prefix and compute the final *full* block even if only part is due.
-Warmed model/graph, ready text, no network, no paced sleep. The stock worker
+Warmed model/graph, ready text, no network, unpaced by default. The stock worker
 and the optimized whole-block implementation must agree *before* compression.
 """
 
@@ -67,8 +67,24 @@ def ffmpeg(root, w, h):
     ]
 
 
+def movie_record(src):
+    """Allow decoded quality and state checks even for a thermally ineligible movie."""
+    good, bad = src / "complete.json", src / "rejected.json"
+    if good.is_file() == bad.is_file():
+        raise ValueError("Expected one movie manifest")
+    meta = json.loads((good if good.is_file() else bad).read_text())
+    heat = meta.get("thermal", {"SW": 0, "HW": 0})
+    if (
+        set(heat) != {"SW", "HW"}
+        or any(not isinstance(v, int) or v < 0 for v in heat.values())
+        or any(heat.values()) != bad.is_file()
+    ):
+        raise ValueError("Inconsistent thermal record")
+    return meta
+
+
 def matches(src, cfg):
-    ref = json.loads((src / "complete.json").read_text())
+    ref = movie_record(src)
     for name in ("portrait", "geometry", "seed", "image", "wave", "frames"):
         if ref[name] != cfg[name]:
             raise ValueError(f"Unmatched comparison: {name}")
@@ -91,6 +107,7 @@ def main():
     p.add_argument("--resident", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--serial", action="store_true")
+    p.add_argument("--realtime-slots", action="store_true")
     args = p.parse_args()
     if args.lowmem and args.resident or args.trim and args.method != "fast":
         raise ValueError("Contradictory controls")
@@ -145,6 +162,17 @@ def main():
         loaded = time.perf_counter() - tic
         with subprocess.Popen(ffmpeg(f.ROOT, w, h), stdin=subprocess.PIPE) as proc:
             for k, t in enumerate(marks):
+                clock = {}
+                if args.realtime_slots and t >= 89:
+                    # Do not move the epoch if we fall behind. Include copies,
+                    # hashing and x264 backpressure at every steady boundary.
+                    if t == 89:
+                        epoch = time.perf_counter()
+                    at = epoch + (t - 89) / 25
+                    wait = at - time.perf_counter()
+                    if wait > 0:
+                        time.sleep(wait)
+                    clock = {"slot": at - tic, "begin": time.perf_counter() - tic}
                 if t < 89:
                     before = time.perf_counter()
                     y = f.gen(b, f.audio(b, pcm, epoch=2)).frames
@@ -175,6 +203,7 @@ def main():
                     "take": take,
                     "sha": f.hasharr(y),
                     "state": identity(state),
+                    **clock,
                     **event,
                 }
                 if expected is not None and any(
@@ -190,7 +219,8 @@ def main():
             if proc.wait(timeout=60):
                 raise ValueError("Encoder failed")
         elapsed = time.perf_counter() - tic
-        change = thermal.verify(counter, thermal.sample())
+        after = thermal.sample()
+        change = {k: after[k] - counter[k] for k in counter}
         for record in reports:
             f.append("stream.jsonl", record)
         cfg.update(
@@ -241,6 +271,11 @@ def main():
         movie=digest(target),
         sha=hashlib.sha256("".join(v["sha"] for v in reports).encode()).hexdigest(),
     )
+    if any(change.values()):
+        # Preserve failed, fully decoded movies for defect inspection.
+        # No qualification record or acceptance by downstream reports.
+        f.write("rejected.json", cfg)
+    thermal.verify(counter, after)
     f.write("complete.json", cfg)
     print(cfg)
 
