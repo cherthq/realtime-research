@@ -12,6 +12,7 @@ from phase3.engine import Renderer
 from phase4.deferred import install
 
 from .baseline import engine, measure, pose, solver
+from .exposure import RULES
 from .horizon import CYCLE, audio, count, sample
 
 
@@ -24,12 +25,38 @@ def main():
     p.add_argument("--mode", choices=("whole", "fast"), default="fast")
     p.add_argument("--style", action="store_true")
     p.add_argument("--lowmem", action="store_true")
+    p.add_argument("--boundaries", action="store_true")
+    p.add_argument("--match")
+    p.add_argument("--guard", choices=list(RULES), default="plain")
     p.add_argument("--cool", type=float, default=0.23)
     a = p.parse_args()
+    if a.guard != "plain" and (a.steps != 4 or a.style or a.match):
+        raise ValueError("Guard is evaluated separately on the raw four-step path")
     if a.style and a.mode != "fast":
         raise ValueError("Style requires split")
+    if a.style and a.boundaries:
+        raise ValueError("Capture an unstyled run")
+    expected = None
     n = count(a.seconds)
     x = audio(n)
+    if a.match:
+        import json
+
+        src = f.ROOT.parent / a.match
+        protocol = json.loads((src / "protocol.json").read_text())
+        expected = [
+            json.loads(v)["sha"]
+            for v in (src / "blocks.jsonl").read_text().splitlines()
+        ]
+        if (
+            len(expected) < n
+            or not (src / "complete.json").exists()
+            or any(
+                getattr(a, key) != protocol[key]
+                for key in ("mode", "steps", "portrait", "style", "seed")
+            )
+        ):
+            raise ValueError("Incomplete or unrelated reference")
     f.write("protocol.json", dict(**vars(a), blocks=n, pcm=f.hasharr(x), cycle=CYCLE))
     b = f.start()
     with torch.inference_mode(), solver(b, a.steps):
@@ -46,6 +73,12 @@ def main():
         state, initial, style = pose(b, a.portrait, a.seed, a.style)
         np.save(f.ROOT / "start.npy", initial, allow_pickle=False)
         first = state
+        guard = None
+        if a.guard != "plain":
+            from .exposure import Guard
+            from .probe import observe, order
+
+            guard = Guard(order(state[5][0]), a.guard)
         if a.style:
             style = Renderer(b, engine=g, trim=True, **style)
         torch.cuda.empty_cache()
@@ -57,14 +90,33 @@ def main():
         last_frame = None
         frozen = 0
         for i in range(n):
-            state, y, r = measure(
-                b, state, x, i * 32, a.mode, g, trim=a.style, style=style
-            )
+            extra = {}
+            if a.boundaries:
+                from .boundary import save
+
+                extra["before"] = save(f.ROOT, i, state)
+            if guard is not None:
+                # Include preparation and trace transfer in the budget for the
+                # first packet. This upper-bounds the instrumented overhead.
+                start = time.perf_counter()
+                guard.reset(order(state[5][0]))
+                with observe(split, guard):
+                    state, y, r = measure(b, state, x, i * 32, a.mode, g)
+                extra.update(guard.info())
+                total = (time.perf_counter() - start) * 1e3
+                r["front"] += total - r["ms"]
+                r["ms"] = total
+            else:
+                state, y, r = measure(
+                    b, state, x, i * 32, a.mode, g, trim=a.style, style=style
+                )
             if state[0] != f.FS * (f.START + 32 * (i + 1)) or not f.exact(
                 first[4], state[4]
             ):
                 raise RuntimeError("Broken stream")
             sha = f.hasharr(y)
+            if expected is not None and sha != expected[i]:
+                raise ValueError(("Reference drift", i))
             unique.add(sha)
             # Light and motion traces at every tick plus selected original
             # RGB for independent offline scoring.
@@ -93,6 +145,7 @@ def main():
                     reserved=torch.cuda.memory_reserved(),
                     light=mini.mean(axis=(1, 2, 3)).round(3).tolist(),
                     move=v.round(4).tolist(),
+                    **extra,
                     **r,
                 ),
             )

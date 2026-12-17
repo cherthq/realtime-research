@@ -9,8 +9,10 @@ import numpy as np
 
 from phase45.arrival import Arrivals
 from phase45.intervals import bootstrap, exact, read, write
+from phase45.motion import residual
 from phase45.sender import Progress, attach
 from phase45.sequence import FS
+from phase45.stability import excursions, series
 
 
 class Evidence(unittest.TestCase):
@@ -65,6 +67,71 @@ class Evidence(unittest.TestCase):
         for bad in [[[3]], [[np.nan, 4], [1, 1]], [2, 3]]:
             with self.assertRaises(ValueError):
                 bootstrap(bad)
+
+
+class Display(unittest.TestCase):
+    def test_untouched_prefix(self):
+        u = np.random.default_rng(213).normal(size=(8, 3, 5, 4))
+        y = u.copy()
+        y[6:] += 8.75
+        for kind in ["past", "trend", "pair"]:
+            np.testing.assert_allclose(residual(u[:6], kind), residual(y, kind)[:6])
+            np.testing.assert_array_equal(residual(np.ones_like(u), kind), 0)
+        np.testing.assert_allclose(
+            residual(u, "pair").reshape(4, 2, -1).sum(1), 0, atol=1e-14
+        )
+        for bad in (u[:2], u[1:]):
+            with self.assertRaises(ValueError):
+                residual(bad, "pair")
+
+
+class LongMovie(unittest.TestCase):
+    def test_failed_middle_without_failed_ending(self):
+        x = np.ones(2000) * 110
+        x[997:1020] = 1
+        x[1279:1300] = 0
+        x[1298:1302] = 46
+        m = excursions(x)
+        self.assertEqual(m["black_max_ticks"], 23)
+        self.assertEqual(m["black_ticks"], 42)
+        self.assertEqual(m["dark_ticks"], 46)
+        self.assertEqual(m["dark_first"], 997)
+        self.assertEqual(m["jump_ticks"], 5)
+        self.assertEqual(m["min"], 0)
+        for bad in (np.zeros(1000), x + np.nan, x[:720]):
+            with self.assertRaises(ValueError):
+                excursions(bad)
+
+    def test_same_phases(self):
+        def sample(i, j, extra=0):
+            t = {
+                d: 1 + i // 25 + extra
+                for d in (
+                    "photo",
+                    "warm",
+                    "detail",
+                    "luma",
+                    "cx",
+                    "cy",
+                    "left",
+                    "right",
+                    "size",
+                    "gape",
+                    "iris",
+                    "yaw",
+                )
+            }
+            return dict(t, job="j", key="p", i=i, j=j, t=(32 * i + j + 1) / 25, ok=1)
+
+        data = [sample(i, j) for i in range(1407) for j in range(2, 32, 8)]
+        data.extend(sample(110, j, 500) for j in (1, 3, 4, 5))
+        cycles = list(series("j", data))
+        self.assertEqual(len(cycles), 56)
+        self.assertEqual(cycles[4]["photo"], 5)
+        self.assertEqual(cycles[4]["d_photo"], 4)
+        for invalid in (data[1:], data + [data[3]]):
+            with self.assertRaises(ValueError):
+                list(series("j", invalid))
 
 
 class Transport(unittest.TestCase):
