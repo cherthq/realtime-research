@@ -200,10 +200,10 @@ def cue(root, out):
     save(out / "cue.csv", report.effects(root, specs))
 
 
-def visible(root, out):
-    y = pd.read_csv(root / "rhythmvis/rhythm.csv")
-    b = pd.read_csv(root / "behavior_vprobe/behavior.csv")
-    m = pd.read_csv(root / "movement_vprobe/movement.csv")
+def gate(root, out, name, group, ref, rhythm, excluded):
+    y = pd.read_csv(root / rhythm / "rhythm.csv")
+    b = pd.read_csv(root / ("behavior_" + group) / "behavior.csv")
+    m = pd.read_csv(root / ("movement_" + group) / "movement.csv")
     z = (
         y[(y.view == "display") & (y.mirror == 0)]
         .set_index(["key", "arm"])
@@ -217,7 +217,7 @@ def visible(root, out):
     rows = []
     labels = sorted(set(z.index.get_level_values("arm")))
     for who in DEVELOPMENT:
-        base = z.loc[(who, "vplain"), :]
+        base = z.loc[(who, ref), :]
         for arm in labels:
             r = z.loc[(who, arm), :]
             d = {k: r[k] / base[k] for k in ratio}
@@ -237,19 +237,19 @@ def visible(root, out):
             )
             rows.append(dict(portrait=who, arm=arm, passed=int(ok), **d))
     rank = pd.DataFrame(rows).groupby("arm")[["passed", "interior8"]].min()
-    passed = rank.loc[rank.passed.eq(1) & ~rank.index.str.endswith("old")]
+    passed = rank.loc[rank.passed.eq(1) & ~rank.index.isin(excluded)]
     print("eligible", passed.sort_values("interior8", ascending=False).to_dict())
-    save(out / "visibility.csv", rows)
+    save(out / (name + ".csv"), rows)
     save(
-        out / "visibility_detail.csv",
+        out / (name + "_detail.csv"),
         report.effects(
             root,
             [
                 (
                     "support",
-                    "vprobe",
-                    "vplain",
-                    " ".join(a for a in labels if a != "vplain"),
+                    group,
+                    ref,
+                    " ".join(a for a in labels if a != ref),
                     DEVELOPMENT,
                 )
             ],
@@ -257,15 +257,107 @@ def visible(root, out):
     )
 
 
+def visible(root, out):
+    gate(root, out, "visibility", "vprobe", "vplain", "rhythmvis", ("vold", "vbothold"))
+
+
+def forecast(root, out):
+    i = list(states(root, {"timedev": "timedev:plain", "check": "visor:plain"}))
+    if i[1]["state"] != 48 or i[1]["rgb"] != 48:
+        raise ValueError("Control failed on short forecast tests")
+    gate(
+        root,
+        out,
+        "forecast",
+        "visor",
+        "zplain",
+        "rhythmz",
+        ("zknown", "zcomplete", "zoracle"),
+    )
+
+
+def sound(root, out):
+    data = {
+        "full4": FACTORIAL["full4"],
+        "split4": FACTORIAL["split4"],
+        "uoracle": "mixcue:oracle",
+        "dplain": "mixvisor:plain",
+        "dknown": "mixvisor:known",
+        "dcomplete": "mixvisor:complete",
+    }
+    idx = list(states(root, data))
+    if any(r["cue"] != 192 for r in idx if r["label"] in ("uoracle", "dcomplete")):
+        raise ValueError("Whole cue not restored")
+    check = followup.verify_states(root, data["split4"], data["dplain"])
+    if check["n"] != 192 or check["rgb"] != 192 or check["state"] != 192:
+        raise ValueError("Unmatched sound control")
+    save(out / "support_setup.csv", idx)
+    pairs = [
+        ("wave", "split4", "dknown"),
+        ("wave", "uoracle", "dcomplete"),
+        ("activity", "split4", "uoracle"),
+        ("activity", "dknown", "dcomplete"),
+        ("joint", "split4", "dcomplete"),
+        ("layout", "full4", "dcomplete"),
+        ("clock", "full4", "split4"),
+    ]
+    save(
+        out / "support.csv",
+        report.effects(
+            root, [(x, "mixed cuemix mixvisor", a, b, TRANSFER) for x, a, b in pairs]
+        ),
+    )
+    df = pd.read_csv(root / "rhythmjoint/rhythm.csv")
+    rows = []
+    for view in ("display", "raw"):
+        z = df[(df["view"] == view) & (df.mirror == 0)].set_index(["arm", "key"])
+        for kind, a, b in pairs:
+            for field in (
+                "front8",
+                "back8",
+                "interior8",
+                "clean8",
+                "clean32",
+                "clean64",
+            ):
+                av = z.loc[a, field].loc[list(TRANSFER)].to_numpy()
+                bv = z.loc[b, field].loc[list(TRANSFER)].to_numpy()
+                value, lo, hi = intervals.bootstrap((bv / av).reshape(-1, 1))
+                rows.append(
+                    dict(
+                        view=view,
+                        group=kind,
+                        control=a,
+                        trial=b,
+                        metric=field,
+                        n=len(av),
+                        a=np.median(av),
+                        b=np.median(bv),
+                        ratio=value[0],
+                        low=lo[0],
+                        high=hi[0],
+                    )
+                )
+    save(out / "support_halves.csv", rows)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("which", choices=["cue", "matrix", "visible"], nargs="+")
+    p.add_argument(
+        "which", choices=["cue", "matrix", "visible", "forecast", "sound"], nargs="+"
+    )
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for label in args.which:
-        {"cue": cue, "matrix": matrix, "visible": visible}[label](args.root, args.out)
+        {
+            "cue": cue,
+            "matrix": matrix,
+            "visible": visible,
+            "forecast": forecast,
+            "sound": sound,
+        }[label](args.root, args.out)
 
 
 if __name__ == "__main__":

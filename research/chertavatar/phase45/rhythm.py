@@ -116,6 +116,10 @@ def analyze(face, t, db, view):
     nonseam = ~np.lib.stride_tricks.sliding_window_view(cut, w).any(axis=1)
     mid = net(basic, w)
     scores["interior8"] = float(np.nanmedian(mid[nonseam]))
+    first = np.arange(len(mid)) % 32 < 16
+    for label, half in (("front", first), ("back", ~first)):
+        valid = mid[nonseam & half]
+        scores[label + "8"] = float(np.nanmedian(valid)) if len(valid) else None
     scores["interior_n"] = int(np.isfinite(mid[nonseam]).sum())
     # At this window length the voice cue and the motion use the same end times.
     volume = np.lib.stride_tricks.sliding_window_view(db, w + 1).max(axis=1)
