@@ -1,0 +1,129 @@
+"""Measure bounded-history behavior over 30 minutes of uninterrupted media."""
+
+import argparse
+import time
+
+import fixed as f
+import numpy as np
+import torch
+
+from phase3 import thermal
+from phase3.engine import Renderer
+from phase4.deferred import install
+
+from .baseline import engine, measure, pose, solver
+from .horizon import CYCLE, audio, count, sample
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--seconds", type=int, default=1800)
+    p.add_argument("--portrait", default="call07")
+    p.add_argument("--seed", type=int, default=127135)
+    p.add_argument("--steps", type=int, choices=(2, 4), default=4)
+    p.add_argument("--mode", choices=("whole", "fast"), default="fast")
+    p.add_argument("--style", action="store_true")
+    p.add_argument("--lowmem", action="store_true")
+    p.add_argument("--cool", type=float, default=0.23)
+    a = p.parse_args()
+    if a.style and a.mode != "fast":
+        raise ValueError("Style requires split")
+    n = count(a.seconds)
+    x = audio(n)
+    f.write("protocol.json", dict(**vars(a), blocks=n, pcm=f.hasharr(x), cycle=CYCLE))
+    b = f.start()
+    with torch.inference_mode(), solver(b, a.steps):
+        h, _, _ = pose(b, "call02", a.seed)
+        drop = ("swap_cues", "cue_cache", "normalized_text") if a.lowmem else ()
+        split = a.mode == "fast"
+        g = engine(
+            b, drop, 16 if split else 32, serial=split and a.steps == 4 and not a.lowmem
+        )
+        if split:
+            install(g)
+            g.defer_prefix = True
+        measure(b, h, x, 0, a.mode, g, trim=a.style)
+        state, initial, style = pose(b, a.portrait, a.seed, a.style)
+        np.save(f.ROOT / "start.npy", initial, allow_pickle=False)
+        first = state
+        if a.style:
+            style = Renderer(b, engine=g, trim=True, **style)
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        before = thermal.sample()
+        tic = time.perf_counter()
+        emitted = 0
+        unique = set()
+        last_frame = None
+        frozen = 0
+        for i in range(n):
+            state, y, r = measure(
+                b, state, x, i * 32, a.mode, g, trim=a.style, style=style
+            )
+            if state[0] != f.FS * (f.START + 32 * (i + 1)) or not f.exact(
+                first[4], state[4]
+            ):
+                raise RuntimeError("Broken stream")
+            sha = f.hasharr(y)
+            unique.add(sha)
+            # Light and motion traces at every tick plus selected original
+            # RGB for independent offline scoring.
+            mini = y[:, 2::6, 2::6].astype(np.int16)
+            last = mini[:1] if last_frame is None else last_frame
+            v = np.abs(np.diff(np.concatenate((last, mini)), axis=0)).mean(
+                axis=(1, 2, 3)
+            )
+            last_frame = mini[-1:].copy()
+            frozen += int(sum(v[1 if i == 0 else 0 :] == 0.0))
+            keep = sample(i, n)
+            images = y[keep]
+            np.save(f.ROOT / f"sample-{i}.npy", images, allow_pickle=False)
+            emitted += len(images)
+            f.append(
+                "blocks.jsonl",
+                dict(
+                    portrait=a.portrait,
+                    method=a.mode,
+                    i=i,
+                    sha=sha,
+                    sampled=f.hasharr(images),
+                    phase=i % CYCLE,
+                    clock=state[0],
+                    active=torch.cuda.memory_allocated(),
+                    reserved=torch.cuda.memory_reserved(),
+                    light=mini.mean(axis=(1, 2, 3)).round(3).tolist(),
+                    move=v.round(4).tolist(),
+                    **r,
+                ),
+            )
+            if i % 24 == 0 or i == n - 1:
+                print(
+                    i + 1,
+                    n,
+                    round(r["ms"], 1),
+                    torch.cuda.memory_allocated(),
+                    round(time.perf_counter() - tic, 2),
+                )
+                thermal.verify(before, thermal.sample())
+            if a.cool:
+                time.sleep(a.cool)
+        thermal.verify(before, thermal.sample())
+        f.write(
+            "complete.json",
+            dict(
+                samples=n,
+                ticks=n * 32,
+                unique=len(unique),
+                selected=emitted,
+                frozen=frozen,
+                peak=torch.cuda.max_memory_allocated(),
+                reserved=torch.cuda.max_memory_reserved(),
+                wall=time.perf_counter() - tic,
+                replay=g.replays,
+                eager=g.eager,
+            ),
+        )
+
+
+if __name__ == "__main__":
+    main()
