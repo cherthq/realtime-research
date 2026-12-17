@@ -25,6 +25,23 @@ from .motion import RULES, vary
 from .sequence import signal
 
 
+class Single(Renderer):
+    """Time one selected rule, with histories and audio left alone."""
+
+    def __init__(self, b, g, portrait, name):
+        super().__init__(b, engine=g, trim=False)
+        if name not in RULES:
+            raise ValueError("Unknown motion rule")
+        self.mask = torch.as_tensor(mask(location(portrait))[..., 0], device=b.device)
+        self.name = name
+
+    def decode_window(self, decoder, z, start, end, *args, **kw):
+        if (start, end) not in ((0, 16), (0, 32), (16, 32)):
+            raise ValueError("Wrong clock")
+        revised = vary(z, start, self.mask, self.name)
+        return super().decode_window(decoder, revised, start, end, *args, **kw)
+
+
 class Tap(Renderer):
     def decode_window(self, decoder, z, start, end, *args, **kw):
         if (

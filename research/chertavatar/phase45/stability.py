@@ -81,13 +81,20 @@ def series(job, rows):
 
 
 def excursions(values):
-    from .face_report import spans
-
     x = np.asarray(values, float).reshape(-1)
     if len(x) < 800 or not np.isfinite(x).all() or np.min(x) < 0 or np.max(x) > 255:
         raise ValueError("Expected a complete first 32 seconds")
-    anchor = np.median(x[:800])
-    if anchor < 1:
+    return deviations(x, np.median(x[:800]))
+
+
+def deviations(values, anchor):
+    """Use the source's original calibration in short, paired replays."""
+    from .face_report import spans
+
+    x = np.asarray(values, float).reshape(-1)
+    if not len(x) or not np.isfinite(x).all() or np.min(x) < 0 or np.max(x) > 255:
+        raise ValueError("Unusable luminance")
+    if not np.isfinite(anchor) or anchor < 1:
         raise ValueError("Unusable calibration")
     result = {
         "start": rnd(anchor),

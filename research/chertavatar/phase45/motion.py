@@ -21,6 +21,10 @@ RULES = {
     "trend30": ("trend", 0.30, False),
     "trendneg": ("trend", -0.24, False),
     "trendaway": ("trend", 0.24, True),
+    "joint": ("joint", 0.30, False),
+    "jointlow": ("joint", 0.20, False),
+    "jointneg": ("joint", -0.30, False),
+    "jointaway": ("joint", 0.30, True),
 }
 
 
@@ -28,6 +32,8 @@ def residual(x, kind):
     """Time-major. Works with numpy or torch. Never modify x in place."""
     if len(x) not in (6, 8):
         raise ValueError("Need four history codes and one or two known pairs")
+    if kind == "joint":
+        return residual(x, "pair") + 0.5 * residual(x, "trend")
     if kind == "pair":
         pairs = x.reshape(len(x) // 2, 2, *x.shape[1:])
         return (pairs - pairs.mean(1)[:, None]).reshape(x.shape)

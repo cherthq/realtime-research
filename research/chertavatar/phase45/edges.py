@@ -46,8 +46,12 @@ def edge(truth, predicted, start, end, cut, offset, threshold):
         mask = np.isfinite(predicted[t]) & np.isfinite(truth[t])
         return t, mask
 
-    q, ok = section(start + 3, cut)
-    d = 40 * np.diff(np.r_[q, cut])
+    # Durations include a held tick at the start of the scored span.
+    # Sample counts below count only new pictures, never duplicate a hold.
+    q = np.arange(start + 3, cut)
+    q[(89 + offset + q) % 25 == 24] -= 1
+    ok = np.isfinite(predicted[q]) & np.isfinite(truth[q])
+    d = np.full(len(q), 40, dtype=int)
     orig = truth[q] <= 0.08
     over = ok & orig & (predicted[q] > threshold)
     lengths = [int(d[a:b].sum()) for a, b in spans(over)]

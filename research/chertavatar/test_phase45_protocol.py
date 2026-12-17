@@ -1,5 +1,6 @@
 """No model weights required for these paired and timing checks."""
 
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +14,63 @@ from phase45.motion import residual
 from phase45.sender import Progress, attach
 from phase45.sequence import FS
 from phase45.stability import excursions, series
+
+
+class MixedVoice(unittest.TestCase):
+    def test_full_factorial(self):
+        try:
+            import pandas as pd
+        except ImportError:
+            self.skipTest("Requires analysis dependencies")
+        from phase45 import confirmation as c
+        from phase45.design import TRANSFER
+        from phase45.edges import edge
+
+        track = np.sin(np.arange(100) * 0.38) * 0.055 + 0.08
+        points = []
+        for i, offset in enumerate((37, 206, 379, 595)):
+            for theta in (0.065, 0.08, 0.095):
+                a = edge(track, track, 29, 50, 42, offset, theta)
+                for key in TRANSFER:
+                    for flip in (0, 1):
+                        for arm in ("ref", "subject"):
+                            points.append(
+                                dict(
+                                    key=key,
+                                    arm=arm,
+                                    recording=i + 1,
+                                    offset=offset,
+                                    mirror=flip,
+                                    threshold=theta,
+                                    **a,
+                                )
+                            )
+        with TemporaryDirectory() as name:
+            d = Path(name)
+            (d / "complete.json").write_text(
+                json.dumps({"rows": len(points), "tracks": len(points) // 12})
+            )
+            y = pd.DataFrame(points)
+            y.to_csv(d / "edges.csv", index=False)
+            f = c.load(d.parent, d.name)
+            g = [t for t in c.speech(f) if t["threshold"] == 0.08]
+            self.assertEqual(len(g), 4)
+            self.assertTrue(all(t["scenes"] == 32 and t["active_miss"] == 0 for t in g))
+            self.assertEqual(len(list(c.by_recording(f))), 8)
+            p = list(c.paired(f, [("control", None, "ref", "subject", TRANSFER)]))
+            self.assertTrue(all(t["paired"] == 0 for t in p))
+            for col, value in [
+                ("mirror", 2),
+                ("recording", 0),
+                ("offset", 38),
+                ("active_miss", 123),
+                ("quiet_usable_ms", -1),
+            ]:
+                z = y.copy()
+                z.loc[0, col] = value
+                z.to_csv(d / "edges.csv", index=False)
+                with self.assertRaises(ValueError):
+                    c.load(d.parent, d.name)
 
 
 class Evidence(unittest.TestCase):
@@ -74,7 +132,7 @@ class Display(unittest.TestCase):
         u = np.random.default_rng(213).normal(size=(8, 3, 5, 4))
         y = u.copy()
         y[6:] += 8.75
-        for kind in ["past", "trend", "pair"]:
+        for kind in ["past", "trend", "pair", "joint"]:
             np.testing.assert_allclose(residual(u[:6], kind), residual(y, kind)[:6])
             np.testing.assert_array_equal(residual(np.ones_like(u), kind), 0)
         np.testing.assert_allclose(

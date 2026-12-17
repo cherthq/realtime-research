@@ -66,6 +66,18 @@ class Transfer(unittest.TestCase):
         self.assertEqual(alignment(t, np.roll(t, -4))["best_ms"], -160)
         self.assertIsNone(alignment(t, np.ones(100))["best_ms"])
 
+    def test_held_eye_or_mouth_is_visible(self):
+        q = np.zeros(100)
+        v = np.zeros(100)
+        # At offset 12 the first eligible quiet sample (23) is suppressed.
+        # It still displays the mouth from 22 for another 40 ms.
+        v[22] = 0.2
+        self.assertEqual((89 + 12 + 23) % 25, 24)
+        a = edge(q, v, 20, 39, 36, 12, 0.08)
+        self.assertEqual(a["quiet_usable_ms"], 13 * 40)
+        self.assertEqual(a["quiet_open_ms"], 40)
+        self.assertEqual(a["sustained_ms"], 0)
+
     def test_transition(self):
         t = np.ones(100) * 0.18
         t[20:39] = 0

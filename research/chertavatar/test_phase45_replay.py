@@ -9,6 +9,7 @@ import numpy as np
 
 from phase45.exposure import RULES, Guard, compute, norm, spatial
 from phase45.factor import cells, exchange
+from phase45.outcomes import score
 from phase45.rescue import read, sections
 from phase45.work import reduce
 
@@ -16,6 +17,32 @@ try:
     import torch
 except ImportError:
     torch = None
+
+
+class Outcome(unittest.TestCase):
+    def test_calibrated_across_boundary(self):
+        r = {
+            "light": [60] * 31 + [0],
+            "move": [0] + [3] * 31,
+            "start": 104,
+            "arm": "rare",
+            "i": 104,
+            "strength": 0,
+            "score": 0,
+            "exact": 1,
+            "actions": 0,
+            "ms": 12,
+        }
+        t = dict(r, i=105, light=[1, 30] + [50] * 30, actions=1, exact=0)
+        y = score([r, t], 90)
+        self.assertEqual(
+            (y["dark_ticks"], y["black_ticks"], y["dark_events"]), (3, 2, 1)
+        )
+        self.assertEqual((y["first_action"], y["repeated_pairs"]), (105, 1))
+        with self.assertRaises(ValueError):
+            score([dict(r, exact=0)], 90)
+        with self.assertRaises(ValueError):
+            score([r, t], np.nan)
 
 
 class Recovery(unittest.TestCase):

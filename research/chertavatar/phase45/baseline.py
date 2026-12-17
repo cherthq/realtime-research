@@ -222,6 +222,10 @@ def main(a):
         raise ValueError("Invalid sample definition")
     if set(modes) & {"native", "whole"} and a.look != 7:
         raise ValueError("Lookahead change requires split rendering")
+    if a.motion and (
+        a.trim or modes != ["fast"] or a.steps != 4 or f.WIDTH != 512 or f.HEIGHT != 384
+    ):
+        raise ValueError("Time the untrimmed split motion decoder separately")
     if a.calibrated and (not a.trim or modes != ["fast"]):
         raise ValueError("Use calibrated trimmed graphs only")
     x = signal(a.blocks, a.mixed)
@@ -295,6 +299,10 @@ def main(a):
             h, initial, style = pose(b, who, seed, a.calibrated)
             if style is not None:
                 style = Renderer(b, engine=g, trim=True, **style)
+            if a.motion:
+                from .readout import Single
+
+                style = Single(b, g, who, a.motion)
             f.append(
                 "guards.jsonl",
                 {"portrait": who, "seed": seed, "initial": f.hasharr(initial)},
@@ -388,6 +396,7 @@ if __name__ == "__main__":
     p.add_argument("--defer", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--calibrated", action="store_true")
+    p.add_argument("--motion")
     p.add_argument("--bare", action="store_true")
     p.add_argument("--look", type=int, choices=(0, 3, 7), default=7)
     p.add_argument(

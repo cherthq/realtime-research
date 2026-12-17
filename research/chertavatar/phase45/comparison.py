@@ -23,6 +23,11 @@ def visible(n, start=0):
 
 class Movie:
     def __init__(self, root, key, ident):
+        self.start = 0
+        self.fork = False
+        if ident.count(":") == 2:
+            self.replay(root, key, ident)
+            return
         if ident in OLD:
             job, method = OLD[ident]
             self.src = Path(os.environ["CHERT_PREV"]) / job
@@ -49,8 +54,39 @@ class Movie:
         if info.get("pcm") != hashlib.sha256(self.pcm.tobytes()).hexdigest():
             raise ValueError("Wrong audio source")
 
+    def replay(self, root, key, ident):
+        from .horizon import audio
+        from .rescue import read
+
+        job, self.method, block = ident.split(":")
+        self.name, self.key = ident, key
+        self.src = root.parent / job
+        protocol, rows = read(self.src)
+        at = int(block)
+        if protocol["portrait"] != key or not protocol["save"]:
+            raise ValueError("Wrong replay or unsaved frames")
+        source = root.parent / protocol["source"]
+        n = json.loads((source / "protocol.json").read_text())["blocks"]
+        full = audio(n)
+        if hashlib.sha256(full.tobytes()).hexdigest() != protocol["pcm"]:
+            raise ValueError("Replay audio mismatch")
+        self.start = at * 32
+        self.fork = True
+        (self.blocks,) = [b - a for a, b in protocol["ranges"] if a == at]
+        self.pcm = full[self.start * FS : (self.start + self.blocks * 32) * FS]
+        self.index = {
+            r["i"] - at: r for r in rows if r["arm"] == self.method and r["start"] == at
+        }
+        if set(self.index) != set(range(self.blocks)):
+            raise ValueError("Missing replay frames")
+
     def load(self, i):
-        y = np.load(self.src / f"{self.key}-{self.method}-{i}.npy", allow_pickle=False)
+        name = (
+            f"{self.method}-{self.start // 32 + i}.npy"
+            if self.fork
+            else f"{self.key}-{self.method}-{i}.npy"
+        )
+        y = np.load(self.src / name, allow_pickle=False)
         if (
             y.shape != (32, 384, 512, 3)
             or hashlib.sha256(y.tobytes()).hexdigest() != self.index[i]["sha"]
@@ -60,9 +96,15 @@ class Movie:
 
 
 def encode(left, right, path):
-    if left.key != right.key or not np.array_equal(left.pcm, right.pcm):
+    if (
+        left.start != right.start
+        or left.key != right.key
+        or not np.array_equal(left.pcm, right.pcm)
+    ):
         raise ValueError("Different identity or utterances")
     n = left.blocks * 32
+    if visible(n, left.start)[0] != 0 or visible(n, left.start)[-1] != n - 1:
+        raise ValueError("Select a cut with complete first and final display ticks")
     sound = path.with_suffix(".pcm")
     sound.write_bytes(left.pcm[: n * FS].tobytes())
     cmd = [
@@ -92,7 +134,7 @@ def encode(left, right, path):
         "-map_metadata",
         "-1",
         "-vf",
-        "select=not(eq(mod(n+89\\,25)\\,24))",
+        f"select=not(eq(mod(n+{89 + left.start}\\,25)\\,24))",
         "-fps_mode",
         "vfr",
         "-threads",
@@ -125,10 +167,10 @@ def encode(left, right, path):
                 raise RuntimeError("Could not encode panel")
     finally:
         sound.unlink(missing_ok=True)
-    return verify(path, n)
+    return verify(path, n, left.start)
 
 
-def verify(path, n):
+def verify(path, n, start=0):
     data = json.loads(
         subprocess.check_output(
             [
@@ -150,7 +192,7 @@ def verify(path, n):
         for x in data["frames"]
         if x["media_type"] == "video"
     ]
-    expected = visible(n) / 25
+    expected = visible(n, start) / 25
     if len(pts) != len(expected) or np.max(np.abs(pts - expected)) > 0.0001:
         raise ValueError("The output changed the publication cadence")
     vid, aud = data["streams"]
@@ -188,7 +230,14 @@ def main():
         left, right = [Movie(ROOT, key, s) for s in items]
         file = f"scene-{j + 1}.mp4"
         stats = encode(left, right, ROOT / file)
-        r = dict(file=file, key=key, a=left.name, b=right.name, **stats)
+        r = dict(
+            file=file,
+            key=key,
+            a=left.name,
+            b=right.name,
+            start=left.start / 25,
+            **stats,
+        )
         records.append(r)
         print(file, stats["frames"], stats["samples"])
     with (ROOT / "pairs.csv").open("x", newline="") as fp:
