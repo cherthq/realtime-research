@@ -84,6 +84,41 @@ class Uniform(unittest.TestCase):
             list(pairs([(2, 2), (10, 10), (26, 26)]))
 
 
+class Select(unittest.TestCase):
+    def test_rank_control(self):
+        try:
+            import pandas as pd
+        except ImportError:
+            self.skipTest("Scoring uses pandas")
+        from phase45.selection import choose, rank
+
+        x = pd.DataFrame(
+            [
+                {
+                    "arm": arm,
+                    "mode": m,
+                    "blocks": n,
+                    "boundary": b,
+                    "mae50": 1,
+                    "matched": n - int(arm not in ("plain", "rare", "wrong")),
+                    "black_ticks": int(arm == "plain" and b == 104),
+                    "dark_ticks": int(arm == "plain" and b == 104),
+                    "jump_ticks": 0,
+                    "repeated_pairs": 0,
+                    "weight": 1,
+                }
+                for m in ("fast", "whole")
+                for arm in RULES
+                for b, n in [(4, 6), (56, 11), (104, 12)]
+            ]
+        )
+        self.assertEqual(choose(rank(x)), "rare")
+        with self.assertRaises(ValueError):
+            rank(x.iloc[1:])
+        x.loc[x.boundary == 104, "dark_ticks"] = 1
+        self.assertIsNone(choose(rank(x)))
+
+
 class Colour(unittest.TestCase):
     def test_hue_versus_brightness(self):
         x = np.full((102, 8, 8, 3), 64, dtype=np.uint8)
