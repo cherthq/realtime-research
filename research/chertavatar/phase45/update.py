@@ -82,7 +82,7 @@ class Progressive:
 
         return create
 
-    def render(self, r, chunk):
+    def render(self, r, chunk, *, dispatch=None, epoch=2, profile=None, stop=None):
         from realtime.gpu import avatarforever as worker
 
         original = f.gen
@@ -111,7 +111,8 @@ class Progressive:
                 self.denoise(worker.simple_denoising_func),
             ),
         ):
-            out = r.render(chunk, 2, None)
+            forward = dispatch if dispatch is not None else r.render
+            out = forward(chunk, epoch, profile, stop=stop)
         if len(self.offer.offsets) != 4:
             raise ValueError("Expected all four evaluations")
         return out

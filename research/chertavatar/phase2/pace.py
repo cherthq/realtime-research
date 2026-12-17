@@ -349,6 +349,12 @@ async def run(args, renderer, traces, variants=None, encoders=None, tune=None):
                         # stream after all timing and cancellation checks.
                         with (ROOT / f"{name}-{phase}-{label}.h264").open("xb") as fp:
                             fp.write(call.video)
+                    if args.keep_sink:
+                        data = np.concatenate(call.audio)
+                        res["sink_sha"] = f.hasharr(data)
+                        res["sink_len"] = len(data)
+                        with (ROOT / f"{name}-{phase}-{label}.pcm").open("xb") as fp:
+                            fp.write(data.tobytes())
                     if hasattr(call, "score_wire"):
                         res["wire_seams"] = call.score_wire(call)
                     f.append(
@@ -374,7 +380,7 @@ async def run(args, renderer, traces, variants=None, encoders=None, tune=None):
     f.write("complete.json", {"turns": total, "phone": False, "release": False})
 
 
-def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None):
+def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None, steps=2):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--root", type=Path, help="Folder containing private receipt captures"
@@ -390,6 +396,11 @@ def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None):
     pcm.add_argument("--compare-pcm", metavar="JOB")
     parser.add_argument("--movie", action="store_true")
     parser.add_argument("--keep-video", action="store_true")
+    parser.add_argument(
+        "--keep-sink",
+        action="store_true",
+        help="Save private rendered playback audio alongside encoded frames",
+    )
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args(argv)
     if args.compare_pcm is not None and not args.compare_pcm.isalnum():
@@ -451,6 +462,7 @@ def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None):
             },
             "methods": args.methods,
             "resolution": [f.WIDTH, f.HEIGHT],
+            "window_steps": steps,
             "guarded7_reserve_ms": 120 if "guarded7" in args.methods else None,
             "phases": args.phases,
             "cut_ms": args.cut_ms,
@@ -462,12 +474,19 @@ def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None):
     print("inputs verified", list(traces))
     if args.verify_only:
         return
+    if (
+        steps not in (2, 4)
+        or steps == 4
+        and (not prepare or set(args.methods) - set(extra))
+    ):
+        raise ValueError("Register four-step renderers explicitly")
     b = f.start()
-    with torch.inference_mode(), f.sampler(b, 2):
+    with torch.inference_mode(), f.sampler(b, steps):
         f.session(b, "call07", 12029)
         # Same renderer entry point without a second model load, ASR or TTS.
         renderer = Renderer.__new__(Renderer)
-        renderer.b, renderer.steps = b, 2
+        renderer.b, renderer.steps = b, steps
+        renderer.window_steps = steps
         variants = prepare(b) if prepare else None
         asyncio.run(run(args, renderer, traces, variants, encoders, tune))
 

@@ -27,6 +27,10 @@ def metrics(root):
             "count",
             "replay",
             "eager",
+            "turns",
+            "ticks",
+            "verified",
+            "frozen",
         )
         if k in r and isinstance(r[k], (int, float))
     }
@@ -83,12 +87,25 @@ def collect(logs, out):
         yield entry(out, path)
 
 
+def relative(record, base):
+    """Substitute the private workspace root only for tabular publication."""
+    args = []
+    for item in shlex.split(record["arguments"]):
+        if Path(item).is_absolute():
+            item = "REPO/" + Path(item).relative_to(base).as_posix()
+        args.append(item)
+    return {**record, "arguments": shlex.join(args)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("directory", type=Path)
     ap.add_argument("output", type=Path)
+    ap.add_argument("--relative-to", type=Path)
     a = ap.parse_args()
     rows = list(collect(a.directory / "logs", a.directory / "out"))
+    if a.relative_to:
+        rows = [relative(v, a.relative_to) for v in rows]
     with a.output.open("w", newline="") as fp:
         w = csv.DictWriter(
             fp, fieldnames=list(rows[0]), dialect="excel-tab", lineterminator="\n"

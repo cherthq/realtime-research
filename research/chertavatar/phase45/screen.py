@@ -19,6 +19,7 @@ from .field import EYE, POSTURE
 from .gate import POLICIES
 from .route import LocalRead
 from .sequence import signal
+from .timing import TIMING
 
 
 def packets(r, cp, g, x, i, arm):
@@ -48,7 +49,9 @@ def main():
     p.add_argument("--mixed", action="store_true")
     p.add_argument("--blocks", type=int, default=24)
     p.add_argument(
-        "--kind", choices=("mouth", "eyes", "posture", "context"), default="mouth"
+        "--kind",
+        choices=("mouth", "eyes", "posture", "context", "timing"),
+        default="mouth",
     )
     p.add_argument("--layer", type=int, default=28)
     p.add_argument("--portraits", default="call02,call07")
@@ -57,7 +60,9 @@ def main():
     p.add_argument(
         "--arms",
         nargs="+",
-        choices=tuple(sorted(set(POLICIES + EYE + POSTURE + tuple(CONTEXTS)))),
+        choices=tuple(
+            sorted(set(POLICIES + EYE + POSTURE + tuple(CONTEXTS) + tuple(TIMING)))
+        ),
         default=["plain", "hold", "high", "low", "spare"],
     )
     p.add_argument("--verify")
@@ -68,7 +73,11 @@ def main():
         args.steps != 4 or not set(args.arms) <= set(CONTEXTS)
     ):
         raise ValueError("Require full four-step render and supported context rules")
-    if args.kind in ("mouth", "context"):
+    if args.kind == "timing" and (
+        args.steps != 4 or not set(args.arms) <= set(TIMING) or "plain" not in args.arms
+    ):
+        raise ValueError("Need matched four-step timing conditions")
+    if args.kind in ("mouth", "context", "timing"):
         context = None
         b = f.start()
     else:
@@ -85,6 +94,10 @@ def main():
         open_portrait(b, "call02", args.seed)
         if args.kind == "context":
             from .update import pair
+
+            cue = None
+        elif args.kind == "timing":
+            from .timing import pair
 
             cue = None
         elif context is None:

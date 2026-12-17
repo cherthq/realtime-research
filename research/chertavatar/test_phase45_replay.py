@@ -7,16 +7,95 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from phase45.colors import feature, shifts, summarize
 from phase45.exposure import RULES, Guard, compute, norm, spatial
 from phase45.factor import cells, exchange
 from phase45.outcomes import score
+from phase45.posture import LAGS, pairs, visible
 from phase45.rescue import read, sections
+from phase45.silence import reference, track
+from phase45.timing import align, view
 from phase45.work import reduce
 
 try:
     import torch
 except ImportError:
     torch = None
+
+
+class Acoustic(unittest.TestCase):
+    def test_earlier_context(self):
+        from phase45.sequence import FS
+
+        p = np.arange(FS * 23, dtype=np.int16)
+        x = view(p, 0, 2)
+        p[21 * FS :] = -7
+        np.testing.assert_array_equal(x, view(p, 0, 2))
+        np.testing.assert_array_equal(x[: 21 * FS], p[: 21 * FS])
+        self.assertFalse(np.any(x[21 * FS :]))
+        with self.assertRaises(ValueError):
+            view(p[: 20 * FS], 0, 2)
+
+    @unittest.skipIf(torch is None, "Requires optional torch")
+    def test_readout(self):
+        a = torch.arange(71)[None, None, :, None]
+        b = align(a, 2)
+        self.assertIs(align(a, 0), a)
+        self.assertTrue(torch.equal(b[0, 0, 39:, 0], torch.arange(37, 69)))
+        self.assertTrue(torch.equal(b[:, :, :39], a[:, :, :39]))
+        with self.assertRaises(ValueError):
+            align(a[:, :, :64], 2)
+
+    def test_archived_audio(self):
+        p = track(np.full(1920 * 160, 21, np.int16))
+        self.assertEqual(len(p), 1920 * (480 * 32 + 7))
+        self.assertTrue((p[200 * 32 * 1920 : 250 * 32 * 1920] == 0).all())
+        self.assertEqual(p[250 * 32 * 1920], 21)
+        self.assertEqual(p[200 * 32 * 1920 - 1], 21)
+        with TemporaryDirectory() as name:
+            d = Path(name)
+            (d / "protocol.json").write_text(
+                json.dumps({"runs": [["a", 1]], "audio": "x", "steps": 2})
+            )
+            (d / "blocks.jsonl").write_text(
+                "".join(
+                    json.dumps({"i": i, "label": "a-1", "sha": str(i)}) + "\n"
+                    for i in range(480)
+                )
+            )
+            self.assertEqual(reference(d, "a", 1)[1][479], "479")
+            with self.assertRaises(ValueError):
+                reference(d, "a", 2)
+
+
+class Uniform(unittest.TestCase):
+    def test_visible_lags_across_blocks(self):
+        frames = {t: t for t in range(2, 700, 8)}
+        y = [(i, j) for t, i, ends in pairs(frames.items()) for j in ends.values()]
+        expected = [
+            (i, i + k)
+            for i in frames
+            if visible(i)
+            for k in LAGS
+            if i + k in frames and visible(i + k)
+        ]
+        self.assertEqual(y, expected)
+        with self.assertRaises(ValueError):
+            list(pairs([(2, 2), (10, 10), (26, 26)]))
+
+
+class Colour(unittest.TestCase):
+    def test_hue_versus_brightness(self):
+        x = np.full((102, 8, 8, 3), 64, dtype=np.uint8)
+        x[100] += 30
+        x[101, :, :, 0] = 128
+        f = shifts(feature(x))
+        self.assertEqual(f[100, 2], 30)
+        self.assertEqual(f[100, 4], 0)
+        self.assertGreater(f[101, 4], 16)
+        self.assertEqual(summarize("source", f)["cast_above_12"], 1)
+        with self.assertRaises(ValueError):
+            shifts(f[:99])
 
 
 class Outcome(unittest.TestCase):

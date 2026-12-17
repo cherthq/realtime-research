@@ -15,7 +15,7 @@ from .sequence import SOURCES
 from .tables import dist
 
 
-def load(root, name):
+def load(root, name, people=TRANSFER):
     folder = root / name
     t = pd.read_csv(folder / "edges.csv")
     spec = json.loads((folder / "complete.json").read_text())
@@ -35,7 +35,7 @@ def load(root, name):
     ).all():
         raise ValueError("Missing recording")
     expected = pd.MultiIndex.from_product(
-        [sorted(t.arm.unique()), [0, 1], [0.065, 0.08, 0.095], TRANSFER],
+        [sorted(t.arm.unique()), [0, 1], [0.065, 0.08, 0.095], people],
         names=["arm", "mirror", "threshold", "key"],
     )
     if set(t.groupby(list(expected.names)).groups) != set(expected):
@@ -80,9 +80,9 @@ def rates(d):
     return group
 
 
-def speech(df):
+def speech(df, people=TRANSFER):
     for (name, mirror, t), v in df.groupby(["arm", "mirror", "threshold"]):
-        if len(v) != 4 * len(TRANSFER):
+        if len(v) != 4 * len(people):
             raise ValueError("Invalid group")
         yield {"arm": name, "mirror": mirror, "threshold": t, **rates(v)}
 

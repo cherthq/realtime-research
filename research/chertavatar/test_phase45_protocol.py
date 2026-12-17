@@ -9,7 +9,10 @@ from types import SimpleNamespace
 import numpy as np
 
 from phase45.arrival import Arrivals
+from phase45.inbox import Inbox, Receipt, filter_side
+from phase45.inbox import attach as tap_receipts
 from phase45.intervals import bootstrap, exact, read, write
+from phase45.local_av import clock as playout
 from phase45.motion import residual
 from phase45.sender import Progress, attach
 from phase45.sequence import FS
@@ -192,7 +195,115 @@ class LongMovie(unittest.TestCase):
                 list(series("j", invalid))
 
 
+class Ledger(unittest.IsolatedAsyncioTestCase):
+    def data(self):
+        p = np.arange(23 * FS, dtype=np.int16)
+        a = SimpleNamespace(
+            pcm=p[: 16 * FS].copy(),
+            lookahead=p[:0],
+            epoch=9,
+            response_id="x",
+            sample_start=89 * FS,
+        )
+        s = SimpleNamespace(epoch=9, response_id="x", position=0, samples=p)
+        return a, s
+
+    def test_causal_receipts(self):
+        audio, source = self.data()
+        box = Inbox(audio, 0)
+        offer = Receipt(box, 0)
+        track = source.samples.copy()
+        source.samples = track[: 19 * FS + 7].copy()
+        box.observe(source)
+        self.assertFalse(offer.offer(0, 0))
+        self.assertTrue(offer.offer(1, 72))
+        self.assertEqual(offer.got, 3)
+        source.samples.fill(0)
+        np.testing.assert_array_equal(offer.packet(), track[: 19 * FS])
+        source.samples = track
+        box.observe(source)
+        self.assertTrue(offer.offer(2, 150))
+        self.assertFalse(offer.offer(3, 240))
+        self.assertEqual([0, 3, 7, 7], offer.offsets)
+        self.assertTrue(all(z is None or z >= 0 for z in offer.seen))
+        self.assertEqual(source.position, 0)
+        np.testing.assert_array_equal(offer.packet(), track)
+
+    def test_expired_before_update(self):
+        a, s = self.data()
+        for k, u in [("epoch", 10), ("response_id", "y"), ("position", 1)]:
+            box = Inbox(a, 0)
+            box.observe(SimpleNamespace(**{**vars(s), k: u}))
+            self.assertTrue(box.expired)
+            box.observe(s)
+            self.assertEqual(box.pushed, 0)
+        s.samples[0] += 2
+        with self.assertRaises(ValueError):
+            Inbox(a, 0).observe(s)
+
+    async def test_resampling_margin_after_render(self):
+        from collections import Counter
+        from dataclasses import make_dataclass
+
+        a, s = self.data()
+        Media = make_dataclass("Media", list(vars(a)))
+        Batch = make_dataclass("Batch", ["audio"])
+        original = Media(**vars(a))
+        table = Counter()
+        packet = s.samples.copy()
+        s.receiving = True
+        s.samples = packet[: 16 * FS]
+
+        async def send(x, expire):
+            self.assertIs(x, original)
+            self.assertEqual(x.lookahead.size, 0)
+            if expire:
+                s.epoch += 1
+            s.samples = packet
+            return (Batch(x),)
+
+        w = SimpleNamespace(buffer=s, render=send)
+        runner = SimpleNamespace(worker=w, stats=table)
+        filter_side(runner, 24)
+        (out,) = await w.render(original, False)
+        np.testing.assert_array_equal(
+            out.audio.lookahead, packet[16 * FS : 16 * FS + 24]
+        )
+        self.assertEqual(table, Counter(ready_filter=1))
+        (late,) = await w.render(original, True)
+        self.assertIs(late.audio, original)
+        self.assertIs(out.audio.pcm, original.pcm)
+        self.assertEqual(s.position, 0)
+
+    async def test_exception_clears_owner(self):
+        a, s = self.data()
+        owner = SimpleNamespace(live=None)
+
+        async def fail(x):
+            self.assertIsNotNone(owner.live)
+            raise RuntimeError("abort")
+
+        w = SimpleNamespace(buffer=s, render=fail)
+        tap_receipts(SimpleNamespace(worker=w), owner)
+        with self.assertRaisesRegex(RuntimeError, "abort"):
+            await w.render(a)
+        self.assertIsNone(owner.live)
+
+
 class Transport(unittest.TestCase):
+    def test_sink_holds_through_gaps(self):
+        p = [[0, 25, 0, 0], [25, 16, 0, 25920]]
+        y = np.arange(41 * 960, dtype=np.int16)
+        ix, wave = playout(p, y)
+        np.testing.assert_array_equal(ix[23:29], [23, 23, 23, 23, 25, 26])
+        self.assertEqual(ix[-1], 40)
+        self.assertFalse(wave[24000:25920].any())
+        np.testing.assert_array_equal(wave[25920:], y[24000:])
+        with self.assertRaises(ValueError):
+            playout(p, y[:-1])
+        with self.assertRaises(ValueError):
+            playout([p[0], [25, 16, 0, 23999]], y)
+
     def test_packet_lifetime(self):
         y = np.arange(23 * FS, dtype=np.int16)
         for method, schedule in (

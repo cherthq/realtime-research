@@ -65,16 +65,18 @@ def data(history, pred, anchor):
 
 
 @contextmanager
-def observe(split, hook):
+def observe(split, hook, *, evaluations=4):
     from realtime.gpu import avatarforever as worker
 
+    if evaluations not in (2, 4):
+        raise ValueError("Unsupported schedule")
     original = worker.EulerDiffusionStep.step
     ticks = 0
 
     def replace(self, latent, prediction, sigmas, step):
         nonlocal ticks
-        part = ticks // 4
-        if step != ticks % 4 or part >= 1 + int(split):
+        part = ticks // evaluations
+        if step != ticks % evaluations or part >= 1 + int(split):
             raise ValueError("Unexpected solver sequence")
         if (
             prediction.ndim != 3
@@ -88,7 +90,7 @@ def observe(split, hook):
         offset = prediction.shape[1] - 768 + part * 384
         n = 384 if split else 768
         x = prediction[:, offset : offset + n, :128].reshape(-1, 192, 128)
-        new = hook(step, part, x)
+        new = hook(step + (4 - evaluations), part, x)
         if new is not None:
             if new.shape != x.shape:
                 raise ValueError("Incompatible readout")
@@ -99,7 +101,7 @@ def observe(split, hook):
 
     with patch.object(worker.EulerDiffusionStep, "step", replace):
         yield
-    if ticks != 4 * (1 + int(split)):
+    if ticks != evaluations * (1 + int(split)):
         raise ValueError("Missed solver evaluations")
 
 

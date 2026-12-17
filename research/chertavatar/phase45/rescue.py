@@ -63,6 +63,29 @@ def read(folder):
     return config, records
 
 
+def record(f, name, start, i, y, last_rgb, obs, arm, sha, target):
+    im = y[:, 2::6, 2::6].astype(np.int16)
+    prev = last_rgb if last_rgb is not None else im[:1]
+    mv = np.abs(np.diff(np.concatenate([prev, im]), axis=0)).mean((1, 2, 3))
+    f.append(
+        "scores.jsonl",
+        dict(
+            arm=name,
+            start=start,
+            i=i,
+            sha=sha,
+            exact=int(sha == target),
+            light=im.mean((1, 2, 3)).round(3).tolist(),
+            move=mv.round(4).tolist(),
+            ms=obs["ms"],
+            front=obs["front"],
+            back=obs["back"],
+            **arm,
+        ),
+    )
+    return im[-1:].copy()
+
+
 def main():
     import fixed as f
     import torch
@@ -127,27 +150,8 @@ def main():
                     accepted(
                         log[i]["sha"], name, i, state, states[i + 1], sha, edited == 0
                     )
-                    im = y[:, 2::6, 2::6].astype(np.int16)
-                    prev = last_rgb if last_rgb is not None else im[:1]
-                    mv = np.abs(np.diff(np.concatenate([prev, im]), axis=0)).mean(
-                        (1, 2, 3)
-                    )
-                    last_rgb = im[-1:].copy()
-                    f.append(
-                        "scores.jsonl",
-                        dict(
-                            arm=name,
-                            start=start,
-                            i=i,
-                            sha=sha,
-                            exact=int(sha == log[i]["sha"]),
-                            light=im.mean((1, 2, 3)).round(3).tolist(),
-                            move=mv.round(4).tolist(),
-                            ms=obs["ms"],
-                            front=obs["front"],
-                            back=obs["back"],
-                            **arm,
-                        ),
+                    last_rgb = record(
+                        f, name, start, i, y, last_rgb, obs, arm, sha, log[i]["sha"]
                     )
                     if a.save:
                         np.save(f.ROOT / f"{name}-{i}.npy", y, allow_pickle=False)

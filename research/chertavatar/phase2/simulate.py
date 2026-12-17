@@ -120,14 +120,16 @@ async def simulate(
         if arrival_audit is not None:
             # A trailing idle send can be cancelled as the turn ends.
             # Audit only packets that really arrived.
-            arrival_audit.append(dict(
-                tick=item.batch.audio.sample_start // FS,
-                part=len(output)+1 if item.speech_samples else 0,
-                sent=sent,
-                needed=end,
-                progress=receipt,
-                available=now,
-            ))
+            arrival_audit.append(
+                {
+                    "tick": item.batch.audio.sample_start // FS,
+                    "part": len(output) + 1 if item.speech_samples else 0,
+                    "sent": sent,
+                    "needed": end,
+                    "progress": receipt,
+                    "available": now,
+                }
+            )
         if not origin.is_set():
             start = end = now
             origin.set()

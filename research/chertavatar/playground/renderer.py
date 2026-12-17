@@ -152,7 +152,7 @@ class Renderer:
                     self.stream = None
                 return
             if first:
-                self.select(2)
+                self.select(getattr(self, "window_steps", 2))
                 bank = getattr(self, "stream_factory", None) or SessionBank
                 self.stream = bank(self.b, request.session, WINDOWS[mode])
             return self.stream.render(audio, request)
