@@ -291,6 +291,68 @@ class Ledger(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(owner.live)
 
 
+class FilmChecks(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("scipy"), "Requires scipy")
+    def test_both_directions(self):
+        from phase45.film import delay
+
+        x = np.random.default_rng(32).standard_normal(12345) * 500
+        for k in (0, -37, 23):
+            y = np.roll(x, k)
+            lag, corr = delay(x, y, radius=100)
+            self.assertEqual(lag, k)
+            self.assertGreater(corr, 0.999)
+        with self.assertRaises(ValueError):
+            delay(x, x * 0, radius=100)
+        with self.assertRaises(ValueError):
+            delay(x, x[:-345], radius=100)
+
+    def test_decode_final_partial_chunk_and_track_origin(self):
+        import shutil
+        import subprocess
+
+        from phase45.film import decode_audio, frames, probe
+
+        if not all(shutil.which(j) for j in ("ffmpeg", "ffprobe")):
+            self.skipTest("Requires FFmpeg")
+        with TemporaryDirectory() as d:
+            p = Path(d) / "test.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "testsrc2=s=96x64:r=25:d=1",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=150:sample_rate=48000:duration=1",
+                    "-c:v",
+                    "mpeg4",
+                    "-c:a",
+                    "aac",
+                    str(p),
+                ],
+                check=True,
+                timeout=30,
+            )
+            offset = probe(p, 96, 64, 25)
+            self.assertEqual(offset, 0)
+            self.assertAlmostEqual(len(decode_audio(p, offset)) / 48000, 1, delta=0.025)
+            sizes = [(k, x.shape) for k, x in frames(p, 96, 64, 25, 12)]
+            self.assertEqual(
+                sizes,
+                [(0, (12, 64, 96, 3)), (12, (12, 64, 96, 3)), (24, (1, 64, 96, 3))],
+            )
+            with self.assertRaises(ValueError):
+                probe(p, 96, 64, 23)
+            with self.assertRaises(ValueError):
+                list(frames(p, 96, 64, 26, 12))
+
+
 class Transport(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("pandas"), "Requires pandas")
     def test_receiver_pairing(self):
