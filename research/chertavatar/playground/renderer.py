@@ -30,7 +30,9 @@ from fixed import (
 from protocol import BLOCK, BLOCKS, restart, signals, timeline
 from realtime.streaming import GeneratedBatch
 from research.chertavatar.phase2 import WINDOWS
-from video_codec import encode, encode_pair
+from video_codec import encode, encode_live
+
+__all__ = ["Renderer", "encode_live", "render_block"]
 
 
 def render_block(b, pcm, t, mode, cut):
@@ -123,7 +125,8 @@ class Renderer:
                 return
             if first:
                 self.select(2)
-                self.stream = SessionBank(self.b, request.session, WINDOWS[mode])
+                bank = getattr(self, "stream_factory", None) or SessionBank
+                self.stream = bank(self.b, request.session, WINDOWS[mode])
             return self.stream.render(audio, request)
         self.select(4 if mode == "four" else 2)
         b = self.b
@@ -199,45 +202,3 @@ class Renderer:
                 2,
             ).tolist()
             yield meta, packet
-
-
-def encode_live(item, previous, h264, mode):
-    from research.chertavatar.phase2.audio import downsample, packet_pcm
-
-    batch = item.batch
-    audio = batch.audio
-    prefix = None
-    if mode == "paired7":
-        if not h264:
-            raise ValueError("Paired frames require the H.264 movie receiver")
-        if previous is not None:
-            previous, prefix = previous
-    tail = None
-    if mode in WINDOWS and previous is not None:
-        previous, tail = previous
-    metrics, pixels = signals(batch.frames, audio.pcm, previous)
-    wave = b""
-    if mode in WINDOWS:
-        wave, tail = packet_pcm(audio, tail) if item.speech_samples else (b"", None)
-        pixels = (pixels, tail)
-    elif item.speech_samples:
-        wave = downsample(audio.pcm).tobytes()
-    meta = {
-        **metrics,
-        "mode": mode,
-        "ms": round(batch.compute_seconds * 1000, 1),
-        "epoch": audio.epoch,
-        "start": audio.sample_start // FS,
-        "response": item.response_start,
-        "speechSamples": item.speech_samples,
-        "speechOffset": getattr(item, "speech_offset", 0),
-        "audioSize": len(wave),
-    }
-    header = json.dumps(meta, allow_nan=False).encode()
-    if mode == "paired7" and audio.sample_start:
-        data, prefix = encode_pair(batch.frames, audio.sample_start // FS, prefix)
-    else:
-        data = encode(batch.frames, h264)
-    if mode == "paired7":
-        pixels = (pixels, prefix)
-    return len(header).to_bytes(4, "big") + header + wave + data, pixels

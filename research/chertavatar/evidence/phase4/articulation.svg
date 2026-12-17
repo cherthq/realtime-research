@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="660" viewBox="0 0 1260 660" role="img" aria-labelledby="title desc">
+<title id="title">Mouth motion during silence and around a pause</title>
+<desc id="desc">A wide but steady opening can be a smile. Auditing a quiet-prompt intervention also requires checking words before it.</desc>
+<rect width="1260" height="660" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric: tabular-nums">
+<text x="34" y="42" fill="#182d45" font-size="30" font-weight="700" text-anchor="start">An open mouth can be still</text>
+<text x="34" y="74" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Two tests on the frozen 512 × 384 renderer. Each column uses the same inputs across conditions.</text>
+<path d="M34 97L1226 97" stroke="#d5dee8" stroke-width="1"/>
+<path d="M619 116L619 566" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="137" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">A · Long listening pause</text>
+<text x="34" y="165" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">10 portraits · 112 silent frames per portrait</text>
+<text x="34" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="start">Portrait</text>
+<text x="151" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="start">Open frames</text>
+<text x="369" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="start">Motion vs speech</text>
+<text x="34" y="240" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">01</text>
+<rect x="151" y="231" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="231" width="40.62" height="12" rx="2" fill="#396494"/>
+<text x="322" y="240" fill="#396494" font-size="16" font-weight="400" text-anchor="end">35</text>
+<rect x="369" y="231" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="231" width="50.82" height="12" rx="2" fill="#007660"/>
+<text x="576" y="240" fill="#007660" font-size="16" font-weight="400" text-anchor="end">14.6%</text>
+<text x="34" y="271" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">02</text>
+<rect x="151" y="262" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="262" width="92.86" height="12" rx="2" fill="#396494"/>
+<text x="322" y="271" fill="#396494" font-size="16" font-weight="400" text-anchor="end">80</text>
+<rect x="369" y="262" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="262" width="73.78" height="12" rx="2" fill="#007660"/>
+<text x="576" y="271" fill="#007660" font-size="16" font-weight="400" text-anchor="end">21.2%</text>
+<text x="34" y="302" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">03</text>
+<rect x="151" y="293" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="293" width="81.25" height="12" rx="2" fill="#396494"/>
+<text x="322" y="302" fill="#396494" font-size="16" font-weight="400" text-anchor="end">70</text>
+<rect x="369" y="293" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="293" width="38.84" height="12" rx="2" fill="#007660"/>
+<text x="576" y="302" fill="#007660" font-size="16" font-weight="400" text-anchor="end">11.2%</text>
+<text x="34" y="333" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">04</text>
+<rect x="151" y="324" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="324" width="0.00" height="12" rx="2" fill="#396494"/>
+<text x="322" y="333" fill="#396494" font-size="16" font-weight="400" text-anchor="end">0</text>
+<rect x="369" y="324" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="324" width="32.90" height="12" rx="2" fill="#007660"/>
+<text x="576" y="333" fill="#007660" font-size="16" font-weight="400" text-anchor="end">9.5%</text>
+<text x="34" y="364" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">05</text>
+<rect x="151" y="355" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="355" width="91.70" height="12" rx="2" fill="#396494"/>
+<text x="322" y="364" fill="#396494" font-size="16" font-weight="400" text-anchor="end">79</text>
+<rect x="369" y="355" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="355" width="72.45" height="12" rx="2" fill="#007660"/>
+<text x="576" y="364" fill="#007660" font-size="16" font-weight="400" text-anchor="end">20.8%</text>
+<text x="34" y="395" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">06</text>
+<rect x="151" y="386" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="386" width="0.00" height="12" rx="2" fill="#396494"/>
+<text x="322" y="395" fill="#396494" font-size="16" font-weight="400" text-anchor="end">0</text>
+<rect x="369" y="386" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="386" width="1.22" height="12" rx="2" fill="#007660"/>
+<text x="576" y="395" fill="#007660" font-size="16" font-weight="400" text-anchor="end">0.3%</text>
+<text x="34" y="426" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">07</text>
+<rect x="151" y="417" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="417" width="0.00" height="12" rx="2" fill="#396494"/>
+<text x="322" y="426" fill="#396494" font-size="16" font-weight="400" text-anchor="end">0</text>
+<rect x="369" y="417" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="417" width="0.80" height="12" rx="2" fill="#007660"/>
+<text x="576" y="426" fill="#007660" font-size="16" font-weight="400" text-anchor="end">0.2%</text>
+<text x="34" y="457" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">08</text>
+<rect x="151" y="448" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="448" width="47.59" height="12" rx="2" fill="#396494"/>
+<text x="322" y="457" fill="#396494" font-size="16" font-weight="400" text-anchor="end">41</text>
+<rect x="369" y="448" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="448" width="113.77" height="12" rx="2" fill="#007660"/>
+<text x="576" y="457" fill="#007660" font-size="16" font-weight="400" text-anchor="end">32.7%</text>
+<text x="34" y="488" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">09</text>
+<rect x="151" y="479" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="479" width="0.00" height="12" rx="2" fill="#396494"/>
+<text x="322" y="488" fill="#396494" font-size="16" font-weight="400" text-anchor="end">0</text>
+<rect x="369" y="479" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="479" width="9.63" height="12" rx="2" fill="#007660"/>
+<text x="576" y="488" fill="#007660" font-size="16" font-weight="400" text-anchor="end">2.8%</text>
+<text x="34" y="519" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">10</text>
+<rect x="151" y="510" width="130" height="12" rx="2" fill="#eaf0f5"/><rect x="151" y="510" width="130.00" height="12" rx="2" fill="#396494"/>
+<text x="322" y="519" fill="#396494" font-size="16" font-weight="400" text-anchor="end">112</text>
+<rect x="369" y="510" width="139" height="12" rx="2" fill="#eaf0f5"/><rect x="369" y="510" width="9.03" height="12" rx="2" fill="#007660"/>
+<text x="576" y="519" fill="#007660" font-size="16" font-weight="400" text-anchor="end">2.6%</text>
+<text x="34" y="556" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">Portrait 10 stays open. Portrait 08 moves much more.</text>
+<text x="657" y="137" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">B · Between words</text>
+<text x="657" y="165" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">4 recordings × 2 portraits × 4 launch offsets</text>
+<text x="657" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="start">Condition</text>
+<text x="943" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="end">Open frames</text>
+<text x="1070" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="end">Sustained</text>
+<text x="1222" y="208" fill="#465e72" font-size="15" font-weight="700" text-anchor="end">Misses</text>
+<path d="M657 262L1222 262" stroke="#d5dee8" stroke-width="1"/>
+<text x="657" y="248" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">Normal</text>
+<text x="943" y="248" fill="#396494" font-size="18" font-weight="600" text-anchor="end">152</text>
+<text x="1070" y="248" fill="#182d45" font-size="18" font-weight="400" text-anchor="end">4.56 s</text>
+<text x="1222" y="248" fill="#007660" font-size="18" font-weight="600" text-anchor="end">8</text>
+<path d="M657 310L1222 310" stroke="#d5dee8" stroke-width="1"/>
+<text x="657" y="296" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">Mouth cue</text>
+<text x="943" y="296" fill="#396494" font-size="18" font-weight="600" text-anchor="end">55</text>
+<text x="1070" y="296" fill="#182d45" font-size="18" font-weight="400" text-anchor="end">0.40 s</text>
+<text x="1222" y="296" fill="#994326" font-size="18" font-weight="600" text-anchor="end">12</text>
+<path d="M657 358L1222 358" stroke="#d5dee8" stroke-width="1"/>
+<text x="657" y="344" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Protect onset</text>
+<text x="943" y="344" fill="#396494" font-size="18" font-weight="600" text-anchor="end">85</text>
+<text x="1070" y="344" fill="#182d45" font-size="18" font-weight="400" text-anchor="end">1.76 s</text>
+<text x="1222" y="344" fill="#007660" font-size="18" font-weight="600" text-anchor="end">8</text>
+<path d="M657 406L1222 406" stroke="#d5dee8" stroke-width="1"/>
+<text x="657" y="392" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Above the lips</text>
+<text x="943" y="392" fill="#396494" font-size="18" font-weight="600" text-anchor="end">154</text>
+<text x="1070" y="392" fill="#182d45" font-size="18" font-weight="400" text-anchor="end">4.60 s</text>
+<text x="1222" y="392" fill="#007660" font-size="18" font-weight="600" text-anchor="end">8</text>
+<path d="M657 454L1222 454" stroke="#d5dee8" stroke-width="1"/>
+<text x="657" y="440" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Full quiet window</text>
+<text x="943" y="440" fill="#396494" font-size="18" font-weight="600" text-anchor="end">101</text>
+<text x="1070" y="440" fill="#182d45" font-size="18" font-weight="400" text-anchor="end">2.40 s</text>
+<text x="1222" y="440" fill="#007660" font-size="18" font-weight="600" text-anchor="end">8</text>
+<text x="657" y="490" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Open frames are counted against 682 closed-mouth frames.</text>
+<text x="657" y="518" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Sustained counts time in runs of 160 ms or longer.</text>
+<text x="657" y="546" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Misses are closed lips on 140 expected openings before pauses.</text>
+<path d="M34 582L1226 582" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="610" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Open means a gap above 8% of mouth width. Motion compares 2–7 Hz lip movement in quiet and spoken intervals.</text>
+<text x="34" y="638" fill="#994326" font-size="16" font-weight="400" text-anchor="start">These are automatic measurements. The same utterances recur across several tests. We did not collect listener ratings.</text>
+</g></svg>

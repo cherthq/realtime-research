@@ -52,6 +52,7 @@ class Request:
     retain: tuple[Edge, ...]
     stop: threading.Event | None = None
     listening_cues: bool = False
+    revisable_tail: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,16 @@ class InterruptibleRunner(ContinuousRunner):
         self.stats = Counter()
         self.events = deque(maxlen=256)
         self.compute_ema = 0.56
+        # Offline cache experiments can distinguish a hit from the service
+        # time needed on the next (live) miss. The normal estimator is unchanged.
+        self.service_sample = None
+        # Optional receipt-aware cost model, only for serialized replay.
+        # The regular worker and playground keep the original joint EMA.
+        self.forecast = None
+        self.receipt_gate = None
+        self.encoder_lead = None  # Optional offline admission for idle encodes.
+        self.split_video = None  # Sender experiment. No default wire change.
+        self.optional_encoder = None  # Only the offline same-response replay.
         self.active_reserve = ACTIVE_RESERVE
         self.replace_reserve = REPLACE_RESERVE
         self.allow_replacement = True
@@ -133,6 +144,24 @@ class InterruptibleRunner(ContinuousRunner):
 
     def _edges(self):
         return [self.sent, *(packet.end for packet in self.queue)]
+
+    def _first_cost(self, edge, reserve, listen=0):
+        if self.receipt_gate is not None and not self.receipt_gate.stable(
+            time.monotonic()
+        ):
+            # Do not attempt a partial first word on stale progress.
+            return float("inf") if listen else self.compute_ema + self.replace_reserve
+        if self.forecast is None:
+            return self.compute_ema + reserve
+        source = self.worker.buffer
+        return self.forecast(
+            edge.position // FS,
+            self.compute_ema,
+            reserve,
+            len(source.samples) / RATE,
+            source.receiving,
+            listen,
+        )
 
     def _log(self, event, **fields):
         self.events.append(
@@ -260,15 +289,15 @@ class InterruptibleRunner(ContinuousRunner):
             if self.allow_replacement and not b.position and end.position:
                 # Skip only untouched listening output. Never displace a valid
                 # spoken packet even if a provider has changed segmentation.
-                minimum = self.published + round(
-                    (self.compute_ema + self.replace_reserve) * RATE
-                )
                 after = max(
                     (i + 1 for i, p in enumerate(self.queue) if p.item.speech_samples),
                     default=0,
                 )
                 choices = self._edges()[after:]
                 for edge in choices[:-1]:
+                    minimum = self.published + round(
+                        self._first_cost(edge, self.replace_reserve) * RATE
+                    )
                     if edge.position and edge.position >= minimum:
                         return edge, True, 0
             if len(self.queue) < MAX_PENDING and lead <= 1.45:
@@ -292,8 +321,8 @@ class InterruptibleRunner(ContinuousRunner):
                     # Shorter first speech leaves less time for the *next*
                     # batch. Reserve the full active budget, including an
                     # extra 160 ms, before choosing this faster start.
-                    low = self.compute_ema + self.active_reserve
                     for edge in self._edges():
+                        low = self._first_cost(edge, self.active_reserve, listen)
                         remaining = (edge.position - self.published) / RATE
                         if remaining < low:
                             continue
@@ -324,6 +353,7 @@ class InterruptibleRunner(ContinuousRunner):
             tuple(self._edges()),
             threading.Event() if self.preempt else None,
             self.listening_cues,
+            self.split_video is not None and self.split_video.pending is parent,
         )
 
     async def generate(self):
@@ -371,10 +401,11 @@ class InterruptibleRunner(ContinuousRunner):
                 self.roundtrip_seconds += stop - begin
                 if len(parts) != len(request.children):
                     raise RuntimeError("Incomplete branch")
+                sample = stop - begin
+                if self.service_sample is not None:
+                    sample = self.service_sample(parts, sample)
                 if parent.position >= 57 * FS:
-                    self.compute_ema = 0.8 * self.compute_ema + 0.2 * min(
-                        0.8, stop - begin
-                    )
+                    self.compute_ema = 0.8 * self.compute_ema + 0.2 * min(0.8, sample)
                 w.generated_frames += sum(len(part.frames) for part in parts)
                 # A speculative idle pair is produced by a single timed evaluation.
                 w.generation_seconds += parts[0].compute_seconds
@@ -432,6 +463,15 @@ class InterruptibleRunner(ContinuousRunner):
             packet = self.queue[0]
             item = packet.item
             a = item.batch.audio
+            if (
+                self.encoder_lead is not None
+                and not item.speech_samples
+                and a.sample_start - self.published > self.encoder_lead * FS
+            ):
+                # changed was cleared before taking this queue head. Neither
+                # media clock nor irrevocable delivery depends on this encode.
+                await self.changed.wait()
+                continue
             encoded, pixels = await asyncio.to_thread(
                 w.encode, item, previous, w.h264, w.mode
             )
@@ -442,6 +482,8 @@ class InterruptibleRunner(ContinuousRunner):
                 wait = self._send_wait(item)
                 if wait is not None and wait <= 1e-6:
                     break
+                if self.optional_encoder is not None:
+                    self.optional_encoder.offer(self, packet, previous)
                 self.changed.clear()
                 if wait is None:
                     await self.changed.wait()
@@ -452,9 +494,19 @@ class InterruptibleRunner(ContinuousRunner):
                     except TimeoutError:
                         pass  # Recheck cancellation and parent identity before sending.
             if not self.queue or self.queue[0] is not packet or self.stale(packet):
+                if self.encoder_lead is not None:
+                    self._log(
+                        "encoded_discard",
+                        tick=a.sample_start // FS,
+                        speech=int(bool(item.speech_samples)),
+                    )
                 continue
             if w.sent * FS != a.sample_start:
                 raise RuntimeError("Noncontiguous publish")
+            if self.optional_encoder is not None:
+                revised = self.optional_encoder.choose(self, packet, encoded)
+                if revised is not None:
+                    item, encoded, pixels, encoded_at = revised
             self.queue.popleft()
             self._pop(packet)
             previous = pixels
@@ -488,4 +540,7 @@ class InterruptibleRunner(ContinuousRunner):
                 self.earliest_play = (
                     max(self.earliest_play, time.monotonic()) + a.valid_samples / RATE
                 )
-            await w.deliver(item, encoded, packet.requested)
+            if self.split_video is None:
+                await w.deliver(item, encoded, packet.requested)
+            else:
+                previous = await self.split_video.send(self, packet, encoded, pixels)

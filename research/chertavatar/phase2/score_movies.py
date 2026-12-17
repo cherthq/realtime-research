@@ -12,7 +12,10 @@ from score import append, mouth_ratio, rows, shift
 from .sound import ffmpeg, soundtrack
 
 
-def inspect(movie, turn, mesh):
+def inspect(movie, turn, mesh, *, size=(512, 384)):
+    if size not in ((512, 384), (640, 480)):
+        raise ValueError("Unsupported replay geometry")
+    w, h = size
     stamps = json.loads(
         ffmpeg(
             "ffprobe",
@@ -63,8 +66,11 @@ def inspect(movie, turn, mesh):
             ok, image = stream.read()
             if not ok:
                 break
-            if image.shape != (384, 512, 3):
+            if image.shape != (h, w, 3):
                 raise ValueError("Unexpected frame dimensions")
+            # Verify every native frame before measuring on the same grid.
+            if w != 512:
+                image = cv2.resize(image, (512, 384), interpolation=cv2.INTER_AREA)
             got.append(mouth_ratio(mesh, cv2.cvtColor(image, cv2.COLOR_BGR2RGB)))
             im = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
             change.append(cv2.absdiff(im, prev).mean() if prev is not None else 0.0)
@@ -117,6 +123,8 @@ def inspect(movie, turn, mesh):
     # A geometric diagnostic only. A resting mouth may be open.
     return {
         "name": turn["name"],
+        "width": w,
+        "height": h,
         "method": turn["mode"],
         "phase": turn["phase"],
         "frames": len(ts),
@@ -172,7 +180,8 @@ def main():
                     for r in turns
                     if f"{r['name']}-{r['phase']}-{r['mode']}.mp4" == movie.name
                 ]
-                result = inspect(movie, row, mesh)
+                size = tuple(protocol.get("resolution", (512, 384)))
+                result = inspect(movie, row, mesh, size=size)
                 append("movies.jsonl", dict(job=name, **result))
                 count += 1
                 print(count, name, movie.stem, result["frames"], flush=True)

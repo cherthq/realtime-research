@@ -1,0 +1,7 @@
+job,method,ms,inputs,parameters,fields,repeated
+calibrate,cycle,950.131,128,49152,12,True
+calibrate,deltas,950.131,256,98304,12,True
+calibrate,context,950.131,384,147456,12,True
+calibrate2,cycle,913.602,128,49152,12,True
+calibrate2,deltas,913.602,256,98304,12,True
+calibrate2,context,913.602,384,147456,12,True

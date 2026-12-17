@@ -1,0 +1,5 @@
+key,prefix_exact,cancel_restored,repeat_exact,foreign_rejected,eager_exact
+case-1-call07,True,True,True,True,True
+case-1-call02,True,True,True,True,True
+case-2-call07,True,True,True,True,True
+case-2-call02,True,True,True,True,True

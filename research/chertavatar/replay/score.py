@@ -145,13 +145,13 @@ def flow(a, b, features):
     return ok, nxt - features
 
 
-def sample(im, mesh):
-    _yy, _xx = np.mgrid[10:374:7, 10:502:7]
+def sample(im, mesh, *, native_grid=False):
+    h, w = im.shape[:2] if native_grid else (384, 512)
     face = mesh.process(im)
     if not face.multi_face_landmarks:
         return None
     pts = np.array(
-        [(p.x * 512, p.y * 384) for p in face.multi_face_landmarks[0].landmark]
+        [(p.x * w, p.y * h) for p in face.multi_face_landmarks[0].landmark]
     )
     d = lambda i, j: float(np.linalg.norm(pts[i] - pts[j]))
     cx, cy = pts[1]
@@ -162,8 +162,9 @@ def sample(im, mesh):
     return cx, cy, chin, w, mar, eyes
 
 
-def zone(rgb, face, segment):
-    yy, xx = np.mgrid[10:374:7, 10:502:7]
+def zone(rgb, face, segment, *, step=7, native_grid=False):
+    h, width = rgb.shape[:2] if native_grid else (384, 512)
+    yy, xx = np.mgrid[10 : h-10 : step, 10 : width-10 : step]
     cx, cy, chin, w = face[:4]
     prob = segment.process(rgb).segmentation_mask[yy, xx]
     # Include shoulders near the jawline, exclude center neck, chin and face.

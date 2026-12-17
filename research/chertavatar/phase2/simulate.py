@@ -34,6 +34,10 @@ async def simulate(
     challenge="normal",
     continuation_lead=4,
     deadline_guard=False,
+    tune=None,
+    codec_ms=None,
+    trace=None,
+    projection=None,
 ):
     output = []
     origin = asyncio.Event()
@@ -63,7 +67,13 @@ async def simulate(
         nonlocal serial, hitch
         count = len(audio.pcm) // FS
         ticks = audio.sample_start // FS
-        sec = compute[0] if (ticks - 25) % 32 == 0 or not request else compute[1]
+        # A shifted silent checkpoint starts its own front/suffix clock.
+        front = (
+            getattr(request.parent, "front", (ticks - 25) % 32 == 0)
+            if request
+            else True
+        )
+        sec = compute[0] if front else compute[1]
         if ticks < 57:
             sec = min(sec, 0.45 if ticks else 0.32)
         if (combined or challenge == "gpu") and audio.response_id == "s" and not hitch:
@@ -117,6 +127,10 @@ async def simulate(
             if delay is None:
                 delay = at - start - when + prefix / 48000
         n = len(item.batch.frames)
+        if projection:
+            edit = projection.accept(a.sample_start // FS)
+            if edit:
+                n -= len(edit["omit"])
         end = at + n * 0.04
         high_water = max(high_water, end - now)
         blocks.append((at, a.sample_start // FS, n))
@@ -128,12 +142,23 @@ async def simulate(
             now = time.monotonic()
             if at > now:
                 at, t, n = next(z for z in reversed(blocks) if z[0] <= now)
-            w.progress(t + min(n, int((now - at) * 25 + 1e-7)))
+            point = t + min(n, int((now - at) * 25 + 1e-7))
+            w.progress(projection.progress(point, False) if projection else point)
             await asyncio.sleep(receipt)
+
+    starts = []
 
     async def encode(fn, *args):
         if fn is w.encode:
-            await asyncio.sleep(0.025 if w.interruptible else 0.045)
+            if projection:
+                projection.propose(args[0], started=bool(output), stalled=bool(gaps))
+            ms = 25 if w.interruptible else 45
+            if codec_ms is not None:
+                starts.append(
+                    (args[0].batch.audio.sample_start, bool(args[0].speech_samples))
+                )
+                ms = codec_ms
+            await asyncio.sleep(ms / 1000)
             return None, None
         return set()
 
@@ -145,6 +170,8 @@ async def simulate(
         lambda *_: None,
     )
     w.deliver = deliver
+    if projection:
+        projection.call = w
     if w.interruptible:
         w.runner.max_listen = 8 if mode == "inset7" else 0
         w.runner.allow_replacement = mode != "queue7"
@@ -153,10 +180,11 @@ async def simulate(
         w.runner.deadline_guard = deadline_guard
         w.runner.active_reserve = lead
         w.runner.replace_reserve = margin
-    when = 3.2 + phase * 0.04
-    samples = np.random.default_rng(17).integers(
-        -5000, 5000, 3 * 48000 + 314, dtype=np.int16
-    )
+        if tune:
+            tune(w.runner)
+    when = 3.2 + phase * 0.04 if trace is None else 3.64 + phase * 0.04 + trace.start
+    length = 3 * 48000 + 314 if trace is None else trace.size
+    samples = np.random.default_rng(17).integers(-5000, 5000, length, dtype=np.int16)
     with patch.object(asyncio, "to_thread", encode):
         tasks = [
             asyncio.create_task(coro)
@@ -168,7 +196,9 @@ async def simulate(
             epoch = w.buffer.begin("s")
             stride = 48000 * packet_ms // 1000
             first = time.monotonic()
-            for i in range(0, len(samples), stride):
+            if trace is not None:
+                await trace.feed(w.buffer, epoch, samples, first)
+            for i in range(0, len(samples), stride) if trace is None else ():
                 data = samples[i : i + stride]
                 w.buffer.append("s", epoch, data)
                 if combined or challenge == "provider":
@@ -196,6 +226,16 @@ async def simulate(
     if not np.array_equal(np.concatenate(output), samples):
         raise RuntimeError("Playback lost or replayed part of the source waveform")
     return {
+        **(
+            {
+                "codec_ms": codec_ms,
+                "encodes": len(starts),
+                "abandoned": len(starts) - len({s[0] for s in starts}),
+                "idle_discard": w.runner.stats.get("encoded_discard", 0),
+            }
+            if codec_ms is not None
+            else {}
+        ),
         "phase": phase,
         "challenge": challenge,
         "mode": mode,

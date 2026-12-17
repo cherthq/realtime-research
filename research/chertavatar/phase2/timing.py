@@ -57,7 +57,7 @@ class ArrivalTimes:
             self.epoch = buffer.epoch
         if buffer.position or not len(buffer.samples):
             return
-        for ticks in (8, 11, *range(15, 24), 32, 39):
+        for ticks in (1, 8, 11, *range(15, 24), 32, 39):
             if not buffer.receiving or len(buffer.samples) >= ticks * FS:
                 self.times.setdefault(ticks, now)
 

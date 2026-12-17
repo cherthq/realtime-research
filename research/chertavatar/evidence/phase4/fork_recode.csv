@@ -1,0 +1,9 @@
+mode,phase,onset,attempts,historical,retry,unbroken,same_raw,matches
+joint7,0,169,2,True,True,True,True,1
+lean7,0,169,2,True,True,True,True,1
+lean7,4,169,2,True,True,True,True,1
+joint7,4,169,2,True,True,True,True,1
+joint7,8,169,2,True,True,True,True,1
+lean7,8,169,2,True,True,True,True,1
+lean7,12,185,0,True,False,False,False,0
+joint7,12,185,0,True,False,False,False,0

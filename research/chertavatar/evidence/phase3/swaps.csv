@@ -1,0 +1,5 @@
+method,rep,replays,eager,text_bytes,cue_switches,fast_continuations,restored_copies
+staged,0,48,0,9663676416,6,0,0
+swap,0,48,0,7247757312,6,0,0
+swap,1,48,0,7247757312,6,0,0
+staged,1,48,0,9663676416,6,0,0

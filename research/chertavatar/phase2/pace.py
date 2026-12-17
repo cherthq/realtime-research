@@ -145,6 +145,7 @@ class Playback(PromptCall):
             append(x)
 
         agent._append = capture
+        launched = time.monotonic()
         tasks = [
             asyncio.create_task(coro)
             for coro in (
@@ -178,6 +179,8 @@ class Playback(PromptCall):
                     raise ValueError("Not enough room to replay the full caller prompt")
                 self.prompt[-len(trace.caller) :] = trace.caller
             save.write_bytes(await asyncio.to_thread(self.movie, duration))
+        if cut_ms is None and agent.out_resampler.index != len(matched):
+            raise ValueError("Replay consumed a partial conversion bank")
         expected = np.concatenate([x for _, x in self.source])
         sent = np.concatenate([x for _, x in self.handed])
         clean = np.array_equal(
@@ -186,6 +189,9 @@ class Playback(PromptCall):
         audible, voice, requested, compute, delivered = self.first_reply
         result = {
             "marker_ms": self.mark * 1000,
+            # Warm renderer, scheduling start to first encoded packet on the
+            # local sink. This excludes real network and phone connection.
+            "video_ready_ms": (self.origin - launched) * 1000,
             "livekit_rounding_peak": agent.out_resampler.peak,
             "delay_ms": (audible / RATE - self.mark) * 1000,
             "voice_ms": (voice - self.origin - self.mark) * 1000,
@@ -260,11 +266,15 @@ class Playback(PromptCall):
         return result
 
 
-async def run(args, renderer, traces):
+async def run(args, renderer, traces, variants=None, encoders=None, tune=None):
     from renderer import encode_live
 
     loop = asyncio.get_running_loop()
     matched = {key: [] for key in traces}
+    if args.compare_pcm:
+        from research.chertavatar.phase2.matched import restore
+
+        matched = restore(f.ROOT.parent / args.compare_pcm, traces)
     rng = random.Random(1412)
     total = 0
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -272,11 +282,17 @@ async def run(args, renderer, traces):
         async def render(*values):
             return await loop.run_in_executor(pool, renderer.continuous, *values)
 
+        # Let optional replay policies submit immutable preparation to the
+        # same serial owner, never to the audio / scheduling event loop.
+        render.submit = pool.submit
         for phase in args.phases:
             for name in args.traces:
                 methods = list(args.methods)
                 rng.shuffle(methods)
-                for mode in methods:
+                for label in methods:
+                    mode, renderer.stream_factory = (variants or {}).get(
+                        label, (label, None)
+                    )
                     torch.cuda.reset_peak_memory_stats()
                     # 3.64 differs from the pilot's 2.36 by one native block.
                     # A leading phase >= 8 leaves room for all spoken prompts.
@@ -293,7 +309,7 @@ async def run(args, renderer, traces):
                         }
                         else mode,
                         render,
-                        encode_live,
+                        (encoders or {}).get(label, encode_live),
                         3.64 + phase * 0.04,
                     )
                     if mode == "queue7":
@@ -310,8 +326,10 @@ async def run(args, renderer, traces):
                         # The 80 ms variant failed the delivery-spike screen.
                         call.runner.continuation_lead = 3
                         call.runner.deadline_guard = True
+                    if tune:
+                        tune(label, call.runner)
                     movie = (
-                        ROOT / f"{name}-{phase}-{mode}.mp4"
+                        ROOT / f"{name}-{phase}-{label}.mp4"
                         if args.movie and phase == args.phases[0]
                         else None
                     )
@@ -321,26 +339,37 @@ async def run(args, renderer, traces):
                         else None
                     )
                     res = await call.measure(traces[name], matched[name], cut, movie)
+                    if args.keep_video:
+                        # Research sink only. Save the existing encoded packet
+                        # stream after all timing and cancellation checks.
+                        with (ROOT / f"{name}-{phase}-{label}.h264").open("xb") as fp:
+                            fp.write(call.video)
+                    if hasattr(call, "score_wire"):
+                        res["wire_seams"] = call.score_wire(call)
                     f.append(
                         "playback.jsonl",
-                        {"name": name, "phase": phase, "mode": mode, **res},
+                        {"name": name, "phase": phase, "mode": label, **res},
                     )
                     total += 1
                     print(
                         total,
                         name,
                         phase,
-                        mode,
+                        label,
                         round(res["delay_ms"]),
                         round(res["gaps_ms"], 2),
                         res["stats"],
                         f.check_temp() if total % 4 == 0 else "",
                     )
                     del call
+    if args.save_pcm:
+        from research.chertavatar.phase2.matched import save
+
+        save(f.ROOT, matched)
     f.write("complete.json", {"turns": total, "phone": False, "release": False})
 
 
-def main():
+def main(*, extra=(), prepare=None, encoders=None, tune=None, argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--root", type=Path, help="Folder containing private receipt captures"
@@ -351,29 +380,41 @@ def main():
         "--traces", nargs="+", default=["a", "b", "answer", "search", "math"]
     )
     parser.add_argument("--cut-ms", type=int, nargs="+")
+    pcm = parser.add_mutually_exclusive_group()
+    pcm.add_argument("--save-pcm", action="store_true")
+    pcm.add_argument("--compare-pcm", metavar="JOB")
     parser.add_argument("--movie", action="store_true")
+    parser.add_argument("--keep-video", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.compare_pcm is not None and not args.compare_pcm.isalnum():
+        parser.error("Use an existing local run name")
+    if (args.compare_pcm or args.save_pcm) and args.cut_ms:
+        parser.error("Cross-process comparison requires whole replies")
     if not args.root and args.traces != ["pulse"]:
         parser.error("Provide --root for saved traces or choose --traces pulse")
     if len(set(args.traces)) != len(args.traces) or len(set(args.methods)) != len(
         args.methods
     ):
         parser.error("Duplicate traces or methods")
-    if set(args.methods) - {
-        "two",
-        "temporary",
-        "queue7",
-        "noabort7",
-        "stream7",
-        "paired7",
-        "inset7",
-        "cue7",
-        "standby7",
-        "guarded7",
-        "stream3",
-        "stream0",
-    }:
+    if (
+        set(args.methods)
+        - set(extra)
+        - {
+            "two",
+            "temporary",
+            "queue7",
+            "noabort7",
+            "stream7",
+            "paired7",
+            "inset7",
+            "cue7",
+            "standby7",
+            "guarded7",
+            "stream3",
+            "stream0",
+        }
+    ):
         parser.error("Unknown replay method")
     if any(not 0 <= n < 32 for n in args.phases) or len(set(args.phases)) != len(
         args.phases
@@ -404,9 +445,13 @@ def main():
                 for n, t in traces.items()
             },
             "methods": args.methods,
+            "resolution": [f.WIDTH, f.HEIGHT],
             "guarded7_reserve_ms": 120 if "guarded7" in args.methods else None,
             "phases": args.phases,
             "cut_ms": args.cut_ms,
+            "save_pcm": args.save_pcm,
+            "compare_pcm": args.compare_pcm,
+            "keep_video": args.keep_video,
         },
     )
     print("inputs verified", list(traces))
@@ -418,7 +463,8 @@ def main():
         # Same renderer entry point without a second model load, ASR or TTS.
         renderer = Renderer.__new__(Renderer)
         renderer.b, renderer.steps = b, 2
-        asyncio.run(run(args, renderer, traces))
+        variants = prepare(b) if prepare else None
+        asyncio.run(run(args, renderer, traces, variants, encoders, tune))
 
 
 if __name__ == "__main__":

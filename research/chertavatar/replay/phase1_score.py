@@ -67,7 +67,9 @@ def reference(row, mesh):
         cap.release()
 
 
-def main(src):
+def main(src, *, common_grid=False, paper_grid=False):
+    if paper_grid and not common_grid:
+        raise ValueError("Expected aspect-preserving common grid")
     done = 0
     cache = {}
     with (
@@ -94,6 +96,27 @@ def main(src):
                             src / (h + ".npy"), mmap_mode="r", allow_pickle=False
                         )
                         assert score.sha(arr) == h
+                        if paper_grid:
+                            if arr.shape[1:] != (512, 768, 3):
+                                raise ValueError("Wrong shape for the paper comparison")
+                            # Fit the image to the existing 4:3 tracker without
+                            # stretching the face or cropping either shoulder.
+                            arr = np.pad(
+                                arr,
+                                ((0, 0), (32, 32), (0, 0), (0, 0)),
+                                constant_values=112,
+                            )
+                        if common_grid and arr.shape[1:] != (384, 512, 3):
+                            if arr.shape[1:] not in ((480, 640, 3), (576, 768, 3)):
+                                raise ValueError("Unexpected picture dimensions")
+                            arr = np.stack(
+                                [
+                                    cv2.resize(
+                                        f, (512, 384), interpolation=cv2.INTER_AREA
+                                    )
+                                    for f in arr
+                                ]
+                            )
                         cache[key] = track(arr, mesh, segment, row["offset"])
                     ref = next(
                         v
@@ -108,7 +131,12 @@ def main(src):
                         print(done, flush=True)
             if complete:
                 assert done and done == len(score.rows(log))
-                (ROOT / "complete.json").write_text(json.dumps({"clips": done}))
+                report = {"clips": done}
+                if paper_grid:
+                    report["pad_rows"] = 32
+                if common_grid:
+                    report["common_grid"] = [512, 384]
+                (ROOT / "complete.json").write_text(json.dumps(report))
                 return
             if (src.parent.parent / (src.name + ".exit")).exists() and not (
                 src / "complete.json"
@@ -118,4 +146,8 @@ def main(src):
 
 
 if __name__ == "__main__":
-    main(ROOT.parent / sys.argv[1])
+    main(
+        ROOT.parent / sys.argv[1],
+        common_grid=sys.argv[2:] in (["--common-grid"], ["--paper-grid"]),
+        paper_grid=sys.argv[2:] == ["--paper-grid"],
+    )

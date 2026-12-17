@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="730" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc">
+<title id="title">Which changes hold across recordings?</title>
+<desc id="desc">Changes in renderer work, sustained mouth opening, missed articulation and displacement. Horizontal ranges resample whole recordings and portraits, keeping both alignments.</desc>
+<rect width="1200" height="730" fill="#fff"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="34" y="36" fill="#396494" font-size="14" font-weight="700" text-anchor="start">CHERTAVATAR    /    SHORT REPLAYS</text>
+<text x="34" y="80" fill="#182d45" font-size="30" font-weight="700" text-anchor="start">Which changes hold across recordings?</text>
+<text x="34" y="111" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">4 recordings  ×  8 transfer portraits  ×  2 starting positions     ·     512 × 384     ·     One H100</text>
+<path d="M34 134L1166 134" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="172" fill="#182d45" font-size="18" font-weight="600" text-anchor="start">Change</text>
+<text x="34" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Compared on the same inputs</text>
+<rect x="24" y="491" width="1152" height="93" rx="6" fill="#f1f6f9"/>
+<text x="34" y="253" fill="#182d45" font-size="19" font-weight="650" text-anchor="start">Use two steps</text>
+<text x="34" y="278" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Four → two, with adapter</text>
+<path d="M34 308L1166 308" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="344" fill="#182d45" font-size="19" font-weight="650" text-anchor="start">Split the block</text>
+<text x="34" y="369" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Two → split at 16 ticks</text>
+<path d="M34 399L1166 399" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="435" fill="#182d45" font-size="19" font-weight="650" text-anchor="start">Add the cue</text>
+<text x="34" y="460" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Split → split with cue</text>
+<text x="34" y="526" fill="#182d45" font-size="19" font-weight="650" text-anchor="start">All three changes</text>
+<text x="34" y="551" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Four → split with cue</text>
+<text x="363" y="172" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">Render time</text>
+<text x="363" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">ms per block</text>
+<text x="287" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="start">−450</text>
+<text x="439" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="end">+450</text>
+<text x="363" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M287 271L439 271" stroke="#d5dee8" stroke-width="1"/>
+<path d="M363 260L363 282" stroke="#465e72" stroke-width="1"/>
+<path d="M302.187 271L304.153 271" stroke="#007660" stroke-width="3"/>
+<path d="M302.187 266L302.187 276" stroke="#007660" stroke-width="2"/>
+<path d="M304.153 266L304.153 276" stroke="#007660" stroke-width="2"/>
+<circle cx="303.46" cy="271" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="363" y="252" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−353</text>
+<path d="M287 362L439 362" stroke="#d5dee8" stroke-width="1"/>
+<path d="M363 351L363 373" stroke="#465e72" stroke-width="1"/>
+<path d="M353.782 362L355.11 362" stroke="#007660" stroke-width="3"/>
+<path d="M353.782 357L353.782 367" stroke="#007660" stroke-width="2"/>
+<path d="M355.11 357L355.11 367" stroke="#007660" stroke-width="2"/>
+<circle cx="354.35" cy="362" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="363" y="343" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−51</text>
+<path d="M287 453L439 453" stroke="#d5dee8" stroke-width="1"/>
+<path d="M363 442L363 464" stroke="#465e72" stroke-width="1"/>
+<path d="M362.25 453L363.107 453" stroke="#007660" stroke-width="3"/>
+<path d="M362.25 448L362.25 458" stroke="#007660" stroke-width="2"/>
+<path d="M363.107 448L363.107 458" stroke="#007660" stroke-width="2"/>
+<circle cx="362.78" cy="453" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="363" y="434" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−1</text>
+<path d="M287 544L439 544" stroke="#d5dee8" stroke-width="1"/>
+<path d="M363 533L363 555" stroke="#465e72" stroke-width="1"/>
+<path d="M293.294 544L295.638 544" stroke="#007660" stroke-width="3"/>
+<path d="M293.294 539L293.294 549" stroke="#007660" stroke-width="2"/>
+<path d="M295.638 539L295.638 549" stroke="#007660" stroke-width="2"/>
+<circle cx="294.59" cy="544" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="363" y="525" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−405</text>
+<text x="541" y="172" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">Open in pauses</text>
+<text x="541" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">ms per clip</text>
+<text x="465" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="start">−500</text>
+<text x="617" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="end">+500</text>
+<text x="541" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M465 271L617 271" stroke="#d5dee8" stroke-width="1"/>
+<path d="M541 260L541 282" stroke="#465e72" stroke-width="1"/>
+<path d="M510.22 271L556.962 271" stroke="#007660" stroke-width="3"/>
+<path d="M510.22 266L510.22 276" stroke="#007660" stroke-width="2"/>
+<path d="M556.962 266L556.962 276" stroke="#007660" stroke-width="2"/>
+<circle cx="535.01" cy="271" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="541" y="252" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−39</text>
+<path d="M465 362L617 362" stroke="#d5dee8" stroke-width="1"/>
+<path d="M541 351L541 373" stroke="#465e72" stroke-width="1"/>
+<path d="M504.615 362L537.39 362" stroke="#007660" stroke-width="3"/>
+<path d="M504.615 357L504.615 367" stroke="#007660" stroke-width="2"/>
+<path d="M537.39 357L537.39 367" stroke="#007660" stroke-width="2"/>
+<circle cx="524.47" cy="362" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="541" y="343" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−109</text>
+<path d="M465 453L617 453" stroke="#d5dee8" stroke-width="1"/>
+<path d="M541 442L541 464" stroke="#465e72" stroke-width="1"/>
+<path d="M517.343 453L540.905 453" stroke="#007660" stroke-width="3"/>
+<path d="M517.343 448L517.343 458" stroke="#007660" stroke-width="2"/>
+<path d="M540.905 448L540.905 458" stroke="#007660" stroke-width="2"/>
+<circle cx="531.60" cy="453" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="541" y="434" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−62</text>
+<path d="M465 544L617 544" stroke="#d5dee8" stroke-width="1"/>
+<path d="M541 533L541 555" stroke="#465e72" stroke-width="1"/>
+<path d="M472.03 544L542.9 544" stroke="#007660" stroke-width="3"/>
+<path d="M472.03 539L472.03 549" stroke="#007660" stroke-width="2"/>
+<path d="M542.9 539L542.9 549" stroke="#007660" stroke-width="2"/>
+<circle cx="509.08" cy="544" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="541" y="525" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−210</text>
+<text x="719" y="172" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">Speech misses</text>
+<text x="719" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">percentage points</text>
+<text x="643" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="start">−4.0</text>
+<text x="795" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="end">+4.0</text>
+<text x="719" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M643 271L795 271" stroke="#d5dee8" stroke-width="1"/>
+<path d="M719 260L719 282" stroke="#465e72" stroke-width="1"/>
+<path d="M669.309 271L756.715 271" stroke="#007660" stroke-width="3"/>
+<path d="M669.309 266L669.309 276" stroke="#007660" stroke-width="2"/>
+<path d="M756.715 266L756.715 276" stroke="#007660" stroke-width="2"/>
+<circle cx="716.94" cy="271" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="719" y="252" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−0.1</text>
+<path d="M643 362L795 362" stroke="#d5dee8" stroke-width="1"/>
+<path d="M719 351L719 373" stroke="#465e72" stroke-width="1"/>
+<path d="M690.941 362L768.942 362" stroke="#994326" stroke-width="3"/>
+<path d="M690.941 357L690.941 367" stroke="#994326" stroke-width="2"/>
+<path d="M768.942 357L768.942 367" stroke="#994326" stroke-width="2"/>
+<circle cx="729.28" cy="362" r="5.5" fill="#994326" stroke="#fff" stroke-width="1"/>
+<text x="719" y="343" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">+0.5</text>
+<path d="M643 453L795 453" stroke="#d5dee8" stroke-width="1"/>
+<path d="M719 442L719 464" stroke="#465e72" stroke-width="1"/>
+<path d="M707.902 453L722.598 453" stroke="#007660" stroke-width="3"/>
+<path d="M707.902 448L707.902 458" stroke="#007660" stroke-width="2"/>
+<path d="M722.598 448L722.598 458" stroke="#007660" stroke-width="2"/>
+<circle cx="715.92" cy="453" r="5.5" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="719" y="434" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−0.2</text>
+<path d="M643 544L795 544" stroke="#d5dee8" stroke-width="1"/>
+<path d="M719 533L719 555" stroke="#465e72" stroke-width="1"/>
+<path d="M662.269 544L792.794 544" stroke="#994326" stroke-width="3"/>
+<path d="M662.269 539L662.269 549" stroke="#994326" stroke-width="2"/>
+<path d="M792.794 539L792.794 549" stroke="#994326" stroke-width="2"/>
+<circle cx="724.14" cy="544" r="5.5" fill="#994326" stroke="#fff" stroke-width="1"/>
+<text x="719" y="525" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">+0.3</text>
+<text x="897" y="172" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">Head motion</text>
+<text x="897" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">relative change</text>
+<text x="821" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="start">−55.0%</text>
+<text x="973" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="end">+55.0%</text>
+<text x="897" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M821 271L973 271" stroke="#d5dee8" stroke-width="1"/>
+<path d="M897 260L897 282" stroke="#465e72" stroke-width="1"/>
+<path d="M890.338 271L969.972 271" stroke="#396494" stroke-width="3"/>
+<path d="M890.338 266L890.338 276" stroke="#396494" stroke-width="2"/>
+<path d="M969.972 266L969.972 276" stroke="#396494" stroke-width="2"/>
+<circle cx="931.96" cy="271" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="897" y="252" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">+25.3%</text>
+<path d="M821 362L973 362" stroke="#d5dee8" stroke-width="1"/>
+<path d="M897 351L897 373" stroke="#465e72" stroke-width="1"/>
+<path d="M877.699 362L901.528 362" stroke="#396494" stroke-width="3"/>
+<path d="M877.699 357L877.699 367" stroke="#396494" stroke-width="2"/>
+<path d="M901.528 357L901.528 367" stroke="#396494" stroke-width="2"/>
+<circle cx="890.60" cy="362" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="897" y="343" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−4.6%</text>
+<path d="M821 453L973 453" stroke="#d5dee8" stroke-width="1"/>
+<path d="M897 442L897 464" stroke="#465e72" stroke-width="1"/>
+<path d="M895.457 453L898.557 453" stroke="#396494" stroke-width="3"/>
+<path d="M895.457 448L895.457 458" stroke="#396494" stroke-width="2"/>
+<path d="M898.557 448L898.557 458" stroke="#396494" stroke-width="2"/>
+<circle cx="897.00" cy="453" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="897" y="434" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">0</text>
+<path d="M821 544L973 544" stroke="#d5dee8" stroke-width="1"/>
+<path d="M897 533L897 555" stroke="#465e72" stroke-width="1"/>
+<path d="M890.72 544L966.98 544" stroke="#396494" stroke-width="3"/>
+<path d="M890.72 539L890.72 549" stroke="#396494" stroke-width="2"/>
+<path d="M966.98 539L966.98 549" stroke="#396494" stroke-width="2"/>
+<circle cx="912.00" cy="544" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="897" y="525" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">+10.9%</text>
+<text x="1075" y="172" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">Shoulder motion</text>
+<text x="1075" y="196" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">relative change</text>
+<text x="999" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="start">−35.0%</text>
+<text x="1151" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="end">+35.0%</text>
+<text x="1075" y="607" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M999 271L1151 271" stroke="#d5dee8" stroke-width="1"/>
+<path d="M1075 260L1075 282" stroke="#465e72" stroke-width="1"/>
+<path d="M1017.81 271L1142.86 271" stroke="#396494" stroke-width="3"/>
+<path d="M1017.81 266L1017.81 276" stroke="#396494" stroke-width="2"/>
+<path d="M1142.86 266L1142.86 276" stroke="#396494" stroke-width="2"/>
+<circle cx="1076.31" cy="271" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="1075" y="252" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">+0.6%</text>
+<path d="M999 362L1151 362" stroke="#d5dee8" stroke-width="1"/>
+<path d="M1075 351L1075 373" stroke="#465e72" stroke-width="1"/>
+<path d="M1026 362L1067.27 362" stroke="#396494" stroke-width="3"/>
+<path d="M1026 357L1026 367" stroke="#396494" stroke-width="2"/>
+<path d="M1067.27 357L1067.27 367" stroke="#396494" stroke-width="2"/>
+<circle cx="1049.22" cy="362" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="1075" y="343" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−11.9%</text>
+<path d="M999 453L1151 453" stroke="#d5dee8" stroke-width="1"/>
+<path d="M1075 442L1075 464" stroke="#465e72" stroke-width="1"/>
+<path d="M1068.78 453L1075 453" stroke="#396494" stroke-width="3"/>
+<path d="M1068.78 448L1068.78 458" stroke="#396494" stroke-width="2"/>
+<path d="M1075 448L1075 458" stroke="#396494" stroke-width="2"/>
+<circle cx="1075.00" cy="453" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="1075" y="434" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">0</text>
+<path d="M999 544L1151 544" stroke="#d5dee8" stroke-width="1"/>
+<path d="M1075 533L1075 555" stroke="#465e72" stroke-width="1"/>
+<path d="M1003.07 544L1089.35 544" stroke="#396494" stroke-width="3"/>
+<path d="M1003.07 539L1003.07 549" stroke="#396494" stroke-width="2"/>
+<path d="M1089.35 539L1089.35 549" stroke="#396494" stroke-width="2"/>
+<circle cx="1034.02" cy="544" r="5.5" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="1075" y="525" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">−18.9%</text>
+<path d="M34 625L1166 625" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="653" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Dots show the paired estimate. Bars span the middle 95% of 10,000 resamples of recordings and portraits.</text>
+<text x="34" y="680" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Lower is better in the first three columns. Motion shows median displacement change. A larger movement need not look more natural.</text>
+<text x="34" y="707" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Only four recording sources. These ranges describe sensitivity to the sample. Render time excludes the caller’s wait for audio.</text>
+</g></svg>

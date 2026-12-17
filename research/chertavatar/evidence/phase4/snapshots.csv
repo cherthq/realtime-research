@@ -1,0 +1,4 @@
+method,issued,consumed,expired,write,read
+balance,0,0,0,0,0
+released,83,83,83,0,0
+retained,83,83,0,83,0

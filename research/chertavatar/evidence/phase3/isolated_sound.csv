@@ -1,0 +1,14 @@
+job,name,method,phase,active,silent_mismatch,below_095,worst,worst_ms,post_mute_peak,post_mute_active,after_100_peak
+isolate,answer,exact7,16,139,0,0,1,560,,,
+isolate,answer,joint7,16,139,0,0,1,560,,,
+isolate,answer,source7,16,139,0,0,1,560,,,
+isolate,math,exact7,16,17,0,0,1,680,,,
+isolate,math,source7,16,17,0,0,1,680,,,
+isolate,math,joint7,16,17,0,0,1,680,,,
+isolate,search,joint7,16,76,0,0,1,40,,,
+isolate,search,source7,16,76,0,0,1,40,,,
+isolate,search,exact7,16,76,0,0,1,40,,,
+isolatecut,answer,exact7,16,,,,,,105,0,0
+isolatecut,answer,source7,16,,,,,,105,0,0
+isolatecut,answer,stream7,16,,,,,,133,0,0
+isolatecut,answer,joint7,16,,,,,,79,0,0

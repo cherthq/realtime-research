@@ -1,0 +1,45 @@
+{
+  "cases": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "methods": [
+    "native",
+    "exact",
+    "balance",
+    "tracked",
+    "joint"
+  ],
+  "shifts": [
+    0,
+    8,
+    16,
+    24
+  ],
+  "seed": 911,
+  "seed_offset": 0,
+  "width": 512,
+  "height": 384,
+  "period_ms": 1280,
+  "rest_ms": 650,
+  "fused_rms": true,
+  "rotate": true,
+  "freeze_text": true,
+  "normalized_text": true,
+  "shared": true,
+  "group_rows": true,
+  "cue_cache": false,
+  "affine": true,
+  "workspace": true,
+  "pixels": true,
+  "swap_cues": false,
+  "prepared_audio": null,
+  "reuse_history": null,
+  "control": "exact"
+}

@@ -72,7 +72,7 @@ def tail(signal, cut):
     }
 
 
-def check(root, movies):
+def check(root, movies, *, control="stream7"):
     """Use the existing movie selection. Align on scheduled onset, never on correlation."""
     for (job, name, phase), group in movies.groupby(["job", "name", "phase"]):
         folder = root / job
@@ -86,7 +86,7 @@ def check(root, movies):
         if (
             len(turns) != len(group)
             or set(turns) != set(group.method)
-            or "stream7" not in turns
+            or control not in turns
         ):
             raise ValueError("Unpaired movie audio")
 
@@ -98,10 +98,10 @@ def check(root, movies):
         for mode, t in turns.items():
             label = {"job": job, "name": name, "method": mode, "phase": phase}
             if t["cut_ms"] is None:
-                if mode != "stream7":
-                    if t["input_sha"] != turns["stream7"]["input_sha"]:
+                if mode != control:
+                    if t["input_sha"] != turns[control]["input_sha"]:
                         raise ValueError("Different input soundtracks")
-                    yield {**label, **compare(clips["stream7"], clips[mode])}
+                    yield {**label, **compare(clips[control], clips[mode])}
             else:
                 cut = round(
                     (t["cut_ms"] + t["cut_error_ms"] + t["mute_dispatch_ms"]) * 24

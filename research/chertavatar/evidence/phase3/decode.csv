@@ -1,0 +1,17 @@
+method,part,graph,n,p50,p95,different,mae,maximum,job
+channel,0,False,12,76.3005,76.62795,12,0.115784541,3,decode2
+channel,0,True,12,74.725,75.0427,12,0.115784541,3,decode2
+channel,16,False,12,59.863,60.3797,12,0.122956544,4,decode2
+channel,16,True,12,58.2995,58.7203,12,0.122956544,4,decode2
+stock,0,False,12,62.9925,63.445,0,0,0,decode2
+stock,0,True,12,61.6045,62.1365,0,0,0,decode2
+stock,16,False,12,51.6715,52.17585,0,0,0,decode2
+stock,16,True,12,49.858,50.40405,0,0,0,decode2
+halo,0,False,12,59.94,60.6054,12,0.00676928624,2,halo
+halo,0,True,12,57.827,58.19035,12,0.00676928624,2,halo
+halo,16,False,12,48.98,49.40515,12,0.0740293935,2,halo
+halo,16,True,12,46.9795,47.838,12,0.0740293935,2,halo
+stock,0,False,12,63.0005,63.88195,0,0,0,halo
+stock,0,True,12,61.2105,61.9859,0,0,0,halo
+stock,16,False,12,51.6955,52.255,0,0,0,halo
+stock,16,True,12,49.9935,50.3305,0,0,0,halo

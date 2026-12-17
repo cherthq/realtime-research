@@ -36,7 +36,9 @@ def packet_ticks(method):
     return int(method.split("+")[0]) if "+" in method else 32
 
 
-def window_trials(root, runs):
+def window_trials(
+    root, runs, *, stride=packet_ticks, reference="temporary", align=None
+):
     measurements = []
     packets = []
     for job in runs:
@@ -60,14 +62,14 @@ def window_trials(root, runs):
             ticks = np.arange(len(r["gaps"]))
             keep = ticks[(89 + r["offset"] + ticks) % 25 != 24]
             motion = movement(r)
-            t = timing(r, keep)
+            t = timing(align(r) if align else r, keep)
             m = r["method"]
             for i, ms in enumerate(r["ms"]):
                 part = next(details, None)
                 if not part or (
                     any(part[k] != raw[k] for k in ("key", "shift", "method"))
                     or part["ms"] != ms
-                    or part["tick"] != i * packet_ticks(m)
+                    or part["tick"] != i * stride(m)
                 ):
                     raise ValueError("Unmatched packet")
                 # For the old joined pair, the stage timer observes the
@@ -107,9 +109,9 @@ def window_trials(root, runs):
     keys = ["key", "shift"]
     if frame.groupby(keys).noise.nunique().max() != 1:
         raise ValueError("Diverging noise stream")
-    ref = frame[frame.method == "temporary"].set_index(keys)
+    ref = frame[frame.method == reference].set_index(keys)
     if ref.empty or ref.index.has_duplicates:
-        raise ValueError("Need one temporary control per clip")
+        raise ValueError(f"Need one {reference} control per clip")
     frame["same_rgb"] = (
         frame["hash"].to_numpy()
         == ref.loc[frame.set_index(keys).index, "hash"].to_numpy()
@@ -350,7 +352,11 @@ def playback_summary(data, control="two", *, archived=False):
                 "delta_med": diff.median(),
                 "after_voice": g.after_voice.median(),
                 "after_render": g.after_render.median(),
-                "first_half": ((g.first_tick - 25) % 32 == 0).sum()
+                "first_half": (
+                    (g.first_tick - 25)
+                    .mod(32)
+                    .isin([0, 8, 24] if mode == "shiftD" else [0])
+                ).sum()
                 if g.first_tick.notna().all()
                 else None,
                 "listen_prefix": g.insets.sum(),

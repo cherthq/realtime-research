@@ -1,0 +1,16 @@
+job,name,method,phase,post_mute_peak,post_mute_active,after_100_peak,active,silent_mismatch,below_095,worst,worst_ms
+idlecut,answer,calm7,16,80,0,0,,,,,
+idlecut,answer,joint7,16,87,0,0,,,,,
+idlecut,answer,even7,16,46,0,0,,,,,
+idleother,answer,even7,18,,,,139,0,3,0.71641842,5480
+idleother,answer,calm7,18,,,,139,0,3,0.71641842,5480
+idleother,math,calm7,18,,,,17,0,0,0.972196592,200
+idleother,math,even7,18,,,,17,0,0,0.972196592,200
+idleother,search,calm7,18,,,,76,0,0,1,40
+idleother,search,even7,18,,,,76,0,0,1,40
+idleturn,answer,even7,16,,,,139,0,3,0.71641842,5480
+idleturn,answer,calm7,16,,,,139,0,3,0.71641842,5480
+idleturn,math,calm7,16,,,,17,0,0,0.972196592,200
+idleturn,math,even7,16,,,,17,0,0,0.972196592,200
+idleturn,search,calm7,16,,,,76,0,0,1,40
+idleturn,search,even7,16,,,,76,0,0,1,40

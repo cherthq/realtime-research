@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">The split renderer is faster but loses shoulder movement</title>
+<desc id="desc">Paired H100 render times across ten portraits and motion ratios for the eight transfer portraits. The median shoulder movement falls below the 90 percent target.</desc>
+<rect width="1120" height="650" fill="#fff"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="34" y="38" fill="#396494" font-size="14" font-weight="700" text-anchor="start">CHERTAVATAR    /    MATCHED RENDER TEST</text>
+<text x="34" y="83" fill="#182d45" font-size="28" font-weight="700" text-anchor="start">Render time falls 48% and shoulder movement falls 13%</text>
+<text x="34" y="115" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">One H100   ·   512 × 384   ·   Same 30.72 seconds of audio per portrait   ·   24 FPS display cap</text>
+<path d="M34 142L1086 142" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="177" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">A   Time to render 32 frames</text>
+<text x="34" y="204" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">10 portraits × 24 blocks. Bar shows the median.</text>
+<text x="34" y="232" fill="#465e72" font-size="14" font-weight="700" text-anchor="start">Renderer</text>
+<text x="485" y="232" fill="#465e72" font-size="14" font-weight="700" text-anchor="end">Median</text>
+<text x="570" y="232" fill="#465e72" font-size="14" font-weight="700" text-anchor="end">p95</text>
+<path d="M612 162L612 472" stroke="#d5dee8" stroke-width="1"/>
+<text x="644" y="177" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">B   Shoulder movement retained</text>
+<text x="644" y="204" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Eight transfer portraits, each paired with four steps.</text>
+<rect x="861.4" y="248" width="69.0" height="213" fill="#e5f4ee"/>
+<text x="1084" y="232" fill="#465e72" font-size="14" font-weight="700" text-anchor="end">Median</text>
+<path d="M682 248L682 461" stroke="#d5dee8" stroke-width="1"/>
+<text x="682.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">25%</text>
+<path d="M751 248L751 461" stroke="#d5dee8" stroke-width="1"/>
+<text x="751.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">50%</text>
+<path d="M820 248L820 461" stroke="#d5dee8" stroke-width="1"/>
+<text x="820.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">75%</text>
+<path d="M889 248L889 461" stroke="#465e72" stroke-width="1"/>
+<text x="889.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">100%</text>
+<path d="M958 248L958 461" stroke="#d5dee8" stroke-width="1"/>
+<text x="958.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">125%</text>
+<path d="M1027 248L1027 461" stroke="#d5dee8" stroke-width="1"/>
+<text x="1027.0" y="484" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">150%</text>
+<text x="34" y="281" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Four steps</text>
+<rect x="208" y="268" width="192" height="16" rx="3" fill="#edf2f6"/>
+<rect x="208" y="268" width="171.4" height="16" rx="3" fill="#465e72"/>
+<text x="485" y="281" fill="#465e72" font-size="16" font-weight="700" text-anchor="end">893 ms</text>
+<text x="570" y="281" fill="#182d45" font-size="16" font-weight="400" text-anchor="end">937 ms</text>
+<text x="1084" y="281" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">100%</text>
+<text x="874.0" y="281" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">Four-step reference</text>
+<circle cx="889.0" cy="276" r="5" fill="#465e72"/>
+<text x="34" y="333" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Two steps</text>
+<rect x="208" y="320" width="192" height="16" rx="3" fill="#edf2f6"/>
+<rect x="208" y="320" width="104.4" height="16" rx="3" fill="#396494"/>
+<text x="485" y="333" fill="#396494" font-size="16" font-weight="700" text-anchor="end">544 ms</text>
+<text x="570" y="333" fill="#182d45" font-size="16" font-weight="400" text-anchor="end">561 ms</text>
+<text x="1084" y="333" fill="#994326" font-size="17" font-weight="700" text-anchor="end">84%</text>
+<circle cx="763.1" cy="328" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="811.6" cy="320" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="827.2" cy="336" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="839.7" cy="324" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="852.2" cy="332" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="863.9" cy="319" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="867.3" cy="337" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<circle cx="985.9" cy="328" r="4.6" fill="#396494" stroke="#fff" stroke-width="1"/>
+<text x="34" y="385" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">Two steps, split</text>
+<rect x="208" y="372" width="192" height="16" rx="3" fill="#edf2f6"/>
+<rect x="208" y="372" width="89.3" height="16" rx="3" fill="#007660"/>
+<text x="485" y="385" fill="#007660" font-size="16" font-weight="700" text-anchor="end">465 ms</text>
+<text x="570" y="385" fill="#182d45" font-size="16" font-weight="400" text-anchor="end">472 ms</text>
+<text x="1084" y="385" fill="#994326" font-size="17" font-weight="700" text-anchor="end">87%</text>
+<circle cx="765.2" cy="380" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="785.2" cy="372" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="816.1" cy="388" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="849.5" cy="376" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="857.0" cy="384" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="862.9" cy="371" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="865.1" cy="389" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="932.8" cy="380" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="34" y="437" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Split + mouth cue</text>
+<rect x="208" y="424" width="192" height="16" rx="3" fill="#edf2f6"/>
+<rect x="208" y="424" width="89.4" height="16" rx="3" fill="#007660"/>
+<text x="485" y="437" fill="#007660" font-size="16" font-weight="700" text-anchor="end">465 ms</text>
+<text x="570" y="437" fill="#182d45" font-size="16" font-weight="400" text-anchor="end">472 ms</text>
+<text x="1084" y="437" fill="#994326" font-size="17" font-weight="700" text-anchor="end">87%</text>
+<circle cx="709.4" cy="432" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="749.3" cy="424" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="803.9" cy="440" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="847.6" cy="428" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="858.7" cy="436" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="862.7" cy="423" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="865.4" cy="441" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<circle cx="1001.6" cy="432" r="4.6" fill="#007660" stroke="#fff" stroke-width="1"/>
+<text x="34" y="484" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">The timer starts once the required audio has arrived.</text>
+<path d="M34 510L1086 510" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="547" fill="#994326" font-size="20" font-weight="700" text-anchor="start">5 of 8 portraits fall below the 90% motion floor with split rendering.</text>
+<text x="34" y="579" fill="#182d45" font-size="16" font-weight="400" text-anchor="start">The shaded band marks the 90–115% target. Each dot represents a portrait. More motion can also reflect drift.</text>
+<text x="34" y="610" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">The two-step paths use a trained adapter. Render times exclude model loading, voice generation and playback.</text>
+</g></svg>

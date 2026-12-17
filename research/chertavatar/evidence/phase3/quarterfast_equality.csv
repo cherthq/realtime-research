@@ -1,0 +1,4 @@
+method,pairs,crop_equal,full_comparable,full_equal,job
+balance,8,8,8,8,quarterfast
+exact,8,8,8,8,quarterfast
+match,8,8,8,8,quarterfast

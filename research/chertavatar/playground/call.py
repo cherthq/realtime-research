@@ -121,6 +121,8 @@ class Call:
         if self.interruptible:
             # A jitter reserve is not a playback receipt and must not force a commit.
             target = tick * FS
+            if self.runner.receipt_gate is not None:
+                self.runner.receipt_gate.observe(tick, time.monotonic(), underrun)
             self.runner.changed.set()
         if target > self.runner.published:
             self.runner.published = target

@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="684" viewBox="0 0 1150 684" role="img" aria-labelledby="title desc">
+<title id="title">How rendering size affects appearance and motion</title>
+<desc id="desc">Changes against 512 by 384 on the same speech. Face, timing and display dimensions affect the comparison. Counts are repeated starts.</desc>
+<rect width="1150" height="684" fill="white"/><g font-family="Arial,Helvetica,sans-serif">
+<text x="32" y="45" fill="#182d45" font-size="31" font-weight="700" text-anchor="start">Would more pixels help both portraits?</text>
+<text x="32" y="79" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Each dot compares a bigger render with 512 × 384 at the same display size. Dark lines mark paired medians.</text>
+<path d="M32 102L1118 102" stroke="#d5dee8" stroke-width="1"/>
+<text x="283" y="138" fill="#182d45" font-size="18" font-weight="600" text-anchor="middle">MUSIQ at 512 px</text>
+<path d="M175 178L175 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="175" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">-4</text>
+<path d="M219 178L219 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="219" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">-2</text>
+<path d="M263 178L263 443" stroke="#465e72" stroke-width="1.2"/>
+<text x="263" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M307 178L307 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="307" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+2</text>
+<path d="M351 178L351 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="351" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+4</text>
+<path d="M395 178L395 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="395" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+6</text>
+<text x="602" y="138" fill="#182d45" font-size="18" font-weight="600" text-anchor="middle">MUSIQ at 640 px</text>
+<path d="M494 178L494 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="494" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">-4</text>
+<path d="M538 178L538 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="538" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">-2</text>
+<path d="M582 178L582 443" stroke="#465e72" stroke-width="1.2"/>
+<text x="582" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M626 178L626 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="626" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+2</text>
+<path d="M670 178L670 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="670" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+4</text>
+<path d="M714 178L714 443" stroke="#d5dee8" stroke-width="0.7"/>
+<text x="714" y="164" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">+6</text>
+<text x="847" y="138" fill="#182d45" font-size="16" font-weight="700" text-anchor="middle">Head</text>
+<text x="944" y="138" fill="#182d45" font-size="16" font-weight="700" text-anchor="middle">Shoulder</text>
+<text x="1064" y="138" fill="#182d45" font-size="16" font-weight="700" text-anchor="middle">Quiet openings</text>
+<text x="896" y="163" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">Relative movement</text>
+<text x="1064" y="163" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">512 → trial</text>
+<text x="32" y="205" fill="#396494" font-size="19" font-weight="700" text-anchor="start">Studio desk</text>
+<text x="32" y="233" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">640 × 480</text>
+<circle cx="221.64" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="221.91" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="226.18" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="199.57" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="209.84" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="228.69" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="231.90" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="228.07" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="241.47" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="242.93" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="293.72" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="332.37" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="236.11" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="235.68" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="229.81" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="200.84" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<path d="M229.253 214L229.253 243" stroke="#182d45" stroke-width="3"/>
+<text x="464" y="234" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">-1.53</text>
+<circle cx="552.58" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="548.14" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="595.01" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="546.72" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="606.92" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="619.28" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="579.66" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="614.32" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="568.93" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="582.10" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="603.48" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="624.37" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="636.03" cy="221" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="622.19" cy="226" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="641.68" cy="231" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="592.60" cy="236" r="3.6" fill="#396494" fill-opacity=".7"/>
+<path d="M599.248 214L599.248 243" stroke="#182d45" stroke-width="3"/>
+<text x="783" y="234" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">+0.78</text>
+<text x="847" y="234" fill="#994326" font-size="17" font-weight="600" text-anchor="middle">1.39×</text>
+<text x="944" y="234" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">0.99×</text>
+<text x="1064" y="234" fill="#182d45" font-size="17" font-weight="400" text-anchor="middle">41 → 136</text>
+<text x="32" y="282" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">768 × 576</text>
+<circle cx="217.59" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="202.01" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="224.74" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="202.95" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="220.83" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="218.59" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="231.62" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="184.88" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="232.21" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="192.01" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="177.94" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="266.35" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="212.62" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="229.25" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="206.03" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="225.46" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<path d="M218.091 263L218.091 292" stroke="#182d45" stroke-width="3"/>
+<text x="464" y="283" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">-2.04</text>
+<circle cx="581.86" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="573.53" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="579.55" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="577.27" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="634.62" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="628.25" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="587.60" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="582.58" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="586.99" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="524.01" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="527.93" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="572.42" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="616.56" cy="270" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="633.77" cy="275" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="612.71" cy="280" r="3.6" fill="#396494" fill-opacity=".7"/>
+<circle cx="607.26" cy="285" r="3.6" fill="#396494" fill-opacity=".7"/>
+<path d="M584.785 263L584.785 292" stroke="#182d45" stroke-width="3"/>
+<text x="783" y="283" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">+0.13</text>
+<text x="847" y="283" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">1.04×</text>
+<text x="944" y="283" fill="#994326" font-size="17" font-weight="600" text-anchor="middle">0.86×</text>
+<text x="1064" y="283" fill="#182d45" font-size="17" font-weight="400" text-anchor="middle">41 → 122</text>
+<path d="M32 305L1118 305" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="345" fill="#007660" font-size="19" font-weight="700" text-anchor="start">Brick room</text>
+<text x="32" y="373" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">640 × 480</text>
+<circle cx="297.59" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="281.56" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="289.66" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="301.75" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="340.43" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="255.01" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="283.23" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="273.44" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="303.32" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="318.73" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="305.79" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="281.28" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="244.55" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="242.83" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="238.35" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="217.99" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<path d="M282.399 354L282.399 383" stroke="#182d45" stroke-width="3"/>
+<text x="464" y="374" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">+0.88</text>
+<circle cx="635.77" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="621.29" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="634.89" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="634.61" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="700.82" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="607.51" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="665.43" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="633.74" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="647.14" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="644.24" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="653.86" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="633.25" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="612.07" cy="361" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="609.25" cy="366" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="609.98" cy="371" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="587.46" cy="376" r="3.6" fill="#007660" fill-opacity=".7"/>
+<path d="M634.173 354L634.173 383" stroke="#182d45" stroke-width="3"/>
+<text x="783" y="374" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">+2.37</text>
+<text x="847" y="374" fill="#994326" font-size="17" font-weight="600" text-anchor="middle">0.48×</text>
+<text x="944" y="374" fill="#994326" font-size="17" font-weight="600" text-anchor="middle">0.53×</text>
+<text x="1064" y="374" fill="#182d45" font-size="17" font-weight="400" text-anchor="middle">143 → 83</text>
+<text x="32" y="422" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">768 × 576</text>
+<circle cx="301.81" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="301.62" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="297.90" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="303.24" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="311.55" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="241.21" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="295.18" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="240.40" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="262.36" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="266.21" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="256.72" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="208.51" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="252.08" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="260.39" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="238.62" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="234.72" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<path d="M261.371 403L261.371 432" stroke="#182d45" stroke-width="3"/>
+<text x="464" y="423" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">-0.07</text>
+<circle cx="661.03" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="650.43" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="664.19" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="646.13" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="695.16" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="617.41" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="689.39" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="615.19" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="625.23" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="618.10" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="606.21" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="563.83" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="619.00" cy="410" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="612.54" cy="415" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="602.76" cy="420" r="3.6" fill="#007660" fill-opacity=".7"/>
+<circle cx="595.68" cy="425" r="3.6" fill="#007660" fill-opacity=".7"/>
+<path d="M618.548 403L618.548 432" stroke="#182d45" stroke-width="3"/>
+<text x="783" y="423" fill="#182d45" font-size="16" font-weight="600" text-anchor="end">+1.66</text>
+<text x="847" y="423" fill="#994326" font-size="17" font-weight="600" text-anchor="middle">0.89×</text>
+<text x="944" y="423" fill="#182d45" font-size="17" font-weight="600" text-anchor="middle">0.91×</text>
+<text x="1064" y="423" fill="#182d45" font-size="17" font-weight="400" text-anchor="middle">143 → 22</text>
+<path d="M32 445L1118 445" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="482" fill="#182d45" font-size="18" font-weight="700" text-anchor="start">First half of each 32-tick block</text>
+<text x="1118" y="482" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">Median / p95 in ms    ·    late halves (both positions)</text>
+<text x="32" y="518" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">512 × 384</text>
+<path d="M191 513L473.131 513" stroke="#396494" stroke-width="10"/>
+<path d="M473.131 513L479.217 513" stroke="#182d45" stroke-width="2"/>
+<path d="M479.217 505L479.217 521" stroke="#182d45" stroke-width="2"/>
+<text x="951" y="518" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">282 / 288</text>
+<text x="1118" y="518" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">0 / 320</text>
+<text x="32" y="549" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">640 × 480</text>
+<path d="M191 544L620.531 544" stroke="#396494" stroke-width="10"/>
+<path d="M620.531 544L631.461 544" stroke="#182d45" stroke-width="2"/>
+<path d="M631.461 536L631.461 552" stroke="#182d45" stroke-width="2"/>
+<text x="951" y="549" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">430 / 440</text>
+<text x="1118" y="549" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">0 / 320</text>
+<text x="32" y="580" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">768 × 576</text>
+<path d="M191 575L812.463 575" stroke="#396494" stroke-width="10"/>
+<path d="M812.463 575L827.387 575" stroke="#182d45" stroke-width="2"/>
+<path d="M827.387 567L827.387 583" stroke="#182d45" stroke-width="2"/>
+<text x="951" y="580" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">621 / 636</text>
+<text x="1118" y="580" fill="#994326" font-size="17" font-weight="400" text-anchor="end">1 / 320</text>
+<path d="M831 499L831 588" stroke="#994326" stroke-width="1.6"/>
+<text x="831" y="606" fill="#994326" font-size="14" font-weight="600" text-anchor="middle">640 ms</text>
+<text x="32" y="635" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Higher MUSIQ means a higher technical score. Movement is the median of trial-to-base ratios. Less movement can hide errors.</text>
+<text x="32" y="662" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Four recordings × four starts per portrait. Mouth counts use 338 quiet ticks per portrait at each size.</text>
+</g></svg>

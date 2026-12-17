@@ -51,6 +51,48 @@ class Windows(unittest.TestCase):
         self.assertEqual(safe, encode(discarded, True))
         self.assertEqual(sum(1 for _ in decoded(safe)), 16)
 
+    def test_native_geometry_survives_the_research_packet_encoder(self):
+        from research.chertavatar.phase3.cadence import packet
+
+        frames = np.full((16, 480, 640, 3), 147, np.uint8)
+        startup = encode(np.repeat(frames[:1], 25, axis=0), True)
+        first, state = packet(frames, 25, None, span=2)
+        with self.assertRaises(ValueError):
+            packet(frames[:, :384, :512], 41, state, span=2)
+        second, end = packet(frames, 41, state, span=2)
+        self.assertIsNone(end)
+        self.assertEqual(
+            [frame.shape[:2] for frame in decoded(startup + first + second)],
+            [(480, 640)] * 57,
+        )
+
+    def test_rollback_consumes_encoder_but_never_reuses_discarded_pictures(self):
+        from research.chertavatar.phase3.cadence import packet
+
+        frames = np.full((64, HEIGHT, WIDTH, 3), 147, np.uint8)
+        frames[16:32, 150:170] = 100
+        frames[32:48, 200:220] = 175
+        frames[48:, 260:280] = 195
+        first, state = packet(frames[:16], 25, None, span=4)
+        self.assertEqual(first, encode(frames[:16], True))
+        with self.assertRaises(ValueError):
+            packet(frames[16:32], 57, state, span=4)
+        with self.assertRaises(ValueError):
+            packet(frames[16:32], 41, state, span=2)
+        second, saved = packet(frames[16:32], 41, state, span=4)
+        third, after = packet(frames[32:48], 57, saved, span=4)
+        fourth, end = packet(frames[48:], 73, after, span=4)
+        self.assertIsNone(end)
+        self.assertEqual(first + second + third + fourth, encode(frames, True))
+        # The third and fourth packets were never committed. Select a new
+        # continuation from the second, whose encoder was already consumed.
+        retry, reset = packet(frames[48:], 57, saved, span=4)
+        self.assertEqual(retry, encode(frames[48:], True))
+        self.assertEqual(reset.used, 1)
+        received = list(decoded(first + second + retry))
+        self.assertEqual(len(received), 48)
+        self.assertTrue(np.array_equal(received[32:], list(decoded(retry))))
+
     def test_codec_controls_align_on_original_time_after_a_crop(self):
         frames = np.full((49, HEIGHT, WIDTH, 3), 95, np.uint8)
         frames[21:, 120:180, 240:280] = 115
@@ -387,6 +429,87 @@ class Streaming(unittest.IsolatedAsyncioTestCase):
 
     async def next_request(self):
         return await asyncio.wait_for(self.started.get(), 2)
+
+    async def test_optional_join_decodes_both_sides_with_unbroken_audio(self):
+        import json
+        from dataclasses import dataclass
+        from functools import partial
+
+        from research.chertavatar.phase2.stream import Paired, Pending
+        from research.chertavatar.phase3.cadence import play
+        from research.chertavatar.phase3.stitch import Offer, Opportunistic
+
+        @dataclass(frozen=True)
+        class Offered(GeneratedBatch):
+            overlap: object
+
+        entered = asyncio.Event()
+
+        class Lane(Opportunistic):
+            def offer(self, *args):
+                super().offer(*args)
+                if self.pending is not None:
+                    entered.set()
+
+        worker = self.w
+        runner = worker.runner
+        worker.encode = partial(play, span=4)
+        runner.optional_encoder = lane = Lane()
+        n = 16 * FS
+        worker.sent = 25
+        runner.sent = Edge(0, 25 * FS)
+        worker.progress(25)
+        epoch = worker.buffer.epoch
+        starts = (25, 41, 57)
+        source = np.random.default_rng(1707).integers(
+            -14000, 14000, size=3 * n, dtype=np.int16
+        )
+        planned = np.full((48, HEIGHT, WIDTH, 3), 80, dtype=np.uint8)
+        offered = planned.copy()
+        offered[24:32] = 140
+        offered[32:38] = 200
+        for i, tick in enumerate(starts):
+            look = np.zeros(7 * FS, np.int16)
+            if i < 2:
+                look[:] = source[(i + 1) * n : (i + 1) * n + len(look)]
+            a = AudioChunk(
+                "voice", epoch, tick * FS, source[i * n : (i + 1) * n], n, look
+            )
+            rgb = planned[16 * i : 16 * (i + 1)]
+            if i == 2:
+                proposal = Offer(runner.queue[-1].end, offered[24:32], offered[32:38])
+                batch = Offered(a, rgb, 0.35, proposal)
+            else:
+                batch = GeneratedBatch(a, rgb, 0.25)
+            runner.pending_speech[epoch] += 1
+            edge = Edge(i + 1, (tick + 16) * FS)
+            runner.queue.append(
+                Pending(
+                    edge, Paired(batch, i * n, n), time.monotonic(), time.monotonic()
+                )
+            )
+        self.tasks = [asyncio.create_task(worker.publish())]
+        media = [await self.take()]
+        await asyncio.wait_for(entered.wait(), 2)
+        await asyncio.wait_for(lane.pending[2], 2)
+        for tick in starts[1:]:
+            worker.progress(tick)
+            media.append(await self.take())
+        self.assertEqual(runner.stats["join_selected"], 1)
+        pictures, pcm = [], []
+        for start, blob in zip(starts, media, strict=True):
+            k = 4 + int.from_bytes(blob[:4], "big")
+            h = json.loads(blob[4:k])
+            self.assertEqual(h["start"], start)
+            pcm.append(blob[k : k + h["audioSize"]])
+            pictures.append(blob[k + h["audioSize"] :])
+        np.testing.assert_array_equal(
+            np.frombuffer(b"".join(pcm), np.int16), downsample(source)
+        )
+        decoded_frames = np.stack(list(decoded(b"".join(pictures))))
+        self.assertEqual(len(decoded_frames), 48)
+        self.assertLess(abs(decoded_frames.astype(float) - offered).max(), 5)
+        self.assertTrue(np.all(planned == 80))
 
     async def test_midpoint_replaces_only_unpublished_idle(self):
         await self.start()

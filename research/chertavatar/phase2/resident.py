@@ -15,12 +15,13 @@ from .windows import WindowRenderer
 
 
 class SessionBank:
-    def __init__(self, b, session, look):
+    def __init__(self, b, session, look, *, factory=WindowRenderer):
         self.session = session
         self.b = b
         self.look = look
         self.saved = {}
         self.renderer = None
+        self.factory = factory
 
     @torch.inference_mode()
     def render(self, audio, request):
@@ -50,7 +51,7 @@ class SessionBank:
                 cue = replace(cue, profile="speaking")
             with patch.object(b.listening, "preview", lambda _: cue):
                 values = [(audio, f.gen(b, audio).frames)]
-            self.renderer = WindowRenderer(b, STEP, self.look)
+            self.renderer = self.factory(b, STEP, self.look)
         else:
             # Never restore by timestamp alone. A missed replacement may have
             # a different state at precisely the same media timestamp.
