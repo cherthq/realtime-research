@@ -31,6 +31,7 @@ from protocol import (
     BLOCKS,
     DEFAULT_CUT,
     MODELS,
+    PROMPT_MODES,
     TICKS,
     gap_summary,
     restart,
@@ -105,6 +106,21 @@ async def render_live(*args):
     return await asyncio.wrap_future(result)
 
 
+def render_recorded(renderer, job):
+    started = time.monotonic()
+    gaps = []
+
+    def publish(block, data):
+        gaps.extend(block["gaps"])
+        with guard:
+            job["packets"].append(data)
+            block["resources"] = samples[-1] if samples else None
+            job["blocks"].append(block)
+            job["summary"] = gap_summary(gaps, job["cut"])
+
+    renderer.generate(job["mode"], job["cut"], started, publish)
+
+
 def worker():
     global conversation
     try:
@@ -138,16 +154,8 @@ def worker():
                 jobs.task_done()
                 del job, args, future
             continue
-        started = time.monotonic()
-        gaps = []
         try:
-            for block, data in renderer.generate(job["mode"], job["cut"], started):
-                gaps.extend(block["gaps"])
-                with guard:
-                    job["packets"].append(data)
-                    block["resources"] = samples[-1] if samples else None
-                    job["blocks"].append(block)
-                    job["summary"] = gap_summary(gaps, job["cut"])
+            render_recorded(renderer, job)
         except Exception as exc:  # noqa: BLE001 - isolate GPU failures at the worker boundary
             traceback.print_exc()
             job["error"] = str(exc) or type(exc).__name__
@@ -384,17 +392,36 @@ async def live_call(
 prompt_voice = None
 
 
-async def make_prompt(mode, text):
+async def make_prompt(mode, text, fixture_ms=None, *, legacy_schedule=False):
     global prompt_voice
-    from conversation import PromptVoice
-    from prompt import PromptCall, prepare_prompt
+    from prompt import PacedClip, PromptCall, prepare_prompt
     from renderer import encode_live
 
-    if prompt_voice is None:
-        prompt_voice = conversation or await asyncio.to_thread(PromptVoice)
-    pcm = prepare_prompt(await asyncio.to_thread(prompt_voice.speak, text))
-    settings = live_settings() if provider() == "gpt-live" else None
-    call = PromptCall(mode, render_live, encode_live, pcm)
+    if fixture_ms is not None:
+        # A silent lead-in replaces the question. No voice API or synthesis.
+        call = PromptCall(
+            mode,
+            render_live,
+            encode_live,
+            np.zeros(fixture_ms * 48, "<i2"),
+            legacy_schedule=legacy_schedule,
+        )
+        source = PacedClip(call, voice)
+    else:
+        if prompt_voice is None:
+            from conversation import PromptVoice
+
+            prompt_voice = conversation or await asyncio.to_thread(PromptVoice)
+        pcm = prepare_prompt(await asyncio.to_thread(prompt_voice.speak, text))
+        call = PromptCall(mode, render_live, encode_live, pcm)
+        if provider() == "gpt-live":
+            from gpt_live_trial.agent import LiveAgent
+
+            source = LiveAgent(live_settings(), call)
+        else:
+            from call import LocalVoice
+
+            source = LocalVoice(call, conversation)
 
     async def report():
         while True:
@@ -404,7 +431,7 @@ async def make_prompt(mode, text):
     progress_task = asyncio.create_task(report())
     try:
         async with asyncio.timeout(110):
-            return await call.record(settings, conversation)
+            return await call.record(source)
     finally:
         progress_task.cancel()
         await asyncio.gather(progress_task, return_exceptions=True)
@@ -414,8 +441,7 @@ async def make_prompt(mode, text):
 async def spoken_prompt(socket: WebSocket, mode: str):
     if (
         socket.headers.get("origin") != "http://" + socket.headers.get("host", "")
-        or (mode not in MODELS and mode not in WINDOWS)
-        or mode == "prior"
+        or (mode not in PROMPT_MODES and mode not in WINDOWS)
     ):
         await socket.close(code=1008)
         return
@@ -424,11 +450,33 @@ async def spoken_prompt(socket: WebSocket, mode: str):
         event = await asyncio.wait_for(socket.receive_json(), 8)
     except (WebSocketDisconnect, TimeoutError, ValueError):
         return
-    if not isinstance(event, dict) or event.get("provider") != provider():
+    if not isinstance(event, dict):
+        await socket.close(code=1008)
+        return
+    # Retain the former policy only as a fixed-input benchmark control.
+    legacy = event.get("legacySchedule", False)
+    if type(legacy) is not bool or (
+        legacy and (mode != "two" or event.get("provider") != "fixture")
+    ):
+        await socket.close(code=1008, reason="Invalid benchmark control.")
+        return
+    fixture_ms = None
+    if event.get("provider") == "fixture":
+        fixture_ms = event.get("startMs")
+        if (
+            type(fixture_ms) is not int
+            or not 1000 <= fixture_ms <= 10000
+            or fixture_ms % 20
+        ):
+            await socket.close(code=1008, reason="Invalid replay offset or mode.")
+            return
+    elif event.get("provider") != provider():
         await socket.close(code=1008, reason="Voice changed. Refresh the page.")
         return
     text = event.get("text")
-    if not isinstance(text, str) or not 1 <= len(text.strip()) <= 240:
+    if fixture_ms is None and (
+        not isinstance(text, str) or not 1 <= len(text.strip()) <= 240
+    ):
         await socket.close(code=1008, reason="Enter a prompt of 1 to 240 characters.")
         return
     with guard:
@@ -438,7 +486,14 @@ async def spoken_prompt(socket: WebSocket, mode: str):
     if not admitted:
         await socket.close(code=1013, reason="Renderer busy")
         return
-    job = asyncio.create_task(make_prompt(mode, text.strip()))
+    job = asyncio.create_task(
+        make_prompt(
+            mode,
+            text.strip() if fixture_ms is None else None,
+            fixture_ms,
+            legacy_schedule=legacy,
+        )
+    )
     disconnect = asyncio.create_task(socket.receive())
     try:
         done, _ = await asyncio.wait(

@@ -4,10 +4,15 @@ import asyncio
 import io
 import json
 import time
+from collections import deque
 from fractions import Fraction
 
 import av
 import numpy as np
+from realtime.continuous import ContinuousTimeline
+from realtime.contracts import FRAME_SAMPLES, SAMPLE_RATE
+from realtime.streaming import FIRST_FRAMES, NEXT_FRAMES
+
 from call import Call, LocalVoice
 from research.chertavatar.phase2.timing import stages
 from scipy.signal import resample_poly
@@ -16,6 +21,36 @@ RATE = 24000
 FRAME = RATE // 25
 TICK = RATE // 50
 CLOCK = Fraction(1, RATE)
+
+
+class DeadlineTimeline(ContinuousTimeline):
+    """Defer only a new listening block while the first reply is filling."""
+
+    MARGIN = 0.100
+
+    def __init__(self):
+        super().__init__()
+        self.playable_until = 0.0
+        self.costs = deque(maxlen=4)
+        self.deferred = set()
+
+    def observe(self, frame, playable_until, cost):
+        self.playable_until = playable_until
+        # Startup lacks full attention history and underestimates steady cost.
+        if frame >= FIRST_FRAMES + NEXT_FRAMES:
+            self.costs.append(cost)
+
+    def defer_idle(self, buffer, needed):
+        if not self.costs or not len(buffer.samples):
+            return False
+        # Only count already playable video. Assume real-time arrival and
+        # recheck on every audio/clock event so a late provider can't starve us.
+        missing = (needed - len(buffer.samples)) / SAMPLE_RATE
+        remaining = self.playable_until - time.monotonic()
+        if missing + max(self.costs) + self.MARGIN > remaining:
+            return False
+        self.deferred.add(self.position // FRAME_SAMPLES)
+        return True
 
 
 def voiced(pcm, step):
@@ -48,10 +83,39 @@ def breakdown(end, voice, request, compute, ready, audible):
     }
 
 
+class PacedClip:
+    """Feed the same recorded reply on the 20 ms input clock for both arms."""
+
+    def __init__(self, call, pcm):
+        self.call = call
+        self.pcm = pcm
+        self.position = -len(call.prompt)
+
+    async def start(self):
+        pass
+
+    async def close(self):
+        pass
+
+    def microphone(self, packet):
+        start = self.position
+        self.position += len(packet) // 2
+        if start < 0 or start >= len(self.pcm):
+            return
+        if start == 0:
+            self.epoch = self.call.buffer.begin("fixture")
+            self.call.voice_start[self.epoch] = time.monotonic()
+        self.call.buffer.append("fixture", self.epoch, self.pcm[start : self.position])
+        if self.position >= len(self.pcm):
+            self.call.buffer.finish("fixture", self.epoch)
+
+
 class PromptCall(Call):
-    def __init__(self, mode, render, encode, prompt):
+    def __init__(self, mode, render, encode, prompt, *, legacy_schedule=False):
         # The demo sink is local. Client transport cannot pace the renderer.
         super().__init__(self, mode, True, render, encode)
+        if not legacy_schedule and not self.interruptible:
+            self.runner.timeline = DeadlineTimeline()
         self.prompt = prompt
         self.origin = None
         self.started = asyncio.Event()
@@ -109,7 +173,18 @@ class PromptCall(Call):
         start = max(self.end, round((now - self.origin) * RATE))
         self.gaps += start - self.end
         meta["at"] = start
+        if "cpuLagMs" in meta:
+            meta["renderStartMs"] = round(
+                1000 * (item.batch.render_started - self.origin), 3
+            )
+            meta["cpuStartMs"] = round(meta["renderStartMs"] + meta.pop("cpuLagMs"), 3)
         self.end = start + len(meta["motion"]) * FRAME
+        policy = self.runner.timeline
+        if isinstance(policy, DeadlineTimeline):
+            policy.observe(
+                meta["start"], self.origin + self.end / RATE, now - requested
+            )
+            meta["deferredIdle"] = meta["start"] in policy.deferred
         self.blocks.append(meta)
         self.audio.append(pcm)
         if len(active):
@@ -180,13 +255,8 @@ class PromptCall(Call):
             i += step
             await asyncio.sleep(max(0, self.origin + i / step / 50 - time.monotonic()))
 
-    async def record(self, settings, conversation):
-        if settings:
-            from gpt_live_trial.agent import LiveAgent
-
-            self.voice = LiveAgent(settings, self)
-        else:
-            self.voice = LocalVoice(self, conversation)
+    async def record(self, voice):
+        self.voice = voice
         tasks = []
         try:
             await self.voice.start()
@@ -238,6 +308,8 @@ class PromptCall(Call):
                 self.origin + audible / RATE,
             ),
             "gapsMs": self.gaps * 1000 / RATE,
+            "fixture": isinstance(self.voice, PacedClip),
+            "deadlineScheduling": isinstance(self.runner.timeline, DeadlineTimeline),
             "captions": self.captions,
             "truncated": truncated,
         }

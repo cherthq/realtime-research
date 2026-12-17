@@ -52,9 +52,11 @@ function buttons() {
   $("render").textContent = job ? "Generating…" : "Generate clip";
   $("clipTab").disabled = $("promptTab").disabled = !!job || !!pending;
   $("model").disabled = !!job || !!pending;
-  $("question").disabled = !!pending;
-  $("generate").disabled = !pending && (phase !== "Ready" || !$("question").value.trim());
-  $("generate").textContent = pending ? "Cancel" : "Generate reply";
+  const fixed = fixedReply();
+  $("fixedReply").disabled = $("startMs").disabled = !!pending;
+  $("question").disabled = !!pending || fixed;
+  $("generate").disabled = !pending && (phase !== "Ready" || (!fixed && !$("question").value.trim()));
+  $("generate").textContent = pending ? "Cancel" : fixed ? "Run fixed reply" : "Generate reply";
   $("interrupt").disabled = !!job;
   $("cut").disabled = !!job || !cut();
   $("export").disabled = !active?.done;
@@ -372,8 +374,11 @@ function chart(id, curves, max, options = {}) {
     c.setLineDash([4, 3]);
     c.strokeStyle = "#858e89";
     c.beginPath();
-    c.moveTo(left, y(options.mark));
-    c.lineTo(w - 5, y(options.mark));
+    options.mark.forEach((budget, i) => {
+      if (i === 0) c.moveTo(left, y(budget));
+      if (i > 0 && options.mark[i - 1] !== budget) c.lineTo(x(i), y(budget));
+      c.lineTo(x(i + 1), y(budget));
+    });
     c.stroke();
     c.setLineDash([]);
   }
@@ -423,8 +428,7 @@ function drawMetrics(run, t) {
   );
   $("mutedKey").hidden = !cancelled.some(Boolean);
   const latency = blocks.flatMap((b) => Array(b.motion.length).fill(b.ms));
-  const checkpoints = promptTab && cfg.promptOnly?.includes(run?.mode ?? $("model").value);
-  $("blockBudget").textContent = checkpoints ? "640 ms per segment" : "1.28 s per block";
+  const budget = blocks.flatMap((b) => Array(b.motion.length).fill((b.frames || cfg.block) * 40));
   const opts = { axis: true, n: run?.ticks || cfg.ticks, at: blocks.length ? t : null };
   $("gap").textContent = motion[t] != null ? motion[t].toFixed(2) + "%" : "—";
   chart("mouth", [[motion, ink]], Math.max(2, Math.ceil(Math.max(0, ...motion))), {
@@ -436,10 +440,13 @@ function drawMetrics(run, t) {
     "timing",
     [[latency, ink]],
     Math.max(1600, Math.ceil(Math.max(0, ...latency) / 400) * 400),
-    { ...opts, mark: checkpoints ? 640 : 1280 },
+    { ...opts, mark: budget },
   );
+  const frames = budget[t] / 40;
   $("latency").textContent = blocks.length
-    ? ms(mean(run)) + (checkpoints ? " / segment" : " / block")
+    ? promptTab
+      ? ms(latency[t]) + " / " + frames + " frames"
+      : ms(mean(run)) + " / block"
     : "—";
   $("first").textContent = promptTab
     ? "VM stalls " + ms(run?.gapsMs)
@@ -517,12 +524,7 @@ async function init() {
   for (const [id, [label]] of Object.entries(cfg.models)) $("model").add(new Option(label, id));
   $("cut").value = cfg.defaultCut;
   $("scrub").max = cfg.ticks;
-  $("model").onchange = () => {
-    if (promptTab) {
-      promptTitle();
-      plotMovie();
-    } else choose();
-  };
+  $("model").onchange = () => (promptTab ? updateSource() : choose());
   $("promptTab").onclick = () => !promptTab && switchTab(true);
   $("clipTab").onclick = () => promptTab && switchTab(false);
   initPrompt();
@@ -592,7 +594,7 @@ async function switchTab(live) {
   if ($("model").selectedOptions[0]?.disabled) $("model").value = "two";
   $("frame").getContext("2d").clearRect(0, 0, 512, 384);
   if (live) {
-    promptTitle();
+    updateSource();
     refresh();
   }
   if (!live) {

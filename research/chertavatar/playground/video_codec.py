@@ -1,6 +1,7 @@
 """Byte-framed video packets for the private playground."""
 
 import io
+import time
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -109,6 +110,7 @@ def encode_live(item, previous, h264, mode, *, sequence=None):
     from research.chertavatar.phase2 import WINDOWS
     from research.chertavatar.phase2.audio import downsample, packet_pcm
 
+    cpu = time.monotonic()
     batch = item.batch
     audio = batch.audio
     prefix = None
@@ -131,6 +133,7 @@ def encode_live(item, previous, h264, mode, *, sequence=None):
         wave = downsample(audio.pcm).tobytes()
     meta = {
         **metrics,
+        "frames": len(batch.frames),
         "mode": mode,
         "ms": round(batch.compute_seconds * 1000, 1),
         "epoch": audio.epoch,
@@ -140,11 +143,14 @@ def encode_live(item, previous, h264, mode, *, sequence=None):
         "speechOffset": getattr(item, "speech_offset", 0),
         "audioSize": len(wave),
     }
-    header = json.dumps(meta, allow_nan=False).encode()
     if sequence is not None and audio.sample_start:
         data, prefix = sequence(batch.frames, audio.sample_start // FS, prefix)
     else:
         data = encode(batch.frames, h264)
     if sequence is not None:
         pixels = (pixels, prefix)
+    if hasattr(batch, "render_started"):
+        meta["cpuLagMs"] = round(1000 * (cpu - batch.render_started), 3)
+        meta["cpuMs"] = round(1000 * (time.monotonic() - cpu), 3)
+    header = json.dumps(meta, allow_nan=False).encode()
     return len(header).to_bytes(4, "big") + header + wave + data, pixels

@@ -72,3 +72,37 @@ test("graphs exclude unplayed frames and account for a 200 ms stall", () => {
   assert.equal(last.motion.length, 10);
   assert.equal(last.speech.length, 10);
 });
+
+test("deadline replay distinguishes a wait, a fallback and no intervention", () => {
+  assert.match(player.deadlineNote([{deferredIdle: true, speechSamples: 61440}]), /started speech/);
+  assert.match(player.deadlineNote([{deferredIdle: true, speechSamples: 0}]), /listening block/);
+  assert.equal(player.deadlineNote([{ deferredIdle: false }]), "");
+});
+
+test("fixed audio survives a model switch", () => {
+  player.$("fixedReply").checked = true;
+  for (const model of ["two", "four", "stop", "strict", "temporary", "anchor"]) {
+    player.$("model").value = model;
+    assert.equal(player.fixedReply(), true);
+  }
+  player.$("model").value = "two";
+});
+
+test("fixed replies exclude pre-arrival time with detailed checkpoint timing", () => {
+  player.drawBreakdown({
+    fixture: true,
+    promptMs: 2400,
+    replyMs: 3450,
+    delayMs: 1050,
+    timing: { voice: 50, wait: 500, render: 300, vm: 100, play: 100 },
+    stages: {
+      voice: 50, context: 420, slot: 80, render: 300,
+      overhead: 40, hold: 60, queue: 70, leading: 30,
+    },
+  });
+  assert.equal(nodes.roundTotal.textContent, "1000 ms");
+  const bars = nodes.segments.children;
+  assert.equal(bars.length, 7);
+  assert.equal(parseFloat(bars[0].style.width), 42);
+  assert.match(nodes.timingNote.textContent, /Audio arrives at 2.45 s/);
+});

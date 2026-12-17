@@ -27,7 +27,12 @@ class Playback(PromptCall):
     def __init__(self, mode, render, encode, mark):
         # The marker is an offset on the VM clock. No microphone is opened.
         super().__init__(
-            mode, render, encode, np.zeros(round(mark * 48000), dtype=np.int16)
+            # Keep the offline control on the same scheduler used to collect the tables.
+            mode,
+            render,
+            encode,
+            np.zeros(round(mark * 48000), dtype=np.int16),
+            legacy_schedule=True,
         )
         self.mark = mark
         self.source = []

@@ -85,7 +85,16 @@
               <button id="clearMovie" class="plain">Clear</button>
             </div>
             <form id="questionForm">
-              <label for="question">Prompt</label>
+              <div class="sourceLine">
+                <label id="inputLabel" for="question">Prompt</label>
+                <label id="fixedChoice"><input type="checkbox" id="fixedReply" /> Fixed reply</label>
+              </div>
+              <select id="startMs" hidden>
+                <option value="2400">2.40 s</option>
+                <option value="2720">2.72 s</option>
+                <option value="3040">3.04 s</option>
+                <option value="3360">3.36 s</option>
+              </select>
               <textarea
                 id="question"
                 maxlength="240"
@@ -158,7 +167,7 @@
               aria-label="GPU render time per block in milliseconds"
             ></canvas>
             <div class="strip">
-              <span id="blockBudget">1.28 s per block</span><span id="first">First frame —</span>
+              <span>Dashed line · playback budget</span><span id="first">First frame —</span>
             </div>
           </div>
           <div class="group">
@@ -187,6 +196,11 @@
         Type a short English question. Piper reads it to the voice model in real time. The VM runs
         the avatar continuously, then sends the finished MP4 with both voices. Each run starts a
         fresh conversation. No microphone is used.
+      </p>
+      <p>
+        For a controlled comparison, enable Fixed reply on any Prompt model.
+        The VM listens in silence, then receives the same six seconds of recorded audio in
+        20 ms packets. Keep the start time identical for both runs. No voice API is called.
       </p>
       <h3>Reply latency</h3>
       <p>
@@ -218,6 +232,8 @@
       <h3>Model settings</h3>
       <p>
         Two steps uses the experimental distilled adapter. Four steps uses the original schedule.
+        Every Prompt model uses the same playback scheduler. When a reply is arriving, it waits
+        for speech if queued video covers audio arrival, rendering, encoding and a 100 ms margin.
         The other settings change two-step inference. Quiet stop explicitly uses the listening
         prompt during silence and on a fully quiet final half-block. Weak anchor applies at its
         start. Earlier cue requires a known restart, so it is available in Recorded test. Checkpoint
