@@ -15,6 +15,7 @@ from phase4.deferred import install
 
 from .arrival import CONTEXTS
 from .baseline import digest, engine, pose, solver
+from .cadence import ARMS as CADENCE
 from .field import EYE, POSTURE
 from .gate import POLICIES
 from .route import LocalRead
@@ -51,7 +52,15 @@ def main():
     p.add_argument("--blocks", type=int, default=24)
     p.add_argument(
         "--kind",
-        choices=("mouth", "eyes", "posture", "context", "timing", "visibility"),
+        choices=(
+            "mouth",
+            "eyes",
+            "posture",
+            "context",
+            "timing",
+            "visibility",
+            "cadence",
+        ),
         default="mouth",
     )
     p.add_argument("--layer", type=int, default=28)
@@ -70,6 +79,7 @@ def main():
                     + tuple(CONTEXTS)
                     + tuple(TIMING)
                     + tuple(VISIBLE)
+                    + CADENCE
                 )
             )
         ),
@@ -94,7 +104,14 @@ def main():
         or (len(args.arms) > 1 and "plain" not in args.arms)
     ):
         raise ValueError("Need matched visibility controls or one fixed arm")
-    if args.kind in ("mouth", "context", "timing", "visibility"):
+    if args.kind == "cadence" and (
+        args.steps != 4
+        or args.style
+        or not set(args.arms) <= set(CADENCE)
+        or "plain" not in args.arms
+    ):
+        raise ValueError("Expected paired four-step cue study")
+    if args.kind in ("mouth", "context", "timing", "visibility", "cadence"):
         context = None
         b = f.start()
     else:
@@ -110,7 +127,11 @@ def main():
     with torch.inference_mode(), solver(b, args.steps):
         open_portrait(b, "call02", args.seed)
         visibility = None
-        if args.kind == "visibility":
+        if args.kind == "cadence":
+            from .cadence import pair
+
+            cue = None
+        elif args.kind == "visibility":
             from .visibility import Visibility
 
             visibility = Visibility(

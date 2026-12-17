@@ -1,12 +1,47 @@
 """No checkpoint or recording required."""
 
 import unittest
+from dataclasses import dataclass
+
+import numpy as np
 from importlib.util import find_spec
 
-from phase45 import photometry, visibility
+from phase45 import cadence, photometry, visibility
+
+
+@dataclass(frozen=True)
+class Cue:
+    speech_chunks: int
+    epoch: int = 2
+    profile: str = "quiet"
 
 
 class Coverage(unittest.TestCase):
+    def test_decision_length(self):
+        x = np.zeros(23 * 1920, np.int16)
+        x[16 * 1920 :] = 1000
+        for arm in cadence.ARMS[:-1]:
+            self.assertEqual(cadence.decide(arm, None, Cue(0), x, 0).profile, "quiet")
+        self.assertEqual(
+            cadence.decide("oracle", None, Cue(0), x, 0, True).profile, "onset"
+        )
+        with self.assertRaisesRegex(ValueError, "Only the offline"):
+            cadence.decide("timed", None, Cue(0), x, 0, True)
+        x[0] = -32768
+        for arm, expected in [("timed", "onset"), ("brief", "speaking")]:
+            self.assertEqual(
+                cadence.decide(arm, Cue(2), Cue(3), x, 0).profile, expected
+            )
+        self.assertEqual(
+            cadence.decide("grouped", Cue(2), Cue(3), x, 1).speech_chunks, 2
+        )
+        self.assertEqual(
+            cadence.decide("grouped", Cue(2, 1), Cue(1), x, 1).speech_chunks, 1
+        )
+        self.assertEqual(
+            cadence.decide("grouped", Cue(0), Cue(1), x, 1).speech_chunks, 1
+        )
+
     def test_front_middle_back(self):
         for branch, n in [(1, 32), (2, 768)]:
             self.assertEqual(visibility.part(3 * n, branch), 2 * n)
