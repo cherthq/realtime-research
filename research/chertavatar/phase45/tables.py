@@ -49,6 +49,10 @@ def rates(root, names):
                 "peak_gib": info["peak"] / 2**30,
                 "reserved_gib": info.get("reserved", np.nan) / 2**30,
                 "text_gib": stats.get("text_bytes", 0) / 2**30,
+                "logical_text_gib": stats.get("logical_bytes", np.nan) / 2**30,
+                "pinned_gib": stats.get("pinned_bytes", 0) / 2**30,
+                "verified_kv": stats.get("checked", 0),
+                "transfer": stats.get("transfer_policy"),
                 "switches": stats.get("cue_switches", 0),
             }
             halves = arm in ("split", "fast")

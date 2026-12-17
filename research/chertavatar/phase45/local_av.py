@@ -23,18 +23,28 @@ def clock(packets, pcm):
     end = 0
     times = []
     wave = []
-    for first, size, _, at, *_ in packets:
+    sound = 0
+    for first, size, speech, at, *_ in packets:
         if size <= 0 or first != frames or at < end or at - end > 8 * 24000:
             raise ValueError("Discontinuous stream")
         visible = np.arange(frames, frames + size) % 25 != 24
         times.append(at + np.arange(size) * tick)
         wave.append(np.zeros(at - end, dtype=np.int16))
-        wave.append(pcm[frames * tick : (frames + size) * tick])
+        # The receiver stores no PCM bytes for an idle packet. A nonempty
+        # packet spans its full duration, including padding around speech.
+        # Its speech count is in source (48 kHz) samples.
+        if not 0 <= speech <= 2 * size * tick:
+            raise ValueError("Invalid speech count")
+        if speech:
+            wave.append(pcm[sound : sound + size * tick])
+            sound += size * tick
+        else:
+            wave.append(np.zeros(size * tick, dtype=np.int16))
         if not visible.any():
             raise ValueError("No displayable frame")
         frames += size
         end = at + size * tick
-    if len(pcm) != frames * tick or packets[0][3] != 0:
+    if len(pcm) != sound or packets[0][3] != 0:
         raise ValueError("Receiver audio duration mismatch")
     # Use the actual packet boundaries even for sub-tick handoffs.
     source = (
@@ -91,7 +101,7 @@ def recover(folder, r):
         timeout=90,
     ).stdout
     y = np.frombuffer(raw, np.uint8).reshape(-1, 384, 512, 3)
-    if len(y) * 960 != len(pcm):
+    if len(y) != sum(packet[1] for packet in r["packets"]):
         raise ValueError("Decoder lost pictures")
     return y[timing], wave
 

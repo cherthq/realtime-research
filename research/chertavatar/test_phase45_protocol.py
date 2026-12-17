@@ -136,7 +136,7 @@ class Display(unittest.TestCase):
         u = np.random.default_rng(213).normal(size=(8, 3, 5, 4))
         y = u.copy()
         y[6:] += 8.75
-        for kind in ["past", "trend", "pair", "joint"]:
+        for kind in ["past", "trend", "pair", "joint", "blend"]:
             np.testing.assert_allclose(residual(u[:6], kind), residual(y, kind)[:6])
             np.testing.assert_array_equal(residual(np.ones_like(u), kind), 0)
         np.testing.assert_allclose(
@@ -292,18 +292,69 @@ class Ledger(unittest.IsolatedAsyncioTestCase):
 
 
 class Transport(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("pandas"), "Requires pandas")
+    def test_receiver_pairing(self):
+        import pandas as pd
+
+        from phase45.receiver import paired
+
+        t = pd.DataFrame(
+            [
+                {
+                    "name": "math",
+                    "mode": mode,
+                    "phase": i,
+                    "marker_ms": 3600 + i * 40,
+                    "voice_ms": 500,
+                    "context_slot_ms": 160 + (7 - i) * 40,
+                    "compute_ms": 320,
+                    "play_ms": 80,
+                    "delivery_ms": hold,
+                    "delay_ms": 1060 + (7 - i) * 40 + hold,
+                    "annotated_lo": 1320 + (7 - i) * 40 + hold,
+                    "annotated_hi": 1440 + (7 - i) * 40 + hold,
+                    "cut_ms": None,
+                    "input_sha": "same",
+                    "inserted_ms": 0,
+                    "gaps_ms": 20 if i == 1 and mode == "flow0" else 0,
+                }
+                for mode, hold in (("base7", 410), ("flow0", 170))
+                for i in range(8)
+            ]
+        )
+        (row,) = paired(t.sample(frac=1, random_state=1), "study")
+        self.assertEqual(row["new_display_gaps"], 1)
+        self.assertEqual(row["high"], -240)
+        self.assertEqual(row["faster"], 8)
+        with self.assertRaises(ValueError):
+            list(paired(t.iloc[1:], "study"))
+        with self.assertRaises(ValueError):
+            list(paired(pd.concat([t, t]), "study"))
+        for key, value in (("marker_ms", 1), ("input_sha", "wrong"), ("cut_ms", 10)):
+            bad = t.copy()
+            bad.loc[0, key] = value
+            with self.assertRaises(ValueError):
+                list(paired(bad, "study"))
+        t.loc[0, "annotated_hi"] += 30
+        with self.assertRaises(AssertionError):
+            list(paired(t, "study"))
+
     def test_sink_holds_through_gaps(self):
-        p = [[0, 25, 0, 0], [25, 16, 0, 25920]]
-        y = np.arange(41 * 960, dtype=np.int16)
+        p = [[0, 25, 0, 0], [25, 16, 126, 25920]]
+        y = np.arange(16 * 960, dtype=np.int16)
         ix, wave = playout(p, y)
         np.testing.assert_array_equal(ix[23:29], [23, 23, 23, 23, 25, 26])
         self.assertEqual(ix[-1], 40)
-        self.assertFalse(wave[24000:25920].any())
-        np.testing.assert_array_equal(wave[25920:], y[24000:])
+        self.assertFalse(wave[:25920].any())
+        np.testing.assert_array_equal(wave[25920:], y)
+        with self.assertRaises(ValueError):
+            playout(p, np.pad(y, (24000, 0)))
+        with self.assertRaises(ValueError):
+            playout([p[0], [25, 16, 16 * 1920 + 1, 25920]], y)
         with self.assertRaises(ValueError):
             playout(p, y[:-1])
         with self.assertRaises(ValueError):
-            playout([p[0], [25, 16, 0, 23999]], y)
+            playout([p[0], [25, 16, 99, 23999]], y)
 
     def test_packet_lifetime(self):
         y = np.arange(23 * FS, dtype=np.int16)

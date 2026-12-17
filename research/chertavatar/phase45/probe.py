@@ -65,17 +65,19 @@ def data(history, pred, anchor):
 
 
 @contextmanager
-def observe(split, hook, *, evaluations=4):
+def observe(split, hook, *, evaluations=4, packet=None):
     from realtime.gpu import avatarforever as worker
 
     if evaluations not in (2, 4):
         raise ValueError("Unsupported schedule")
+    if packet is not None and (not split or packet not in (0, 1)):
+        raise ValueError("Choose a valid split packet")
     original = worker.EulerDiffusionStep.step
     ticks = 0
 
     def replace(self, latent, prediction, sigmas, step):
         nonlocal ticks
-        part = ticks // evaluations
+        part = (packet or 0) + ticks // evaluations
         if step != ticks % evaluations or part >= 1 + int(split):
             raise ValueError("Unexpected solver sequence")
         if (
@@ -101,7 +103,7 @@ def observe(split, hook, *, evaluations=4):
 
     with patch.object(worker.EulerDiffusionStep, "step", replace):
         yield
-    if ticks != evaluations * (1 + int(split)):
+    if ticks != evaluations * (1 + int(split and packet is None)):
         raise ValueError("Missed solver evaluations")
 
 

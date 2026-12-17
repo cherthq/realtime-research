@@ -33,17 +33,21 @@ class Trip:
         return self.g.replays >= self.limit
 
 
-def measure(b, h, g, lead, correct, stale, interrupt, alternate):
+def measure(b, h, g, lead, correct, stale, interrupt, alternate, *, wrap=None):
     def fresh():
         f.put(b, h)
         return WindowRenderer(b)
 
     r = fresh()
+    if wrap is not None:
+        wrap(r)
     front = r.render(lead, 2, None)
     truth = r.render(correct, 3, None)
     target = r.cursor.state
     f.put(b, h)
     graph = Renderer(b, engine=g, trim=False)
+    if wrap is not None:
+        wrap(graph)
     initial = graph.cursor
     y, front_cost = f.timed(graph.render, lead, 2, None)
     mid = graph.cursor

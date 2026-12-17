@@ -25,6 +25,13 @@ RULES = {
     "jointlow": ("joint", 0.20, False),
     "jointneg": ("joint", -0.30, False),
     "jointaway": ("joint", 0.30, True),
+    "blend": ("blend", 0.15, False),
+    "blendaway": ("blend", 0.15, True),
+    "blendneg": ("blend", -0.15, False),
+    "away15": ("pair", 0.15, True),
+    "neg15": ("pair", -0.15, False),
+    "driftaway": ("trend", 0.15, True),
+    "driftneg": ("trend", -0.15, False),
 }
 
 
@@ -32,6 +39,8 @@ def residual(x, kind):
     """Time-major. Works with numpy or torch. Never modify x in place."""
     if len(x) not in (6, 8):
         raise ValueError("Need four history codes and one or two known pairs")
+    if kind == "blend":
+        return residual(x, "pair") + residual(x, "trend")
     if kind == "joint":
         return residual(x, "pair") + 0.5 * residual(x, "trend")
     if kind == "pair":
