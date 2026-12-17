@@ -141,6 +141,11 @@ def encode(left, right, path):
         "5",
         "-c:v",
         "libx264",
+        # Keep decode order equal to presentation order. A skipped tick
+        # before the last picture can otherwise shorten MP4 stream.duration
+        # by 40 ms even when the final timestamps are correct.
+        "-bf",
+        "0",
         "-profile:v",
         "high",
         "-pix_fmt",

@@ -115,6 +115,55 @@ def body(root, out, singles):
         )
 
 
+def endpoints(root, out, jobs):
+    from .longitudinal import pair_motion
+    from .posture import pairs
+
+    expected = {
+        (t, lag)
+        for t, _, ends in pairs((i, i) for i in range(2, 768, 8))
+        for lag in ends
+    }
+    traces = []
+    for name in jobs:
+        src = root / name
+        cfg = json.loads((src / "complete.json").read_text())
+        t = pd.read_csv(src / "tracks.csv")
+        if len(t) != cfg["rows"] or set(t.run) != set(cfg["methods"]):
+            raise ValueError("Missing endpoint tracks")
+        traces.append(t)
+    if not traces:
+        raise ValueError("Missing endpoint comparisons")
+    data = pd.concat(traces)
+    result = []
+    for key in TRANSFER:
+        arms = {}
+        for name, q in data[data.key == key].groupby("run"):
+            x = q.set_index(["t", "lag"]).sort_index()
+            if (
+                x.index.duplicated().any()
+                or set(x.index) != expected
+                or (x.px.notna() != (x.points >= 6)).any()
+            ):
+                raise ValueError("Missing endpoint observation")
+            arms[name] = x
+        if set(arms) != set(data.run):
+            raise ValueError("Missing test portrait")
+        comparisons = [
+            ("whole4", a) for a in ["rawfour01:fast", "calfour01:fast", "split2"]
+        ]
+        comparisons.append(("mixwhole:whole", "mixsplit:fast"))
+        for name in sorted(arms):
+            if name.startswith(("bendmix:", "mix2:")):
+                comparisons.extend(
+                    (a, name) for a in ["mixwhole:whole", "mixsplit:fast"]
+                )
+        result.extend(
+            r for r in pair_motion(arms, comparisons) if r["label"] != "opening"
+        )
+    save(out / "endpoints.csv", result)
+
+
 def guard_cuts(root, jobs):
     reference = None
     for job in jobs:
@@ -217,12 +266,15 @@ if __name__ == "__main__":
         "panels", nargs="+", choices=("calibrate", "acoustic", "body", "memory")
     )
     ap.add_argument("--singles", nargs="+", default=[])
+    ap.add_argument("--tracks", nargs="+", default=[])
     ap.add_argument("--banks", nargs="+", default=[])
     ap.add_argument("--repeats", nargs="+", default=[])
     ap.add_argument("--repairs", nargs="+", default=[])
     ap.add_argument("--cuts", nargs="+", default=[])
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.tracks:
+        endpoints(a.root, a.out, a.tracks)
     if "calibrate" in a.panels:
         calibrate(a.root, a.out)
     if "body" in a.panels:

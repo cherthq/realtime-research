@@ -59,22 +59,29 @@ def pairs(frames):
 
 
 def collect(job):
-    import cv2
-    import mediapipe as mp
-    import score
     from inputs import ROOT
-
-    from phase4.shoulder_path import calibration
-    from phase4.torso import GRID, LUT, drift
 
     from .drift import validate
     from .horizon import audio
 
-    cv2.setNumThreads(1)
-    calibration()
     src = ROOT.parent / job
     cfg, _, rows = validate(src)
     raw = audio(len(rows))[: len(rows) * 32 * 1920]
+    results = measure(job, cfg["portrait"], raw, source(src, rows))
+    write(ROOT / (job + ".csv"), results)
+    return len(results)
+
+
+def measure(job, key, raw, frames):
+    import cv2
+    import mediapipe as mp
+    import score
+
+    from phase4.shoulder_path import calibration
+    from phase4.torso import GRID, LUT, drift
+
+    cv2.setNumThreads(1)
+    calibration()
     power = np.mean((raw.reshape(-1, 1920).astype(float) / 32768) ** 2, 1)
     results = []
 
@@ -89,7 +96,7 @@ def collect(job):
             model_selection=0
         ) as segment,
     ):
-        for t, rgb, ends in pairs(source(src, rows)):
+        for t, rgb, ends in pairs(frames):
             face = score.sample(rgb, mesh)
             zone = score.zone(rgb, face, segment, step=GRID) if face else None
             a = gray(rgb)
@@ -102,7 +109,7 @@ def collect(job):
                 results.append(
                     {
                         "run": job,
-                        "key": cfg["portrait"],
+                        "key": key,
                         "t": t,
                         "lag": k,
                         "cycle": t // (32 * CYCLE),
@@ -113,8 +120,7 @@ def collect(job):
                 )
             if t % 3200 == 2:
                 print(job, t // 25, flush=True)
-    write(ROOT / (job + ".csv"), results)
-    return len(results)
+    return results
 
 
 def main():
