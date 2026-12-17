@@ -13,13 +13,41 @@ uses the demo's LiveAgent with Marin and incurs OpenAI usage charges.
 Local mode uses Whisper, Qwen3 and Piper. Neither mode needs a microphone.
 
 The VM starts the prompt when the first avatar block is ready. The demo's
-ContinuousRunner generates frames continuously through listening, waiting
-and speaking. The first block covers one second and later blocks cover
-1.28 seconds each at 25 fps. The VM preserves late frames as playback gaps.
+ContinuousRunner generates frames through listening, waiting and speaking.
+The first block covers one second. The default uses 1.28-second blocks
+at the model's native 25 Hz. The optional checkpoint runner sends 640 ms
+segments after the first block. The VM preserves late frames as playback gaps.
 It packages the original H.264 stream and both voices in an MP4. Playback
 starts on demand once the entire file is in the browser. **End of prompt**
 seeks to the start of the response delay. Use **Save MP4** before clearing,
 replacing or leaving the replay. The VM keeps no prompt replay library.
+
+### Try interruptible playback
+
+In **Prompt**, select **Checkpoint 16 + 7**, then repeat the same prompt
+with **Two steps**. Each live provider request can cost money and may yield
+a different reply. The [offline replay](../phase2/README.md) holds the voice and
+packet timing fixed without opening a provider session.
+
+The 16 frames cover 640 ms. The 7 additional ticks preserve 280 ms of audio
+lookahead. While the speaker is still sending audio, the renderer can start
+at 920 ms of available audio instead of 1,560 ms. A finished utterance can
+need less. A checkpoint can replace listening video only before delivery.
+Late work leaves the original timeline intact. The 16 + 3 and 16 + 0
+options test shorter lookahead and have shown articulation regressions.
+Recorded test keeps its fixed 32-frame timeline.
+
+**Checkpoint 16 + 7 · Paired H.264** is a separate Prompt experiment.
+It sends each segment immediately and lets the second use the first as a
+compression reference. If cancellation replaces an encoded second half, the
+encoder rebuilds its state from the sent first half. A byte mismatch forces a
+fresh keyframe. The browser call path opens a new decoder for each packet and
+therefore rejects this mode. The original **Two steps** remains the default.
+
+Use a single renderer owner, 512 × 384 and the default pause setting for this
+experiment. Keep the optional native 32-frame pause extension disabled.
+Choose **Two steps** to return to ordinary playback. End the current call
+before changing modes. See [measured limitations](../PHASE2.md).
 
 ### What the models share
 
@@ -49,7 +77,7 @@ in both tabs for every setting.
 
 ### Shared playback scheduling
 
-All Prompt variants use the same deadline rule. Each run measures its
+The original 32-frame Prompt variants use the same deadline rule. Checkpoint variants use a separate replaceable queue. Each run measures its
 own rendering cost. Fixed reply provides the same paced audio for all
 variants. Recorded test has all its audio upfront and needs no wait
 decision. The deadline rule only applies while the first speech block
@@ -72,7 +100,7 @@ feeds 20 ms packets at real-time speed. The delay starts at the first
 packet. Benchmark output goes to `runs/playground/listening-*`.
 
 Run these separately with the VM idle. The first compares the original
-Two steps policy with the shared default. The second runs all Prompt
+Two steps policy with the shared default. The second runs the original 32-frame Prompt
 variants at one audio arrival time.
 
 ```sh
@@ -110,13 +138,21 @@ more arrival timings and provider jitter before generalizing the latency gains.
 For typed prompts, reply latency runs from the last audible prompt window to
 the start of the first audible reply window on the VM (20 ms resolution,
 −46 dBFS RMS). It excludes prompt synthesis, startup, packaging and download.
-The stacked bar partitions this delay into five stages.
+The expanded bar separates eight stages. They add up to one observed delay.
 
-- **Voice model response** includes turn detection and the voice provider connection.
-- **Audio context wait** covers collecting audio context and getting a render slot.
-- **Avatar render** measures computation for the first block with audible speech.
-- **VM overhead** includes dispatch, frame analysis and encoding for that block.
-- **Playback queue wait** covers queued video and silence before audible speech.
+1. **Voice model response** includes turn detection and the provider connection.
+2. **Collect audio** ends when enough input has arrived for this segment.
+3. **Wait for renderer** ends when the worker requests rendering.
+4. **Avatar render** covers the render that supplied the first audible reply.
+5. **Dispatch and encode** includes worker overhead, frame analysis and compression.
+6. **Hold before send** keeps encoded video replaceable while the player catches up.
+7. **Playback queue** covers media already ahead of the new packet.
+8. **Leading silence** ends at the first audible 20 ms window.
+
+If a segment starts with another packet or its readiness time is unavailable,
+the chart combines stages 2–3 as audio context, 5–6 as VM overhead and 7–8
+as playback wait. Two speculative listening segments can share one render.
+Both show the same render time. Do not sum them to estimate GPU utilization.
 
 When the voice model starts responding before the prompt ends, the stages
 overlap and the bar is omitted. Motion shows mean absolute RGB change

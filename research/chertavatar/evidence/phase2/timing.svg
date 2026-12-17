@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 672" role="img" aria-labelledby="title desc">
+  <title id="title">Interruptible publication and VM response time</title>
+  <desc id="desc">The player keeps its 16 sent frames. The renderer restores the matching checkpoint and can replace later unsent listening frames. Bars below show the mean time to the first audible response on two replays.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; fill: #182f41 }
+      .h { font-weight: 700; font-size: 23px }
+      .bold { font-weight: 650 }
+      .fine { font-size: 16px; fill: #496174 }
+      .green { fill: #075949; font-weight: 650 }
+      .num { font-variant-numeric: tabular-nums; font-weight: 650 }
+      .mid { text-anchor: middle }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="#137463"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="672" fill="white"/>
+  <g id="checkpoint">
+    <text x="28" y="39" class="h">(a)  Only unsent listening frames can change</text>
+    <text x="204" y="85" class="bold mid">Already sent</text>
+    <text x="737" y="85" class="bold mid">Still on the server</text>
+    <rect x="30" y="103" width="347" height="52" rx="6" fill="#dfebf4" stroke="#5a88a6"/>
+    <text x="204" y="135" class="mid">16 listening frames · 640 ms</text>
+    <path d="M377 129 H469" stroke="#466278" stroke-width="2"/>
+    <path d="M423 64 V249" stroke="#466278" stroke-dasharray="5 6"/>
+    <circle cx="423" cy="129" r="7" fill="#183956"/>
+    <rect x="470" y="103" width="580" height="52" rx="6" fill="#f4f5f6" stroke="#858e97" stroke-dasharray="6 4"/>
+    <text x="760" y="135" class="mid">Keep the listening frames if the new render misses its deadline</text>
+    <text x="29" y="196" class="bold">Checkpoint after frame 16</text>
+    <text x="29" y="222" class="fine">Sampler state, PCM, latents and attention</text>
+    <text x="29" y="244" class="fine">keys and values for each denoising step</text>
+    <path d="M423 136 V197 Q423 213 440 213 H464" fill="none" stroke="#137463" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="470" y="176" width="580" height="74" rx="6" fill="#e2f4ec" stroke="#137463" stroke-width="1.5"/>
+    <text x="760" y="205" class="green mid">Restore the checkpoint and render speech</text>
+    <text x="760" y="230" class="mid">Read 16 + 7 ticks. Send 16 frames with their matching audio.</text>
+  </g>
+  <path d="M28 280 H1052" stroke="#b6c5ce"/>
+  <g id="timing">
+    <text x="28" y="320" class="h">(b)  Mean time from question end to the first audible reply on the VM</text>
+    <rect x="30" y="349" width="15" height="15" fill="#295482"/>
+    <text x="52" y="362" class="fine">Voice</text>
+    <rect x="130" y="349" width="15" height="15" fill="#76b4d8"/>
+    <text x="152" y="362" class="fine">Collect audio</text>
+    <rect x="288" y="349" width="15" height="15" fill="#e5b16b"/>
+    <text x="310" y="362" class="fine">GPU wait</text>
+    <rect x="412" y="349" width="15" height="15" fill="#137463"/>
+    <text x="434" y="362" class="fine">Render</text>
+    <rect x="522" y="349" width="15" height="15" fill="#90c599"/>
+    <text x="544" y="362" class="fine">Encode¹</text>
+    <rect x="631" y="349" width="15" height="15" fill="#7b5c93"/>
+    <text x="653" y="362" class="fine">Before send</text>
+    <rect x="781" y="349" width="15" height="15" fill="#bea9d1"/>
+    <text x="803" y="362" class="fine">In player</text>
+    <rect x="913" y="349" width="15" height="15" fill="#89939c"/>
+    <text x="935" y="362" class="fine">Silence</text>
+    <path d="M255 387 V566" stroke="#d7dfe4"/>
+    <text x="255" y="590" class="fine mid">0 s</text>
+    <path d="M399 387 V566" stroke="#d7dfe4"/>
+    <text x="399" y="590" class="fine mid">1 s</text>
+    <path d="M543 387 V566" stroke="#d7dfe4"/>
+    <text x="543" y="590" class="fine mid">2 s</text>
+    <path d="M686 387 V566" stroke="#d7dfe4"/>
+    <text x="686" y="590" class="fine mid">3 s</text>
+    <path d="M831 387 V566" stroke="#d7dfe4"/>
+    <text x="831" y="590" class="fine mid">4 s</text>
+    <path d="M975 387 V566" stroke="#d7dfe4"/>
+    <text x="975" y="590" class="fine mid">5 s</text>
+    <text x="28" y="418" class="bold">Arithmetic</text>
+    <text x="28" y="442" class="fine">32 starts</text>
+    <text x="230" y="414" text-anchor="end">32 + 7</text>
+    <rect x="255.00" y="394" width="193.57" height="28" fill="#295482"><title>Voice · 1344 ms</title></rect>
+    <rect x="448.57" y="394" width="158.50" height="28" fill="#76b4d8"><title>Collect audio · 1101 ms</title></rect>
+    <rect x="607.07" y="394" width="34.30" height="28" fill="#e5b16b"><title>GPU wait · 238 ms</title></rect>
+    <rect x="641.38" y="394" width="77.83" height="28" fill="#137463"><title>Render · 541 ms</title></rect>
+    <rect x="719.21" y="394" width="6.67" height="28" fill="#90c599"><title>Encode¹ · 46 ms</title></rect>
+    <rect x="725.88" y="394" width="0.05" height="28" fill="#7b5c93"><title>Before send · 0 ms</title></rect>
+    <rect x="725.93" y="394" width="113.71" height="28" fill="#bea9d1"><title>In player · 790 ms</title></rect>
+    <rect x="839.64" y="394" width="5.76" height="28" fill="#89939c"><title>Silence · 40 ms</title></rect>
+    <text x="857.40" y="414" class="num">4.10 s</text>
+    <text x="230" y="452" text-anchor="end">16 + 7</text>
+    <rect x="255.00" y="432" width="193.57" height="28" fill="#295482"><title>Voice · 1344 ms</title></rect>
+    <rect x="448.57" y="432" width="115.27" height="28" fill="#76b4d8"><title>Collect audio · 800 ms</title></rect>
+    <rect x="563.84" y="432" width="17.34" height="28" fill="#e5b16b"><title>GPU wait · 120 ms</title></rect>
+    <rect x="581.18" y="432" width="72.96" height="28" fill="#137463"><title>Render · 507 ms</title></rect>
+    <rect x="654.14" y="432" width="3.91" height="28" fill="#90c599"><title>Encode¹ · 27 ms</title></rect>
+    <rect x="658.05" y="432" width="38.22" height="28" fill="#7b5c93"><title>Before send · 265 ms</title></rect>
+    <rect x="696.27" y="432" width="22.41" height="28" fill="#bea9d1"><title>In player · 156 ms</title></rect>
+    <rect x="718.68" y="432" width="5.76" height="28" fill="#89939c"><title>Silence · 40 ms</title></rect>
+    <text x="736.44" y="452" class="num">3.26 s</text>
+    <text x="28" y="514" class="bold">Sunset</text>
+    <text x="28" y="538" class="fine">20 starts</text>
+    <text x="230" y="510" text-anchor="end">32 + 7</text>
+    <rect x="255.00" y="490" width="185.85" height="28" fill="#295482"><title>Voice · 1291 ms</title></rect>
+    <rect x="440.85" y="490" width="215.98" height="28" fill="#76b4d8"><title>Collect audio · 1500 ms</title></rect>
+    <rect x="656.83" y="490" width="37.45" height="28" fill="#e5b16b"><title>GPU wait · 260 ms</title></rect>
+    <rect x="694.28" y="490" width="77.70" height="28" fill="#137463"><title>Render · 540 ms</title></rect>
+    <rect x="771.98" y="490" width="6.67" height="28" fill="#90c599"><title>Encode¹ · 46 ms</title></rect>
+    <rect x="778.65" y="490" width="0.05" height="28" fill="#7b5c93"><title>Before send · 0 ms</title></rect>
+    <rect x="778.70" y="490" width="116.53" height="28" fill="#bea9d1"><title>In player · 809 ms</title></rect>
+    <rect x="895.22" y="490" width="11.52" height="28" fill="#89939c"><title>Silence · 80 ms</title></rect>
+    <text x="918.74" y="510" class="num">4.53 s</text>
+    <text x="230" y="548" text-anchor="end">16 + 7</text>
+    <rect x="255.00" y="528" width="185.84" height="28" fill="#295482"><title>Voice · 1291 ms</title></rect>
+    <rect x="440.84" y="528" width="115.24" height="28" fill="#76b4d8"><title>Collect audio · 800 ms</title></rect>
+    <rect x="556.09" y="528" width="15.85" height="28" fill="#e5b16b"><title>GPU wait · 110 ms</title></rect>
+    <rect x="571.94" y="528" width="73.04" height="28" fill="#137463"><title>Render · 507 ms</title></rect>
+    <rect x="644.98" y="528" width="3.76" height="28" fill="#90c599"><title>Encode¹ · 26 ms</title></rect>
+    <rect x="648.74" y="528" width="39.75" height="28" fill="#7b5c93"><title>Before send · 276 ms</title></rect>
+    <rect x="688.49" y="528" width="22.41" height="28" fill="#bea9d1"><title>In player · 156 ms</title></rect>
+    <rect x="710.90" y="528" width="11.52" height="28" fill="#89939c"><title>Silence · 80 ms</title></rect>
+    <text x="734.42" y="548" class="num">3.25 s</text>
+    <text x="28" y="625" class="fine">Each question uses one fixed voice recording. Bars average over start positions. The phone path is excluded.</text>
+    <text x="28" y="650" class="fine">¹ Encode includes dispatch and frame analysis. Before send includes time held for possible replacement.</text>
+  </g>
+</svg>

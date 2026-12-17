@@ -1,0 +1,3 @@
+method,blocks,p50,p95,front50,front95,back50,back95,late,max_ms,peak_gib,job,pairs,rgb_equal,crop_equal,latent_equal
+groups,20,564.594,572.9874,341.254,346.39765,223.346,232.2212,0,347.094,47.2671576,intra,4,0,0,0
+within,20,553.6855,559.2499,335.696,340.35575,218.414,225.6142,0,341.339,50.3942986,intra,4,0,0,0

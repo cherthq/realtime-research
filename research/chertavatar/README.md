@@ -1,8 +1,32 @@
 # ChertAvatar streaming experiments
 
+**How much faster can a caller see and hear a reply?** In [24 matched replays](PHASE4.md) with an opening prepared in advance, the first packet of listening video reached the test receiver in **0.92 ms** instead of **414.30 ms** at the median. The first reply audio still took **3.26 seconds** after the question. These are local receiver measurements after setup. The live call path and its phone latency remain unverified.
+
+[One-page results](evidence/phase4/results.md) · [Timing comparison](evidence/phase4/timing.svg) · [Reproduce the experiments](phase4/README.md) · [Numerical checks](evidence/phase4)
+
+**Can the renderer support interruptions at the original GPU cost?** In the [latest 512 × 384 comparison](evidence/phase4/blocks.csv) on one H100, 32 ticks took **1,027 ms** with the original midpoint checkpoint, **498 ms** with exact reuse and **558 ms** in one uninterrupted block. All 32 paired starts with exact reuse matched the earlier checkpoint’s pixels. A separate [lighting and decoder change](PHASE3.md) reduced the median to **465 ms** in the latest run and reduced brightness steps on all 32 clips in an earlier test. Mouth motion remains a research problem. The demo settings are unchanged.
+
+[Speed and quality checks](phase3/README.md) · [Architecture](phase3/renderer.svg) · [Measurements](evidence/phase3)
+
+**Can we start the reply while the avatar is still listening?** The [interruptible renderer](PHASE2.md) saves a checkpoint halfway through a 32-frame block. If the next 16 listening frames are still on the server, it can replace them with speech. On one recorded arithmetic question at 32 start positions, the median delay to the first audible reply fell from **4.10 to 3.26 seconds** on the VM. The phone path was outside the experiment. Rendering the same duration cost more GPU time, and some interruptions still caused visible holds.
+
+[Replay the measurements](phase2/README.md) · [Private playground](playground/README.md)
+
 **When should the renderer start listening?** On one screened recording replayed with two portraits, the avatar's mouth opened 200 and 240 ms before the recorded mouth. Applying the listening prompt to the **preceding block** moved both openings to 40 ms after the recorded opening. Changing the restart block alone left the early movement intact.
 
 This is an offline AvatarForever study. The restart times were supplied to the experiment. A live system would have to infer them. The demo still uses its existing renderer.
+
+[Phase 1 checklist](PHASE1.md) · [Restart tests](PHASE1_RESULTS.md) · [Cached listening cue](FAST_CUE.md) · [Long replay and resolution](SCALE_RESULTS.md)
+
+## Phase 1 review guide
+
+| Question | Evidence | Decision |
+| --- | --- | --- |
+| Can we keep the first 16 frames fixed? | [Split history implementation](replay/history.py) and [motion checks](#attention-and-movement) | Yes for changes after the seven-tick lookahead in the tested cases. The offline renderer still joins both halves before returning. |
+| Can a listening cue preserve articulation? | [Timing sweep](PHASE1_RESULTS.md), [history isolation](PULSE_RESULTS.md) and [selective correction](SELECTIVE_HISTORY.md) | Some settings reduce early opening. First-word loss or extra compute still disqualifies them. |
+| Can we prevent a blackout without rendering twice? | [Saved history](AUTO14_PROSPECT.md) and [experiment summary](AUTO14_SUMMARY.md) | Both known failures stayed visible. Five of six mild synthetic lighting changes also triggered the detector. Keep it offline. |
+
+The Phase 1 split uses a full render for the prefix and a restricted second pass. It consumes the cached prefix during that second pass. Phase 2 tests independent publication and rollback in the private playground. The public demo and model weights are unchanged.
 
 ## Reproduce the tables on a CPU
 
@@ -11,7 +35,7 @@ From the repository root, use Python 3.11 or later. No packages, API keys, model
 ```bash
 cd research/chertavatar
 python report.py
-python -m unittest -v
+python -m unittest -v test_report
 ```
 
 [report.py](report.py) computes the tables from [paired scores](evidence/). Tests check the reported values, sample pairing and failure cases. This verifies the analysis from measured scores. [Rerunning generation and scoring](#rerun-generation-and-scoring) requires the original inputs.
@@ -114,6 +138,18 @@ python3.11 "$R/report.py" "$OUT/tables"
 ```
 
 [run.py](run.py) isolates each job. [Scoring](replay/score.py) tracks face geometry and optical flow locally. [Reduction](reduce.py) discards media and per-frame tracks from the summary tables. Keep the raw output directory private. Replays check hashes before comparing variants. Different kernels can affect bitwise equality. Investigate any mismatch before interpreting scores.
+
+## Phase 1 analysis checks
+
+Run these commands from `research/chertavatar` with Python 3.11. They exercise the analysis and detector logic on CPU. No recordings or GPU are required.
+
+```bash
+python -m pip install numpy==1.26.4 pandas==2.2.3
+python -m unittest -v
+(cd replay && python -m unittest -v test_auto_watch test_auto_envelope)
+```
+
+The [replay instructions](AUTO14_REPLAY.md) cover the additional dependencies and private inputs needed to regenerate the experiments. The [trial ledger](AUTO14.tsv) records failed candidates as well as controls.
 
 ## Reading the evidence
 

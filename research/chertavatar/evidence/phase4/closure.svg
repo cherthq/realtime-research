@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680" role="img" aria-labelledby="title desc">
+<title id="title">Does the mouth close without losing the last word?</title>
+<desc id="desc">Sustained false openings dropped from 4.56 to 0.24 seconds. The ramp misses 9 active observations against 8 on control.</desc>
+<rect width="1160" height="680" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="37" fill="#007660" font-size="14" font-weight="700" text-anchor="start">CHERTAVATAR     /     PAUSE TEST     ·     FOUR RECORDINGS BEFORE ENCODING</text>
+<text x="34" y="81" fill="#182d45" font-size="31" font-weight="700" text-anchor="start">Does the mouth close without losing the last word?</text>
+<text x="34" y="116" fill="#465e72" font-size="19" font-weight="400" text-anchor="start">The cue cut sustained false openings by 94.7%. The last word lost some visible articulation.</text>
+<path d="M34 140L1126 140" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="175" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">Seconds open during silence</text>
+<text x="34" y="202" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Only continuous events ≥160 ms. Eight starts per recording.</text>
+<text x="676" y="175" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">Misses just before the pause</text>
+<text x="676" y="202" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Same 140 visible, active samples at each cutoff.</text>
+<path d="M644 164L644 522" stroke="#d5dee8" stroke-width="1"/>
+<path d="M34 239L60 239" stroke="#396494" stroke-width="7"/>
+<text x="69" y="244" fill="#396494" font-size="16" font-weight="700" text-anchor="start">Control</text>
+<path d="M676 239L702 239" stroke="#396494" stroke-width="7"/>
+<text x="711" y="244" fill="#396494" font-size="16" font-weight="700" text-anchor="start">Control</text>
+<path d="M169 239L195 239" stroke="#007660" stroke-width="7"/>
+<text x="204" y="244" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Closing cue</text>
+<path d="M811 239L837 239" stroke="#007660" stroke-width="7"/>
+<text x="846" y="244" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Closing cue</text>
+<text x="34" y="297" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Audio 1</text>
+<path d="M128 282L174.769 282" stroke="#396494" stroke-width="11"/>
+<text x="184.76923076923077" y="287" fill="#396494" font-size="15" font-weight="400" text-anchor="start">0.32 s</text>
+<path d="M128 302L128 302" stroke="#007660" stroke-width="11"/>
+<text x="138.0" y="307" fill="#007660" font-size="15" font-weight="400" text-anchor="start">0.00 s</text>
+<text x="34" y="356" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Audio 2</text>
+<path d="M128 341L508 341" stroke="#396494" stroke-width="11"/>
+<text x="518.0" y="346" fill="#396494" font-size="15" font-weight="400" text-anchor="start">2.60 s</text>
+<path d="M128 361L163.077 361" stroke="#007660" stroke-width="11"/>
+<text x="173.0769230769231" y="366" fill="#007660" font-size="15" font-weight="400" text-anchor="start">0.24 s</text>
+<text x="34" y="415" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Audio 3</text>
+<path d="M128 400L367.692 400" stroke="#396494" stroke-width="11"/>
+<text x="377.6923076923076" y="405" fill="#396494" font-size="15" font-weight="400" text-anchor="start">1.64 s</text>
+<path d="M128 420L128 420" stroke="#007660" stroke-width="11"/>
+<text x="138.0" y="425" fill="#007660" font-size="15" font-weight="400" text-anchor="start">0.00 s</text>
+<text x="34" y="474" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">Audio 4</text>
+<path d="M128 459L128 459" stroke="#396494" stroke-width="11"/>
+<text x="138.0" y="464" fill="#396494" font-size="15" font-weight="400" text-anchor="start">0.00 s</text>
+<path d="M128 479L128 479" stroke="#007660" stroke-width="11"/>
+<text x="138.0" y="484" fill="#007660" font-size="15" font-weight="400" text-anchor="start">0.00 s</text>
+<path d="M34 509L609 509" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="543" fill="#182d45" font-size="18" font-weight="600" text-anchor="start">Total     4.56 s   →   0.24 s    at the preset cutoff of 0.080</text>
+<text x="676" y="279" fill="#465e72" font-size="15" font-weight="600" text-anchor="start">Cutoff</text>
+<text x="905" y="279" fill="#465e72" font-size="15" font-weight="600" text-anchor="end">Control</text>
+<text x="1004" y="279" fill="#465e72" font-size="15" font-weight="600" text-anchor="end">Cue</text>
+<text x="1112" y="279" fill="#465e72" font-size="15" font-weight="600" text-anchor="end">Extra</text>
+<text x="676" y="310" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.065</text>
+<text x="905" y="310" fill="#396494" font-size="17" font-weight="600" text-anchor="end">5</text>
+<text x="1004" y="310" fill="#007660" font-size="17" font-weight="600" text-anchor="end">6</text>
+<text x="1112" y="310" fill="#994326" font-size="17" font-weight="600" text-anchor="end">+1</text>
+<text x="676" y="343" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.070</text>
+<text x="905" y="343" fill="#396494" font-size="17" font-weight="600" text-anchor="end">5</text>
+<text x="1004" y="343" fill="#007660" font-size="17" font-weight="600" text-anchor="end">6</text>
+<text x="1112" y="343" fill="#994326" font-size="17" font-weight="600" text-anchor="end">+1</text>
+<text x="676" y="376" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.075</text>
+<text x="905" y="376" fill="#396494" font-size="17" font-weight="600" text-anchor="end">8</text>
+<text x="1004" y="376" fill="#007660" font-size="17" font-weight="600" text-anchor="end">9</text>
+<text x="1112" y="376" fill="#994326" font-size="17" font-weight="600" text-anchor="end">+1</text>
+<rect x="664" y="387" width="462" height="30" fill="#fcf1e8" rx="5"/>
+<text x="676" y="409" fill="#994326" font-size="17" font-weight="700" text-anchor="start">0.080   preset</text>
+<text x="905" y="409" fill="#396494" font-size="17" font-weight="600" text-anchor="end">8</text>
+<text x="1004" y="409" fill="#007660" font-size="17" font-weight="600" text-anchor="end">9</text>
+<text x="1112" y="409" fill="#994326" font-size="17" font-weight="600" text-anchor="end">+1</text>
+<text x="676" y="442" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.085</text>
+<text x="905" y="442" fill="#396494" font-size="17" font-weight="600" text-anchor="end">11</text>
+<text x="1004" y="442" fill="#007660" font-size="17" font-weight="600" text-anchor="end">11</text>
+<text x="1112" y="442" fill="#465e72" font-size="17" font-weight="600" text-anchor="end">0</text>
+<text x="676" y="475" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.090</text>
+<text x="905" y="475" fill="#396494" font-size="17" font-weight="600" text-anchor="end">11</text>
+<text x="1004" y="475" fill="#007660" font-size="17" font-weight="600" text-anchor="end">11</text>
+<text x="1112" y="475" fill="#465e72" font-size="17" font-weight="600" text-anchor="end">0</text>
+<text x="676" y="508" fill="#182d45" font-size="17" font-weight="400" text-anchor="start">0.095</text>
+<text x="905" y="508" fill="#396494" font-size="17" font-weight="600" text-anchor="end">13</text>
+<text x="1004" y="508" fill="#007660" font-size="17" font-weight="600" text-anchor="end">14</text>
+<text x="1112" y="508" fill="#994326" font-size="17" font-weight="600" text-anchor="end">+1</text>
+<path d="M34 563L1126 563" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="590" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Sustained time fell at 5 of 5 tested cutoffs. A miss is a small measured mouth gap during visible speech, never an audio edit.</text>
+<text x="34" y="613" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Two portraits × four start positions per recording. Repeated starts share the same speech.</text>
+<rect x="26" y="630" width="1108" height="40" fill="#f0f5fa" rx="6"/>
+<text x="40" y="656" fill="#007660" font-size="17" font-weight="600" text-anchor="start">After encoding, sustained openings fell from 4.72 s to 0.36 s. Lip speed across the whole pause stayed at 100.1% of control.</text>
+</g></svg>

@@ -8,7 +8,28 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+FAST = {"speed": "pilot", "taper": "light", "bounded": "bounded"}
+SCALE = {f"scale{w}": str(w) for w in (512, 640, 768)}
+SCALE_SCORES = {"reftrack": "two", **{job + "-sc": job for job in SCALE}}
+SCORERS = {
+    **SCALE_SCORES,
+    **{job + "-sc": job for job in FAST},
+    "select-sc": "select",
+    "pulse-sc": "pulse",
+    "confirm-sc": "confirm",
+    "sweep-sc": "sweep",
+    "control-sc": "control",
+}
 JOBS = {
+    **dict.fromkeys(FAST, "phase1_fast"),
+    "select": "phase1_select",
+    "pulse": "phase1_pulse",
+    "confirm": "phase1_confirm",
+    "sweep": "phase1_sweep",
+    "control": "phase1_control",
+    **dict.fromkeys(SCORERS, "phase1_score"),
+    **dict.fromkeys(SCALE, "phase1_scale"),
+    **dict.fromkeys(SCALE_SCORES, "phase1_scale_score"),
     "transfer": "transfer",
     "cue": "cuepilot",
     "pilot": "pilot",
@@ -17,6 +38,17 @@ JOBS = {
     **dict.fromkeys(("mixed", "two", "four", "anchor"), "drift"),
 }
 NEEDS = {
+    "select": ["pulse"],
+    "pulse": ["scale512"],
+    "scale512": ["two"],
+    "scale640": ["two", "scale512"],
+    "scale768": ["two", "scale640"],
+    "speed": ["sweep-sc", "control-sc", "confirm-sc"],
+    "taper": ["speed-sc"],
+    "bounded": ["taper-sc"],
+    "confirm": ["control", "cue", "sweep"],
+    "control": ["cue", "sweep"],
+    **{name: [target] for name, target in SCORERS.items()},
     "pilot": ["cue"],
     "motion": ["cue"],
     "parts": ["pilot", "cue"],
@@ -43,20 +75,53 @@ def main():
     for required in NEEDS.get(job, []):
         if not (root / required / "complete.json").is_file():
             cli.error(f"Run {required} first")
+    if (
+        job in (*SCALE, "reftrack")
+        and json.loads((root / "two" / "complete.json").read_text())["chunks"] != 480
+    ):
+        cli.error("The scale study requires the complete 480-block two-step reference")
     required = []
-    if job not in ("cue", "score"):
+    cpu = job in ("cue", "score") or job in SCORERS
+    if not cpu:
         required.append(
             "checkpoints/AvatarForever/avatarforever-ltx-2.3-22b.safetensors"
         )
-    if job in ("two", "mixed", "anchor", "transfer", "motion"):
+    if job in (
+        "two",
+        "mixed",
+        "anchor",
+        "transfer",
+        "motion",
+        "sweep",
+        "control",
+        "confirm",
+        "pulse",
+        "select",
+        *FAST,
+        *SCALE,
+    ):
         required.append("sampler.pt")
     if job in ("cue", "pilot", "parts", "motion"):
         required.extend(("pilot/manifest.json", "pilot/state_targets.json"))
     if job in ("pilot", "parts", "motion"):
         required.extend(("mouth/adapter.pt", "mouth/summary.json"))
-    if JOBS.get(job) == "drift":
+    if JOBS.get(job) == "drift" or job in SCALE or job in ("pulse", "select"):
         required.append("drift.pcm")
-    if job in ("transfer", "motion") and not (assets / "continuous").is_dir():
+    if (
+        job
+        in (
+            "transfer",
+            "motion",
+            "sweep",
+            "control",
+            "confirm",
+            "pulse",
+            "select",
+            *FAST,
+            *SCALE,
+        )
+        and not (assets / "continuous").is_dir()
+    ):
         cli.error("Missing the approved continuous input directory")
     for item in required:
         if not (assets / item).is_file():
@@ -86,7 +151,7 @@ def main():
         PYTHONUNBUFFERED="1",
     )
     env.pop("PYTHONOPTIMIZE", None)
-    if job in ("score", "cue"):
+    if cpu:
         env["CUDA_VISIBLE_DEVICES"] = ""
     else:
         import fcntl
@@ -107,8 +172,9 @@ def main():
             cli.error("GPU 0 busy, stopping without changing other jobs")
     (root / job).mkdir(parents=True, exist_ok=False)
     script = HERE / "replay" / (JOBS.get(job, "score") + ".py")
+    arg = SCORERS.get(job, FAST.get(job, SCALE.get(job)))
     subprocess.run(
-        [sys.executable, str(script)],
+        [sys.executable, str(script), *([arg] if arg else [])],
         env=env,
         check=True,
         stdin=subprocess.DEVNULL,

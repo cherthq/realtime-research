@@ -1,0 +1,10 @@
+job,name,method,phase,post_mute_peak,post_mute_active,after_100_peak,active,silent_mismatch,below_095,worst,worst_ms
+backupcut,answer,reserveD,16,92,0,0,,,,,
+backupcut,answer,joint7,16,120,0,0,,,,,
+backupcut,answer,shiftD,16,51,0,0,,,,,
+reserveturn,answer,shiftD,16,,,,139,0,1,0.758881077,5480
+reserveturn,answer,reserveD,16,,,,139,0,1,0.758881077,5480
+reserveturn,math,reserveD,16,,,,17,0,0,1,680
+reserveturn,math,shiftD,16,,,,17,0,0,1,680
+reserveturn,search,reserveD,16,,,,76,0,0,1,40
+reserveturn,search,shiftD,16,,,,76,0,0,1,40

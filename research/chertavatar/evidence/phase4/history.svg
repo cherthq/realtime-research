@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="615" viewBox="0 0 1160 615" role="img" aria-labelledby="title desc">
+<title id="title">How does a listening cue change the next word?</title>
+<desc id="desc">Swap just the past used for motion generation or just the overlap used by the decoder. Larger differences mean the path changes the mouth more.</desc>
+<rect width="1160" height="615" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="37" fill="#007660" font-size="14" font-weight="700" text-anchor="start">CHERTAVATAR     /     SWITCHING BACK TO SPEECH</text>
+<text x="34" y="81" fill="#182d45" font-size="31" font-weight="700" text-anchor="start">How does a listening cue change the next word?</text>
+<text x="34" y="116" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Swap one part of the visual history at a time. A larger change in lip opening means that path had more influence.</text>
+<path d="M34 139L1126 139" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="173" fill="#182d45" font-size="17" font-weight="600" text-anchor="start">Change in lip opening • % of mouth width</text>
+<path d="M626 167L655 167" stroke="#396494" stroke-width="4"/>
+<text x="664" y="173" fill="#396494" font-size="16" font-weight="600" text-anchor="start">Generation history</text>
+<path d="M887 167L916 167" stroke="#007660" stroke-width="4"/>
+<text x="925" y="173" fill="#007660" font-size="16" font-weight="600" text-anchor="start">Decoder history</text>
+<text x="34" y="216" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">Original starts</text>
+<text x="549" y="216" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">25 of 40 restarts changed</text>
+<path d="M69 432L549 432" stroke="#d5dee8" stroke-width="1"/>
+<text x="59" y="437" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M69 385L549 385" stroke="#d5dee8" stroke-width="1"/>
+<text x="59" y="390" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">1</text>
+<path d="M69 338L549 338" stroke="#d5dee8" stroke-width="1"/>
+<text x="59" y="343" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">2</text>
+<path d="M69 291L549 291" stroke="#d5dee8" stroke-width="1"/>
+<text x="59" y="296" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">3</text>
+<path d="M69 244L549 244" stroke="#d5dee8" stroke-width="1"/>
+<text x="59" y="249" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">4</text>
+<text x="69.0" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<text x="216.69230769230768" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">160</text>
+<text x="364.38461538461536" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">320</text>
+<text x="549.0" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">520</text>
+<path d="M69.00,257.79L105.92,388.76L142.85,295.05L179.77,333.70L216.69,343.54L253.62,339.73L290.54,367.60L327.46,361.96L364.38,343.64L401.31,337.75L438.23,355.59L475.15,394.73L512.08,364.06L549.00,370.16" stroke="#396494" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<circle cx="69.00" cy="257.79" r="3.6" fill="#396494"/>
+<circle cx="105.92" cy="388.76" r="3.6" fill="#396494"/>
+<circle cx="142.85" cy="295.05" r="3.6" fill="#396494"/>
+<circle cx="179.77" cy="333.70" r="3.6" fill="#396494"/>
+<circle cx="216.69" cy="343.54" r="3.6" fill="#396494"/>
+<circle cx="253.62" cy="339.73" r="3.6" fill="#396494"/>
+<circle cx="290.54" cy="367.60" r="3.6" fill="#396494"/>
+<circle cx="327.46" cy="361.96" r="3.6" fill="#396494"/>
+<circle cx="364.38" cy="343.64" r="3.6" fill="#396494"/>
+<circle cx="401.31" cy="337.75" r="3.6" fill="#396494"/>
+<circle cx="438.23" cy="355.59" r="3.6" fill="#396494"/>
+<circle cx="475.15" cy="394.73" r="3.6" fill="#396494"/>
+<circle cx="512.08" cy="364.06" r="3.6" fill="#396494"/>
+<circle cx="549.00" cy="370.16" r="3.6" fill="#396494"/>
+<path d="M69.00,353.51L105.92,390.51L142.85,355.41L179.77,337.05L216.69,348.35L253.62,354.83L290.54,410.72L327.46,412.81L364.38,417.26L401.31,420.53L438.23,419.68L475.15,418.79L512.08,413.54L549.00,417.98" stroke="#007660" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<circle cx="69.00" cy="353.51" r="3.6" fill="#007660"/>
+<circle cx="105.92" cy="390.51" r="3.6" fill="#007660"/>
+<circle cx="142.85" cy="355.41" r="3.6" fill="#007660"/>
+<circle cx="179.77" cy="337.05" r="3.6" fill="#007660"/>
+<circle cx="216.69" cy="348.35" r="3.6" fill="#007660"/>
+<circle cx="253.62" cy="354.83" r="3.6" fill="#007660"/>
+<circle cx="290.54" cy="410.72" r="3.6" fill="#007660"/>
+<circle cx="327.46" cy="412.81" r="3.6" fill="#007660"/>
+<circle cx="364.38" cy="417.26" r="3.6" fill="#007660"/>
+<circle cx="401.31" cy="420.53" r="3.6" fill="#007660"/>
+<circle cx="438.23" cy="419.68" r="3.6" fill="#007660"/>
+<circle cx="475.15" cy="418.79" r="3.6" fill="#007660"/>
+<circle cx="512.08" cy="413.54" r="3.6" fill="#007660"/>
+<circle cx="549.00" cy="417.98" r="3.6" fill="#007660"/>
+<text x="309" y="480" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">Time from speech restart (ms)</text>
+<text x="34" y="518" fill="#396494" font-size="18" font-weight="700" text-anchor="start">Generation had more effect in 9 of 9 portraits.</text>
+<text x="604" y="216" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">New random seeds</text>
+<text x="1119" y="216" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">27 of 40 restarts changed</text>
+<path d="M639 432L1119 432" stroke="#d5dee8" stroke-width="1"/>
+<text x="629" y="437" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M639 385L1119 385" stroke="#d5dee8" stroke-width="1"/>
+<text x="629" y="390" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">1</text>
+<path d="M639 338L1119 338" stroke="#d5dee8" stroke-width="1"/>
+<text x="629" y="343" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">2</text>
+<path d="M639 291L1119 291" stroke="#d5dee8" stroke-width="1"/>
+<text x="629" y="296" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">3</text>
+<path d="M639 244L1119 244" stroke="#d5dee8" stroke-width="1"/>
+<text x="629" y="249" fill="#465e72" font-size="14" font-weight="400" text-anchor="end">4</text>
+<text x="639.0" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<text x="786.6923076923076" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">160</text>
+<text x="934.3846153846154" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">320</text>
+<text x="1119.0" y="456" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">520</text>
+<path d="M639.00,302.61L675.92,357.82L712.85,384.70L749.77,358.09L786.69,286.79L823.62,323.08L860.54,361.67L897.46,350.04L934.38,349.39L971.31,352.49L1008.23,335.74L1045.15,357.14L1082.08,339.53L1119.00,305.30" stroke="#396494" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<circle cx="639.00" cy="302.61" r="3.6" fill="#396494"/>
+<circle cx="675.92" cy="357.82" r="3.6" fill="#396494"/>
+<circle cx="712.85" cy="384.70" r="3.6" fill="#396494"/>
+<circle cx="749.77" cy="358.09" r="3.6" fill="#396494"/>
+<circle cx="786.69" cy="286.79" r="3.6" fill="#396494"/>
+<circle cx="823.62" cy="323.08" r="3.6" fill="#396494"/>
+<circle cx="860.54" cy="361.67" r="3.6" fill="#396494"/>
+<circle cx="897.46" cy="350.04" r="3.6" fill="#396494"/>
+<circle cx="934.38" cy="349.39" r="3.6" fill="#396494"/>
+<circle cx="971.31" cy="352.49" r="3.6" fill="#396494"/>
+<circle cx="1008.23" cy="335.74" r="3.6" fill="#396494"/>
+<circle cx="1045.15" cy="357.14" r="3.6" fill="#396494"/>
+<circle cx="1082.08" cy="339.53" r="3.6" fill="#396494"/>
+<circle cx="1119.00" cy="305.30" r="3.6" fill="#396494"/>
+<path d="M639.00,335.68L675.92,398.49L712.85,390.92L749.77,371.69L786.69,361.46L823.62,368.80L860.54,395.80L897.46,395.68L934.38,405.92L971.31,409.70L1008.23,418.12L1045.15,415.46L1082.08,420.82L1119.00,414.52" stroke="#007660" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<circle cx="639.00" cy="335.68" r="3.6" fill="#007660"/>
+<circle cx="675.92" cy="398.49" r="3.6" fill="#007660"/>
+<circle cx="712.85" cy="390.92" r="3.6" fill="#007660"/>
+<circle cx="749.77" cy="371.69" r="3.6" fill="#007660"/>
+<circle cx="786.69" cy="361.46" r="3.6" fill="#007660"/>
+<circle cx="823.62" cy="368.80" r="3.6" fill="#007660"/>
+<circle cx="860.54" cy="395.80" r="3.6" fill="#007660"/>
+<circle cx="897.46" cy="395.68" r="3.6" fill="#007660"/>
+<circle cx="934.38" cy="405.92" r="3.6" fill="#007660"/>
+<circle cx="971.31" cy="409.70" r="3.6" fill="#007660"/>
+<circle cx="1008.23" cy="418.12" r="3.6" fill="#007660"/>
+<circle cx="1045.15" cy="415.46" r="3.6" fill="#007660"/>
+<circle cx="1082.08" cy="420.82" r="3.6" fill="#007660"/>
+<circle cx="1119.00" cy="414.52" r="3.6" fill="#007660"/>
+<text x="879" y="480" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">Time from speech restart (ms)</text>
+<text x="604" y="518" fill="#396494" font-size="18" font-weight="700" text-anchor="start">Generation had more effect in 7 of 8 portraits.</text>
+<path d="M34 540L1126 540" stroke="#d5dee8" stroke-width="1"/>
+<text x="34" y="568" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Lines show the median effect per portrait at each sample. Each comparison uses both directions of the swap.</text>
+<text x="34" y="593" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">The portrait counts use RMS over all 14 samples. Only changed histories enter the curves. Both groups reuse the same speech.</text>
+</g></svg>

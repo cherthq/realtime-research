@@ -1,0 +1,10 @@
+experiment,variant,n,retained_mib,kv_mib,restore_ms,front_ms,back_ms,identical,normal_ms,cached_ms,saved_ms,setup_ms,total_ms,restored
+restore,strict7,4,2092.23828,888,0.8025,665.1835,444.5105,4,,,,,,
+restore,working0,4,2680.23828,888,0.8135,557.571,448.5305,4,,,,,,
+restore,working3,4,2680.23828,888,0.808,557.88,451.017,4,,,,,,
+restore,working7,4,2680.23828,888,0.8075,550.982,446.335,4,,,,,,
+prompt,16+7,4,2304,,,,,4,501.36665,496.759011,4.60763929,,,
+prompt,two,4,2304,,,,,4,549.167786,538.842693,10.3250929,,,
+prefill,inline,16,0,,,650.537,448.1585,,,,,0,1098.491,0
+prefill,prefetch,16,1204.14062,,,451.9995,448.3585,16,,,,198.112,1097.5845,32
+prefill,working,16,0,,,545.3275,448.148,,,,,0,996.1865,32

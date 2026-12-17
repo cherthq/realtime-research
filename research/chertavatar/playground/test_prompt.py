@@ -30,7 +30,7 @@ from protocol import MODELS, PROMPT_MODES
 
 
 class SharedPolicyTests(unittest.TestCase):
-    def test_all_prompt_renderers_share_deadline_policy(self):
+    def test_native_prompt_renderers_share_deadline_policy(self):
         self.assertNotIn("deadline", MODELS)
         self.assertEqual(PROMPT_MODES, set(MODELS) - {"prior"})
         for mode in PROMPT_MODES:
@@ -64,6 +64,42 @@ class SharedPolicyTests(unittest.TestCase):
                 self.assertEqual(
                     line.defer_idle(call.buffer, 39 * FS), call.mode == "two"
                 )
+
+
+class PromptPacketTests(unittest.IsolatedAsyncioTestCase):
+    async def test_native_and_checkpoint_packets_reach_the_same_replay_sink(self):
+        from video_codec import encode_live
+
+        for mode, frames in (("two", 32), ("stream7", 16), ("paired7", 16)):
+            with self.subTest(mode=mode):
+                call = PromptCall(mode, None, encode_live, np.zeros(960, "<i2"))
+                self.assertEqual(
+                    isinstance(call.runner.timeline, DeadlineTimeline), mode == "two"
+                )
+                audio = SimpleNamespace(
+                    epoch=call.buffer.epoch,
+                    sample_start=0,
+                    pcm=np.zeros(frames * FS, "<i2"),
+                    lookahead=np.zeros(7 * FS, "<i2"),
+                )
+                batch = SimpleNamespace(
+                    frames=np.zeros((frames, 384, 512, 3), np.uint8),
+                    audio=audio,
+                    compute_seconds=0.1,
+                )
+                if mode == "two":
+                    batch.render_started = 1.0
+                item = SimpleNamespace(batch=batch, response_start=0, speech_samples=0)
+                with patch("video_codec.time.monotonic", return_value=1.15):
+                    packet, _ = encode_live(item, None, True, mode)
+                    await call.deliver(item, packet, 1.0)
+                (block,) = call.blocks
+                self.assertEqual(block["frames"], frames)
+                self.assertEqual(call.end, frames * FRAME)
+                self.assertEqual("cpuStartMs" in block, mode == "two")
+                if mode == "two":
+                    self.assertEqual(block["cpuStartMs"], 0)
+                    self.assertEqual(block["renderStartMs"], -150)
 
 
 class DeadlineTests(unittest.TestCase):

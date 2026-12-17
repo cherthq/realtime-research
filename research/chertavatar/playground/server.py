@@ -26,7 +26,6 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-
 from protocol import (
     BLOCK,
     BLOCKS,
@@ -44,6 +43,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "replay"))
 sys.path.insert(0, str(REPO))
 from live_voice import live_settings, provider
+from research.chertavatar.phase2 import WINDOWS
 
 WORK = REPO / "runs/playground"
 FS = 1920
@@ -125,7 +125,6 @@ def worker():
     global conversation
     try:
         import torch
-
         from renderer import Renderer
 
         renderer = Renderer(REPO, voice)
@@ -225,7 +224,19 @@ def validate(cut):
 @app.get("/config")
 def config():
     return {
-        "models": MODELS,
+        "models": {
+            **MODELS,
+            **{
+                name: [
+                    "Checkpoint 16 + 7 · Paired H.264"
+                    if name == "paired7"
+                    else f"Checkpoint 16 + {look}",
+                    f"Interruptible 16-tick segments with {look} ticks of future audio.",
+                ]
+                for name, look in WINDOWS.items()
+            },
+        },
+        "promptOnly": list(WINDOWS),
         "provider": provider(),
         "defaultCut": DEFAULT_CUT,
         "ticks": TICKS,
@@ -335,8 +346,10 @@ async def live_call(
     # Microphone data is private to this same-origin, loopback-only WebSocket.
     if (
         socket.headers.get("origin") != "http://" + socket.headers.get("host", "")
-        or mode not in MODELS
-        or mode == "prior"
+        or (mode not in MODELS and mode not in WINDOWS)
+        # WebCodecs reopens the decoder for each live packet. Dependent
+        # suffixes work only with the continuous decoder in Prompt.
+        or mode in {"prior", "paired7"}
     ):
         await socket.close(code=1008)
         return
@@ -428,7 +441,7 @@ async def make_prompt(mode, text, fixture_ms=None, *, legacy_schedule=False):
 async def spoken_prompt(socket: WebSocket, mode: str):
     if (
         socket.headers.get("origin") != "http://" + socket.headers.get("host", "")
-        or mode not in PROMPT_MODES
+        or (mode not in PROMPT_MODES and mode not in WINDOWS)
     ):
         await socket.close(code=1008)
         return

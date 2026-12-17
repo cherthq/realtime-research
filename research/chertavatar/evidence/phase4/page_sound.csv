@@ -1,0 +1,10 @@
+job,name,method,phase,post_mute_peak,post_mute_active,after_100_peak,active,silent_mismatch,below_095,worst,worst_ms
+pagecut,answer,ahead7,16,93,0,0,,,,,
+pagecut,answer,joint7,16,110,0,0,,,,,
+pagecut,answer,demand7,16,73,0,0,,,,,
+pageturn,answer,demand7,16,,,,139,0,0,1,560
+pageturn,answer,ahead7,16,,,,139,0,0,1,560
+pageturn,math,ahead7,16,,,,17,0,0,1,680
+pageturn,math,demand7,16,,,,17,0,0,1,680
+pageturn,search,ahead7,16,,,,76,0,0,1,40
+pageturn,search,demand7,16,,,,76,0,0,1,40

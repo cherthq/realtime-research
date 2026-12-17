@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 650" width="1190" height="650" role="img" aria-labelledby="title desc">
+<title id="title">A local attention cue reduces sustained mouth opening but misses some speech</title>
+<desc id="desc">In eight portraits the time classified open during silence falls from 11.44 to 4.76 seconds. Speech misses move in opposite directions on the two tests.</desc>
+<rect width="1190" height="650" fill="white"/>
+<g font-family="Inter, Segoe UI, sans-serif">
+<text x="45" y="50" fill="#182d45" font-size="28" font-weight="700" text-anchor="start">Mouth movement during silence and speech</text>
+<text x="45" y="83" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Eight transfer portraits   /   Four recordings   /   Two sets of start times   /   24 FPS display</text>
+<path d="M45 109L1145 109" stroke="#d5dee8" stroke-width="1"/>
+<text x="45" y="150" fill="#182d45" font-size="20" font-weight="700" text-anchor="start">A    Open during silence</text>
+<text x="745" y="150" fill="#182d45" font-size="20" font-weight="700" text-anchor="start">B    Missed speech at the start</text>
+<path d="M710 130L710 536" stroke="#d5dee8" stroke-width="1"/>
+<path d="M53 182L78 182" stroke="#396494" stroke-width="6"/>
+<text x="88" y="187" fill="#396494" font-size="16" font-weight="600" text-anchor="start">Original</text>
+<path d="M197 182L222 182" stroke="#007660" stroke-width="6"/>
+<text x="232" y="187" fill="#007660" font-size="16" font-weight="600" text-anchor="start">Local cue</text>
+<text x="584" y="187" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">Seconds</text>
+<path d="M135 206L135 512" stroke="#d5dee8" stroke-width="1"/>
+<text x="135" y="537" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<path d="M230 206L230 512" stroke="#d5dee8" stroke-width="1"/>
+<text x="230" y="537" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">1</text>
+<path d="M325 206L325 512" stroke="#d5dee8" stroke-width="1"/>
+<text x="325" y="537" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">2</text>
+<path d="M420 206L420 512" stroke="#d5dee8" stroke-width="1"/>
+<text x="420" y="537" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">3</text>
+<path d="M515 206L515 512" stroke="#d5dee8" stroke-width="1"/>
+<text x="515" y="537" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">4</text>
+<text x="58" y="227" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 01</text>
+<rect x="135" y="210" width="288.80" height="8" fill="#396494" rx="2"/>
+<text x="579" y="227" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">3.04</text>
+<rect x="135" y="224" width="68.40" height="8" fill="#007660" rx="2"/>
+<text x="656" y="227" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.72</text>
+<text x="58" y="266" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 03</text>
+<rect x="135" y="249" width="68.40" height="8" fill="#396494" rx="2"/>
+<text x="579" y="266" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">0.72</text>
+<rect x="135" y="263" width="30.40" height="8" fill="#007660" rx="2"/>
+<text x="656" y="266" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.32</text>
+<text x="58" y="305" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 04</text>
+<rect x="135" y="288" width="15.20" height="8" fill="#396494" rx="2"/>
+<text x="579" y="305" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">0.16</text>
+<rect x="135" y="302" width="15.20" height="8" fill="#007660" rx="2"/>
+<text x="656" y="305" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.16</text>
+<text x="58" y="344" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 05</text>
+<rect x="135" y="327" width="186.20" height="8" fill="#396494" rx="2"/>
+<text x="579" y="344" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">1.96</text>
+<rect x="135" y="341" width="57.00" height="8" fill="#007660" rx="2"/>
+<text x="656" y="344" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.60</text>
+<text x="58" y="383" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 06</text>
+<circle cx="135" cy="370" r="2.3" fill="#396494"/>
+<text x="579" y="383" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">0.00</text>
+<circle cx="135" cy="384" r="2.3" fill="#007660"/>
+<text x="656" y="383" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.00</text>
+<text x="58" y="422" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 08</text>
+<rect x="135" y="405" width="15.20" height="8" fill="#396494" rx="2"/>
+<text x="579" y="422" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">0.16</text>
+<rect x="135" y="419" width="15.20" height="8" fill="#007660" rx="2"/>
+<text x="656" y="422" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.16</text>
+<text x="58" y="461" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 09</text>
+<rect x="135" y="444" width="133.00" height="8" fill="#396494" rx="2"/>
+<text x="579" y="461" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">1.40</text>
+<rect x="135" y="458" width="64.60" height="8" fill="#007660" rx="2"/>
+<text x="656" y="461" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">0.68</text>
+<text x="58" y="500" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">ID 10</text>
+<rect x="135" y="483" width="380.00" height="8" fill="#396494" rx="2"/>
+<text x="579" y="500" fill="#396494" font-size="16" font-weight="600" text-anchor="middle">4.00</text>
+<rect x="135" y="497" width="201.40" height="8" fill="#007660" rx="2"/>
+<text x="656" y="500" fill="#007660" font-size="16" font-weight="600" text-anchor="middle">2.12</text>
+<text x="745" y="191" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">First test   ·   240 active samples</text>
+<text x="745" y="241" fill="#396494" font-size="34" font-weight="700" text-anchor="start">21</text>
+<text x="812" y="239" fill="#465e72" font-size="28" font-weight="400" text-anchor="start">→</text>
+<text x="867" y="241" fill="#007660" font-size="34" font-weight="700" text-anchor="start">23</text>
+<text x="949" y="238" fill="#994326" font-size="18" font-weight="600" text-anchor="start">+2 misses</text>
+<text x="745" y="276" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Quiet openings   6.20 s  →  2.20 s</text>
+<path d="M745 296L1145 296" stroke="#d5dee8" stroke-width="1"/>
+<text x="745" y="330" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Second test   ·   272 active samples</text>
+<text x="745" y="380" fill="#396494" font-size="34" font-weight="700" text-anchor="start">13</text>
+<text x="812" y="378" fill="#465e72" font-size="28" font-weight="400" text-anchor="start">→</text>
+<text x="867" y="380" fill="#007660" font-size="34" font-weight="700" text-anchor="start">11</text>
+<text x="949" y="377" fill="#007660" font-size="18" font-weight="600" text-anchor="start">-2 misses</text>
+<text x="745" y="415" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Quiet openings   5.24 s  →  2.56 s</text>
+<path d="M745 435L1145 435" stroke="#d5dee8" stroke-width="1"/>
+<text x="745" y="472" fill="#182d45" font-size="18" font-weight="700" text-anchor="start">Pooling hides the extra misses.</text>
+<text x="745" y="500" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">The cue reduced long openings in five</text>
+<text x="745" y="524" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">portraits. The other three tied.</text>
+<path d="M45 563L1145 563" stroke="#d5dee8" stroke-width="1"/>
+<text x="45" y="599" fill="#182d45" font-size="18" font-weight="600" text-anchor="start">11.44 → 4.76 seconds open across 56.32 s of eligible silence. A displaced cue gave 11.04 s.</text>
+<text x="45" y="627" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">A run must last at least 160 ms. Lip gap above 8% of mouth width is a proxy for opening. Speech can require closed lips.</text>
+</g></svg>

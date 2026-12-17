@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Chert · Avatar review</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--paper:#f4f6f8;--ink:#182f43;--muted:#4e6373;--rule:#cfdbe3;--blue:#0365b0;--amber:#b94b09;--aqua:#087265;--lane:#d7e3ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;line-height:1.25}
+button{font-weight:600;padding:7px 10px}
+button:disabled,select:disabled{opacity:.4;cursor:auto}
+button:not(:disabled):hover{color:var(--blue);background:#e0ecf6}
+:focus-visible{outline:3px solid #3f9be6;outline-offset:3px}
+button,select{border-radius:6px}
+svg{display:block;flex-shrink:0}
+.shell{width:min(calc(100% - 56px),1080px);margin:auto}
+header{background:white;border-bottom:1px solid var(--rule)}
+header .shell{height:60px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;font-size:21px;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:680;align-items:center;gap:5px;letter-spacing:-.7px}
+h1{border-left:1px solid var(--rule);padding-left:15px;font-size:16px;font-weight:510;letter-spacing:-.15px}
+.private{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+header .browser{display:flex;justify-content:space-between;height:auto;align-items:center;gap:18px}
+nav{display:flex;gap:24px;align-self:stretch;min-width:0}
+#study{max-width:300px;font-size:14px;margin:0 0 9px;color:var(--ink);padding:7px 32px 7px 10px}
+#study-label{margin-left:auto;font-size:13px;color:var(--muted);padding-bottom:9px}
+nav button{white-space:nowrap;font-size:14px;padding:8px 0 13px;border-radius:0;color:var(--muted);font-weight:560;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+nav button:not(:disabled):hover{background:transparent}
+nav button:focus-visible{outline-offset:-3px}
+main.shell{padding:17px 0 26px}
+.row,.buttons,.stack,.tools,.info{display:flex;align-items:center}
+.row{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.buttons{gap:4px}
+.stack{gap:8px}
+select{min-width:0;max-width:100%;font-size:15px;font-weight:600;border:1px solid var(--rule);background:white;padding:8px}
+.icon{display:inline-grid;place-items:center;width:34px;height:34px;padding:0}
+.counter{font-size:13px;color:var(--muted);text-align:center;white-space:nowrap;min-width:54px}
+.mode{display:flex;flex-wrap:wrap;gap:1px;background:#e1e8ee;padding:3px;border-radius:8px;font-size:13px}
+.mode button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #0b385b1f;color:var(--ink)}
+.mode button{padding:6px 10px;line-height:1.25;color:var(--muted)}
+#monitor{--ratio:calc(4 / 3);--slots:2;--visible:2;--index:0;position:relative;margin:12px auto 0}
+#stage{margin:auto;width:100%;overflow:hidden;aspect-ratio:calc(var(--ratio) * var(--visible));border-radius:9px;position:relative;background:#112130}
+#monitor.single{max-width:660px}
+video{display:block;max-width:none;width:calc(100% * var(--slots) / var(--visible));transform:translateX(calc(-100% * var(--index) / var(--slots)));cursor:pointer;aspect-ratio:calc(var(--ratio) * var(--slots))}
+#labels{margin-top:9px;display:grid;grid-template-columns:repeat(var(--visible),minmax(0,1fr));font-weight:620;font-size:14px}
+#labels span{display:flex;justify-content:center;gap:8px;align-items:center;text-align:center;line-height:1.25}
+.key{flex-shrink:0}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--visible) - 1px),#fff5 calc(100% / var(--visible) - 1px) calc(100% / var(--visible)))}
+#curve{width:100%;height:67px;display:block}
+#plot{position:relative;padding-bottom:6px;background:white;border-radius:6px;margin-top:6px}
+#track{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+#plot:focus-within{outline:2px solid var(--blue)}
+.trackhead{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-top:10px}
+#meta{color:var(--muted)}
+#bar .row{margin-top:8px}
+#toggle{color:white;background:var(--blue);width:38px;height:38px;border-radius:50%}
+#toggle:hover{background:#07528e}
+output{font-weight:540;min-width:104px;padding:0 8px;font-size:14px}
+.tools{gap:6px}
+.tools select{padding:6px 4px;font-size:13px;background:transparent}
+#jump button{font-size:13px;color:var(--blue);border:1px solid var(--rule);background:white}
+#jump button:hover{border-color:var(--blue)}
+#jump{flex-wrap:wrap}
+.info{gap:20px;justify-content:space-between;margin-top:16px;padding-top:13px;border-top:1px solid var(--rule);align-items:start;font-size:14px}
+p{margin:0;max-width:79ch}
+details{flex:none}
+summary{cursor:pointer;color:var(--muted)}
+details div{color:var(--muted);font-size:13px;line-height:1.9;padding:5px}
+#notice{color:#a11b11;font-weight:550;background:white;margin:10px 0}
+#metrics{display:flex;justify-content:center;gap:20px;font-size:14px;margin:10px auto 0;flex-wrap:wrap}
+#metrics span{display:flex;align-items:center;gap:7px}
+#stills{position:relative;overflow:hidden;max-width:780px;aspect-ratio:4 / 3;margin:14px auto 0}
+#stills canvas{width:100%;border-radius:10px}
+#split{margin:0;opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize}
+#stills:focus-within{outline:2px solid var(--blue);outline-offset:4px}
+#drag{position:absolute;top:0;height:100%;width:2px;background:white;box-shadow:0 0 4px #1116;pointer-events:none}
+#drag span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:var(--ink);width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:19px}
+#compare{justify-content:center;gap:8px;margin:10px auto}
+#compare select{max-width:42%}
+#compare button{font-size:13px}
+[hidden]{display:none!important}
+@media(min-width:880px) and (max-height:845px){
+  .shell{width:min(calc(100% - 52px),max(820px,(100vh - 364px) * 2.666),1080px)}
+  header .shell{height:52px}nav{gap:16px}nav button{font-size:13px;padding:6px 0 10px}
+  main.shell{padding-top:12px}#curve{height:52px}
+  #monitor.single,#stills{max-width:calc((100vh - 325px) * 1.333)}
+}
+@media(max-width:820px){
+  .shell{width:calc(100% - 28px)}
+  header .shell{height:54px;gap:8px}nav{gap:19px;scrollbar-width:none}nav button{padding:7px 0 10px}
+  .stack{width:100%;gap:3px}
+  #item{flex:1;font-size:14px}
+  .stack .icon{width:29px}
+  .mode{width:100%}.mode button{flex:1;padding:7px 3px;font-size:13px}
+  .row{gap:8px}
+  main.shell{padding-top:13px}
+  #monitor.single{max-width:560px}
+  .info{display:block;margin-top:10px}.info details{margin-top:9px}
+  #metrics{gap:8px 14px}
+}
+@media(max-width:820px){
+  header .browser{height:auto;display:grid;gap:8px 12px;grid-template-columns:auto 1fr;padding:0}
+  #study-label{margin:0;padding:0;font-size:13px}
+  #study{margin:0;max-width:100%;width:100%;font-size:14px;padding:7px}
+  nav{grid-column:1/-1;grid-row:2;gap:8px;justify-content:space-between}
+  nav button{padding:5px 0 10px;font-size:13px}
+}
+@media(max-width:520px){
+  .brand{font-size:19px;gap:3px}.private{font-size:12px}.brand img{width:30px;height:30px}
+  h1{padding-left:10px;font-size:14px}
+  #labels{font-size:13px;margin-top:6px}#labels span{gap:4px}
+  .counter{display:none}
+  #curve{height:64px}#meta,#quantity{font-size:12px}
+  #jump{width:100%}
+  #jump button{font-size:12px}
+  #bar .row{gap:5px}
+  .tools{gap:1px;width:100%;justify-content:space-between}
+  .tools select{font-size:12px}
+  .trackhead{flex-wrap:wrap;gap:0 6px}
+  .info{font-size:13px}
+  #compare{gap:4px}
+  #compare button{padding:4px}
+  #compare select{padding:6px 3px;font-size:13px}
+  #item{font-size:13px;padding:7px 4px}
+}
+</style>
+<header>
+ <div class="shell">
+  <div class="brand"><img width="35" height="35" src="data:image/png;base64,%%BRAND%%" alt="">Chert</div>
+  <h1>Avatar review</h1>
+  <span class="private"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Local only</span>
+ </div>
+ <div class="shell browser">
+  <nav aria-label="Experiment topics"></nav>
+  <label for="study" id="study-label">Experiment</label>
+  <select id="study"></select>
+ </div>
+</header>
+<main class="shell">
+ <div class="row">
+   <div class="stack">
+    <button id="prev" class="icon" aria-label="Previous example"></button>
+    <select id="item" aria-label="Example"></select>
+    <button id="next" class="icon" aria-label="Next example"></button>
+    <span class="counter" id="count"></span>
+   </div>
+   <div class="mode" id="modes" role="group" aria-label="View"></div>
+ </div>
+ <p id="notice" role="alert" hidden></p>
+ <div id="monitor">
+  <div id="stage"><video id="player" playsinline preload="auto" aria-label="Comparison playback"></video></div>
+  <div id="labels"></div>
+ </div>
+ <div id="stills" hidden>
+   <canvas id="photo"></canvas><div id="drag"><span>↔</span></div>
+   <input id="split" type="range" min="0" max="100" value="50" aria-label="Image divider">
+ </div>
+ <div id="compare" class="stack" hidden>
+   <select id="left" aria-label="Left image"></select>
+   <button id="swap" aria-label="Swap images">Swap</button>
+   <select id="right" aria-label="Right image"></select>
+ </div>
+ <div id="metrics" hidden></div>
+ <div class="trackhead"><span id="quantity"></span><span id="meta"></span></div>
+ <div id="bar">
+   <div id="plot"><canvas id="curve"></canvas><input id="track" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position"></div>
+   <div class="row">
+    <div class="tools">
+      <button class="icon" aria-label="Previous frame" id="before"></button>
+      <button class="icon" aria-label="Play" id="toggle"></button>
+      <button class="icon" aria-label="Next frame" id="after"></button>
+      <output id="stamp" aria-label="Elapsed time"></output>
+      <button class="icon" id="volume" aria-label="Mute"></button>
+      <select id="speed" aria-label="Speed">
+       <option value=".25">0.25×</option><option value=".5">0.5×</option>
+       <option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button class="icon" id="repeat" aria-label="Repeat" aria-pressed="false"></button>
+    </div>
+    <div id="jump" class="buttons"></div>
+   </div>
+ </div>
+ <div class="info">
+   <p id="note"></p>
+   <details><summary>Keyboard controls</summary><div>Space · Play or pause<br>← → · Step one frame<br>1–5 · Focus on an available view<br>0 · Show all views</div></details>
+ </div>
+</main>
+<script>
+const data=%%STUDIES%%;
+
+const $=id=>document.getElementById(id), player=$("player"), nav=document.querySelector("nav");
+const colors=["#075b9b","#ba4d0c","#067365","#7c6094","#536274"];
+let group,clip,selected,mode=-1,image,clock=[0],raf=0;
+function button(label,run){const x=document.createElement("button");x.textContent=label;x.onclick=run;return x}
+function key(text,color){const a=document.createElement("span"),mark=document.createElement("i");mark.className="key";mark.style.background=color;a.append(mark,text);return a}
+function icon(id,d,label){
+ const el=$(id),s=label||el.getAttribute("aria-label");
+ el.setAttribute("aria-label",s);el.title=s;
+ el.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+d+'"/></svg>';
+}
+icon("prev","M15 5 8 12l7 7");icon("next","m9 5 7 7-7 7");
+icon("before","M5 5v14M18 5 8 12l10 7z");icon("after","M19 5v14M6 5l10 7-10 7z");
+icon("repeat","M17 2l4 4-4 4M21 6H7a4 4 0 0 0-4 4m4 12-4-4 4-4M3 18h14a4 4 0 0 0 4-4");
+function volume(){icon("volume","M4 9h4l5-4v14l-5-4H4z"+(player.muted?"M17 10l5 5m0-5-5 5":"M17 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"),player.muted?"Unmute":"Mute")}
+function notice(message=""){$("notice").hidden=!message;$("notice").textContent=message}
+function transport(){
+ if (player.paused) icon("toggle","M6 4l12 8-12 8z","Play");
+ else icon("toggle","M8 4v16M16 4v16","Pause");
+}
+function options(id,values,n=0){
+ $(id).replaceChildren(...values.map((s,i)=>new Option(s,String(i))));
+ $(id).selectedIndex=n;
+}
+const topics=new Map([
+ ["Compare","lineup papergrid crossed solver exit replica preview quartercheck cueclock budget"],
+ ["Speech","tailgain cuelast cuefresh cueread gapcode mouthmap holdword closing solvergates regional offsets short completepcm"],
+ ["Motion","striplight harmonic bodyfill bodydose bodykeys bodytext bodyband rest restagain idle travel phaseangle factor exclude energy"],
+ ["Image","sizes face light detail resolution"],
+ ["Speed","turn precision mixed tile512"],
+ ["Cuts","cut repeat repeatmid motion local path late pose poselate shift shiftlate cutcodeview cutsteadyview cutreturnview cutbrakeview"]
+]);
+const categories=[],assigned=new Set();
+for(const [name,ids] of topics){
+ const rows=ids.split(" ").map(k=>data.find(s=>s.id===k)).filter(Boolean);
+ if(!rows.length)continue;
+ const category=document.createElement("optgroup");
+ category.label=name;
+ for(const s of rows){
+   if(assigned.has(s))throw new Error("Duplicate experiment");
+   assigned.add(s);
+   category.append(new Option(s.label,s.id));
+ }
+ $("study").append(category);
+ const page={members:rows, current:rows[0]};
+ categories.push(page);
+ nav.append(button(name,()=>select(page.current)));
+}
+if(assigned.size!==data.length)throw new Error("Unassigned experiment");
+$("study").onchange=()=>select(data.find(s=>s.id===$("study").value));
+function select(section,start=0){
+ group=section;
+ $("study").value=section.id;
+ categories.forEach((topic,i)=>{
+   const active=topic.members.includes(section);
+   if(active)topic.current=section;
+   nav.children[i].setAttribute("aria-pressed",active);
+ });
+ options("item",group.clips.map(x=>x.title),start);
+ $("note").textContent=group.note;
+ load(start,true);
+}
+function view(i){
+ const el=$("monitor"),n=clip.labels.length;
+ mode=(n===1||i>=n||i<0)?-1:i;
+ el.classList.toggle("single",mode>=0||n===1);
+ el.style.setProperty("--ratio",group.id==="papergrid"?3/2:4/3);
+ el.style.setProperty("--slots",n);el.style.setProperty("--visible",mode>=0?1:n);
+ el.style.setProperty("--index",Math.max(0,mode));
+ $("labels").replaceChildren(...clip.labels.map((s,k)=>key(s,colors[k])).filter((_,k)=>mode===-1||k===mode));
+ [...$("modes").children].forEach((node,k)=>node.setAttribute("aria-pressed",k-1===mode));
+}
+function load(i,reset=false){
+ player.pause();cancelAnimationFrame(raf);notice();image=null;
+ const size=group.clips.length;
+ selected=(i+size)%size;
+ clip=group.clips[selected];
+ $("item").selectedIndex=selected;
+ $("count").textContent=(selected+1)+" / "+size;
+ $("prev").disabled=$("next").disabled=size===1;
+ $("meta").textContent=clip.meta;
+ const still=!!clip.tiles;
+ $("stills").hidden=$("compare").hidden=!still;
+ $("monitor").hidden=$("bar").hidden=still;
+ $("modes").hidden=still||clip.labels.length===1;
+ $("metrics").hidden=!clip.bins;
+ $("metrics").replaceChildren(...(clip.bins||[]).map(([k,v],j)=>key(k+" "+v+" ms",colors[j])));
+ $("quantity").textContent=clip.axis||(still?"Same frame · 640 × 480":clip.bins?"Receiver timeline":"Playback time");
+ if(still){
+   const picture=image=new Image();
+   options("left",clip.labels);options("right",clip.labels,2);
+   picture.onload=()=>{if(image===picture)drawImage()};
+   picture.onerror=()=>notice("The paired frame is missing. Rebuild the private comparison.");
+   picture.src=clip.src;return;
+ }
+ $("modes").replaceChildren(...[(clip.labels.length===2?"Both":"All"),...clip.labels].map((s,j)=>button(s,()=>view(j-1))));
+ view(reset?-1:mode);
+ $("jump").replaceChildren(...(clip.points||[]).map(([s,t])=>button(s,()=>seek(t))));
+ clock=clip.seconds || clip.pts.map(t=>t/25);
+ player.src=clip.src;
+ player.playbackRate=Number($("speed").value);
+ player.load();transport();draw();
+}
+function drawImage(){
+ if(!image||!image.naturalWidth)return;
+ const c=$("photo"),ctx=c.getContext("2d"),w=640,h=480;
+ const fraction=+$("split").value;
+ c.width=w;c.height=h;
+ const px=Math.round(w*fraction/100);
+ function piece(id,a,len){
+   if(len<=0)return;
+   const tile=clip.tiles[+$(id).value],x=(tile%2)*w,y=Math.floor(tile/2)*h;
+   ctx.drawImage(image,x+a,y,len,h,a,0,len,h);
+ }
+ piece("left",0,px);piece("right",px,w-px);
+ $("drag").style.left=fraction+"%";
+}
+$("swap").onclick=()=>{const x=$("right").value;$("right").value=$("left").value;$("left").value=x;drawImage()};
+$("split").oninput=$("left").onchange=$("right").onchange=drawImage;
+function paintTime(at){
+ const d=Number.isFinite(player.duration)?player.duration:(clip.ticks||1)/25;
+ const c=$("curve"),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight;
+ if(w<2||h<2||!d)return;
+ const ratio=window.devicePixelRatio||1;
+ if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){
+   c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
+ }
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ const x=t=>w*t/d;
+ if(clip.span){
+   const [s,e]=clip.span;
+   ctx.fillStyle="#dfebf5";ctx.fillRect(x(s),0,x(e-s),h);
+ }
+ for(let i=0;i<d;i+=d>6?1:.2){
+   ctx.fillStyle="#4468812b";ctx.fillRect(x(i),h-7,1,6);
+ }
+ if(clip.series){
+   const high=Math.max(1,...clip.series.flat().filter(v=>v!=null));
+   clip.series.forEach((r,j)=>{
+      let up=false;ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=1.9;ctx.lineJoin="round";
+      r.forEach((v,k)=>{
+        if(v==null){up=false;return}
+        const a=x((clip.seriesTicks?.[k] ?? k*clip.ticks/r.length)/25),b=h-9-v*(h-16)/high;
+        if(up)ctx.lineTo(a,b);else ctx.moveTo(a,b);up=true;
+      });
+      ctx.stroke();
+   });
+ }
+ if(clip.bins){
+   let t=clip.span[0];
+   for(const [j,[,n]] of clip.bins.entries()){
+     ctx.fillStyle=colors[j];ctx.fillRect(x(t),10,Math.max(x(n/1000),1),h-20);
+     t+=n/1000;
+   }
+ }
+ ctx.fillStyle="#40566d";
+ for(const [,t] of clip.points||[]){
+   ctx.beginPath();ctx.moveTo(x(t)-4,0);ctx.lineTo(x(t)+4,0);ctx.lineTo(x(t),6);ctx.fill();
+ }
+ ctx.fillStyle="#cbd9e3";ctx.fillRect(0,h-1,w,2);
+ ctx.fillStyle="#142d43";ctx.fillRect(0,h-1,x(at),2);ctx.fillRect(Math.min(w-2,x(at)),0,2,h);
+ ctx.beginPath();ctx.arc(Math.min(w-5,Math.max(5,x(at))),h-1,4.5,0,Math.PI*2);ctx.fill();
+ $("track").max=d;$("track").value=at;$("stamp").value=at.toFixed(2)+" / "+d.toFixed(2)+" s";
+ $("track").setAttribute("aria-valuetext",at.toFixed(2)+" seconds");
+}
+function draw(){if(clip&&!clip.tiles)paintTime(player.currentTime)}
+function tick(){draw();if(!player.paused)raf=requestAnimationFrame(tick)}
+function seek(t){
+ if(clip.tiles||!Number.isFinite(player.duration))return;
+ player.pause();player.currentTime=Math.min(Math.max(0,t),player.duration-.001);draw();
+}
+function step(direction){
+ if(clip.tiles)return;
+ const now=player.currentTime;
+ const frame=direction>0?clock.find(t=>t>now+.002):clock.findLast(t=>t<now-.002);
+ seek(frame??(direction>0?clock.at(-1):clock[0]));
+}
+async function toggle(){
+ if(clip.tiles)return;
+ if(!player.paused){player.pause();return}
+ try{await player.play()}catch(error){if(error.name!=="AbortError")notice("This browser couldn’t play the file. Try the current Chrome or Edge browser.")}
+}
+$("track").oninput=()=>seek(+$("track").value);
+$("toggle").onclick=player.onclick=toggle;
+$("before").onclick=()=>step(-1);$("after").onclick=()=>step(1);
+$("speed").onchange=()=>{player.playbackRate=Number($("speed").value)};
+$("volume").onclick=()=>{player.muted=!player.muted;volume()};
+$("repeat").onclick=()=>{
+ player.loop=!player.loop;
+ $("repeat").style.color=player.loop?colors[0]:"";
+ $("repeat").style.background=player.loop?"#d9e8f3":"";
+ $("repeat").setAttribute("aria-pressed",player.loop);
+};
+$("item").onchange=e=>load(+e.target.value);
+$("prev").onclick=()=>load(selected-1);
+$("next").onclick=()=>load(selected+1);
+player.onplay=()=>{transport();cancelAnimationFrame(raf);tick()};
+player.onpause=()=>{cancelAnimationFrame(raf);transport();draw()};
+player.onloadedmetadata=()=>{player.playbackRate=Number($("speed").value);draw()};
+player.ontimeupdate=player.onseeked=draw;
+player.onerror=()=>{if(!clip.tiles)notice("This comparison is unavailable. Check the local video files.")};
+window.addEventListener("resize",draw);
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.shiftKey||e.ctrlKey||e.metaKey||clip.tiles||e.target.closest("input,select,summary"))return;
+ if(e.key===" "&&e.target.closest("button"))return;
+ if(e.key===" ")toggle();
+ else if(e.key==="ArrowLeft")step(-1);
+ else if(e.key==="ArrowRight")step(1);
+ else if(/^[0-5]$/.test(e.key)&&Number(e.key)<=clip.labels.length)view(Number(e.key)-1);
+ else return;
+ e.preventDefault();
+});
+function restore(){
+ const [id,slot]=location.hash.slice(1).split("/");
+ const panel=data.find(s=>s.id===id)||categories[0].current;
+ const n=Number(slot)-1;
+ select(panel,Number.isSafeInteger(n)&&n>=0&&n<panel.clips.length?n:0);
+}
+window.addEventListener("hashchange",restore);
+volume();restore();
+</script>
+</html>

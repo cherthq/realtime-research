@@ -206,10 +206,10 @@
       <p>
         The timer runs from the last audible 20 ms window of the prompt to the first audible 20 ms
         of the reply on the VM timeline. Voice model response includes turn detection and the
-        connection to the voice provider. Audio context wait includes gathering audio and waiting
-        for a render slot. Avatar render measures the first audible reply block. VM overhead includes
-        dispatch, scoring and encoding. Playback queue wait covers queued video and silence before
-        the first audible words.
+        connection to the voice provider. Collect audio ends once enough samples arrive. Wait for
+        renderer covers scheduling after that. Hold before send is time the server keeps an encoded
+        packet replaceable. Playback queue and leading silence cover the remaining wait. Older
+        results combine some of these stages. A search acknowledgment can arrive before the answer.
       </p>
       <p>
         Prompt synthesis, initial setup, MP4 packaging and download are outside the timer. The
@@ -224,9 +224,10 @@
       </p>
       <h3>Render latency</h3>
       <p>
-        Each point shows renderer wall time for one block. The dashed line shows the time it covers
-        at 25 fps. Prompt starts with 25 frames (1 s), then uses 32 frames (1.28 s).
-        Resources cover the entire VM.
+        Each point shows renderer wall time for one block. The dashed line marks the 640 ms
+        checkpoint or 1.28 s native playback budget after the initial 1 s block. Two listening
+        segments can share a single render. Both show that render's duration. Resources cover the
+        entire VM.
       </p>
       <h3>Model settings</h3>
       <p>
@@ -235,7 +236,9 @@
         for speech if queued video covers audio arrival, rendering, encoding and a 100 ms margin.
         The other settings change two-step inference. Quiet stop explicitly uses the listening
         prompt during silence and on a fully quiet final half-block. Weak anchor applies at its
-        start. Earlier cue requires a known restart, so it is available in Recorded test.
+        start. Earlier cue requires a known restart, so it is available in Recorded test. Checkpoint
+        modes send 16 frames at a time and can replace listening frames until they leave the server.
+        The second number is the extra audio available, in 40 ms ticks.
       </p>
       <h3>Recorded test</h3>
       <p>

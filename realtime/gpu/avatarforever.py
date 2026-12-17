@@ -340,6 +340,11 @@ class AvatarForeverBackend:
             time.monotonic() - started,
         )
 
+    @staticmethod
+    def _readback(frames: torch.Tensor) -> np.ndarray:
+        """Materialize the complete native block before returning it to the caller."""
+        return frames.cpu().numpy()
+
     def _generate(self, audio, frame_count, check, profile="default"):
         video_context, audio_context = self.prompt_contexts[profile]
         # Audio latents run at 25 Hz. Keep the already-produced history features
@@ -489,7 +494,7 @@ class AvatarForeverBackend:
             raise ValueError("Native VAE output violated the 4:3 contract")
         check()
         self._stage("video_decode")
-        result = frames.cpu().numpy()
+        result = self._readback(frames)
         record = (latents.detach().clone(), current_audio.detach().clone())
         if self.sink is None:
             self.sink = record

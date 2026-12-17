@@ -1,0 +1,5 @@
+key,method,ms,bytes,stage_ms
+case-1-call07,ambient,277.974,1547698176,4.71
+case-1-call07,isolated,183.273,1547698176,4.7475
+case-1-call02,ambient,280.06,1547698176,4.8685
+case-1-call02,isolated,178.849,1547698176,4.806

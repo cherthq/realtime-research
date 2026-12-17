@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="699" viewBox="0 0 1220 699" role="img" aria-labelledby="title desc">
+<title id="title">Rendering, listening packets and first sound</title>
+<desc id="desc">Durations in milliseconds on a logarithmic scale. A cached static opening saves work while the first spoken sound still depends on voice delivery and scheduling.</desc>
+<rect width="1220" height="699" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric: tabular-nums">
+<text x="32" y="42" fill="#182d45" font-size="29" font-weight="700" text-anchor="start">Where the time goes</text>
+<text x="32" y="72" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">One H100  ·  two solver steps  ·  median time in ms on a log scale  ·  speedups from matched pairs</text>
+<circle cx="899" cy="44" r="6" fill="#396494"/>
+<text x="915" y="50" fill="#396494" font-size="18" font-weight="700" text-anchor="start">Control</text>
+<circle cx="1042" cy="44" r="6" fill="#007660"/>
+<text x="1058" y="50" fill="#007660" font-size="18" font-weight="700" text-anchor="start">Candidate</text>
+<path d="M380 122L380 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="380.0" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="middle">1</text>
+<path d="M505 122L505 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="505.0" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="middle">10</text>
+<path d="M630 122L630 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="630.0" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="middle">100</text>
+<path d="M755 122L755 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="755.0" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="middle">1,000</text>
+<path d="M880 122L880 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="880.0" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="middle">10,000</text>
+<text x="32" y="111" fill="#465e72" font-size="15" font-weight="600" text-anchor="start">Measured interval</text>
+<text x="1015" y="111" fill="#396494" font-size="15" font-weight="600" text-anchor="end">Control</text>
+<text x="1178" y="111" fill="#007660" font-size="15" font-weight="600" text-anchor="end">Candidate</text>
+<path d="M32 122L1180 122" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="156" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">Block rendering</text>
+<text x="32" y="179" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">158 matched blocks · 512 × 384</text>
+<path d="M756.422 152L717.129 164" stroke="#465e72" stroke-width="2"/>
+<circle cx="756.422" cy="152" r="5.5" fill="#396494"/>
+<circle cx="717.129" cy="164" r="5.5" fill="#007660"/>
+<text x="1015" y="164" fill="#396494" font-size="20" font-weight="600" text-anchor="end">1,027</text>
+<text x="1178" y="164" fill="#007660" font-size="20" font-weight="600" text-anchor="end">498</text>
+<path d="M32 193L1180 193" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="227" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">Reused listening video</text>
+<text x="32" y="250" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">12 full silent prefixes · cache warm</text>
+<path d="M799.655 223L525.447 235" stroke="#465e72" stroke-width="2"/>
+<circle cx="799.655" cy="223" r="5.5" fill="#396494"/>
+<circle cx="525.447" cy="235" r="5.5" fill="#007660"/>
+<text x="1015" y="235" fill="#396494" font-size="20" font-weight="600" text-anchor="end">2,276</text>
+<text x="1178" y="235" fill="#007660" font-size="20" font-weight="600" text-anchor="end">14.57</text>
+<path d="M32 264L1180 264" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="298" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">First listening packet</text>
+<text x="32" y="321" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">24 turns · sealed cache, local receiver</text>
+<path d="M707.164 294L375.363 306" stroke="#465e72" stroke-width="2"/>
+<circle cx="707.164" cy="294" r="5.5" fill="#396494"/>
+<circle cx="375.363" cy="306" r="5.5" fill="#007660"/>
+<text x="1015" y="306" fill="#396494" font-size="20" font-weight="600" text-anchor="end">414</text>
+<text x="1178" y="306" fill="#007660" font-size="20" font-weight="600" text-anchor="end">0.92</text>
+<path d="M32 335L1180 335" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="369" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">First sound with reuse</text>
+<text x="32" y="392" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">Same 24 turns · from question end</text>
+<path d="M819.152 365L819.152 377" stroke="#465e72" stroke-width="2"/>
+<circle cx="819.152" cy="365" r="5.5" fill="#396494"/>
+<circle cx="819.152" cy="377" r="5.5" fill="#007660"/>
+<text x="1015" y="377" fill="#396494" font-size="20" font-weight="600" text-anchor="end">3,260</text>
+<text x="1178" y="377" fill="#007660" font-size="20" font-weight="600" text-anchor="end">3,260</text>
+<path d="M32 406L1180 406" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="440" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">First sound with a timing change</text>
+<text x="32" y="463" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">48 turns · earlier start with continuous video</text>
+<path d="M819.152 436L816.769 448" stroke="#465e72" stroke-width="2"/>
+<circle cx="819.152" cy="436" r="5.5" fill="#396494"/>
+<circle cx="816.769" cy="448" r="5.5" fill="#007660"/>
+<text x="1015" y="448" fill="#396494" font-size="20" font-weight="600" text-anchor="end">3,260</text>
+<text x="1178" y="448" fill="#007660" font-size="20" font-weight="600" text-anchor="end">3,120</text>
+<path d="M32 477L1180 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="511" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">First answer words</text>
+<text x="32" y="534" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">32 turns · two marked responses</text>
+<path d="M826.609 507L828.323 507" stroke="#396494" stroke-width="3"/>
+<circle cx="827.473" cy="507" r="5.5" fill="#396494"/>
+<text x="1015" y="519" fill="#396494" font-size="17" font-weight="600" text-anchor="end">3,740–3,860</text>
+<path d="M826.609 519L828.323 519" stroke="#007660" stroke-width="3"/>
+<circle cx="827.473" cy="519" r="5.5" fill="#007660"/>
+<text x="1178" y="519" fill="#007660" font-size="17" font-weight="600" text-anchor="end">3,740–3,860</text>
+<path d="M32 548L1180 548" stroke="#d5dee8" stroke-width="1"/>
+<text x="32" y="582" fill="#182d45" font-size="19" font-weight="600" text-anchor="start">Serving the silent opening was 155× faster with reuse. A separate test delivered its first packet 451× faster.</text>
+<text x="32" y="615" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Changing the schedule helped 9 of 48 replies start earlier. 39 tied. The first sound can be an acknowledgement.</text>
+<text x="32" y="645" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Answer ranges show the medians of the lower and upper timing bounds. 7 of 32 answers moved earlier.</text>
+<text x="32" y="675" fill="#994326" font-size="17" font-weight="400" text-anchor="start">These warm tests exclude setup and phone playback. The new schedule still stalled after some interruptions.</text>
+</g></svg>

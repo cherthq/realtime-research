@@ -1,6 +1,5 @@
 """Run the pinned research renderer in a single owner thread."""
 
-import io
 import json
 import os
 import subprocess
@@ -28,11 +27,13 @@ from fixed import (
     start,
     take,
 )
-from PIL import Image
-from realtime.streaming import GeneratedBatch
-
 from pipeline import pipeline
 from protocol import BLOCK, BLOCKS, restart, signals, timeline
+from realtime.streaming import GeneratedBatch
+from research.chertavatar.phase2 import WINDOWS
+from video_codec import encode, encode_live
+
+__all__ = ["Renderer", "encode_live", "render_block"]
 
 
 @dataclass(frozen=True)
@@ -95,40 +96,6 @@ def render_block(b, pcm, t, mode, cut):
     return render_joint(b, full, cue)
 
 
-def encode(frames, h264):
-    """One independently decodable block for streaming over the private tunnel."""
-    packet = io.BytesIO()
-    if h264:
-        from fractions import Fraction
-
-        import av
-
-        codec = av.CodecContext.create("libx264", "w")
-        codec.width, codec.height, codec.pix_fmt = 512, 384, "yuv420p"
-        codec.time_base = Fraction(1, 25)
-        codec.thread_count = 4
-        codec.options = {
-            "preset": "veryfast",
-            "tune": "zerolatency",
-            "crf": "20",
-            "profile": "baseline",
-            "level": "3.0",
-        }
-        for i, frame in enumerate(frames):
-            image = av.VideoFrame.from_ndarray(frame, format="rgb24")
-            image.pts = i
-            (chunk,) = codec.encode(image)
-            packet.write(chunk.size.to_bytes(4, "big"))
-            packet.write(bytes(chunk))
-    else:
-        for frame in frames:
-            image = io.BytesIO()
-            Image.fromarray(frame).save(image, "JPEG", quality=78)
-            packet.write(image.tell().to_bytes(4, "big"))
-            packet.write(image.getbuffer())
-    return packet.getvalue()
-
-
 class Renderer:
     def __init__(self, repo, voice):
         self.voice = voice
@@ -172,8 +139,23 @@ class Renderer:
         torch.cuda.synchronize()
 
     @torch.inference_mode()
-    def continuous(self, audio, mode, first, onset, last_samples):
+    def continuous(self, audio, mode, first, onset, last_samples, request=None):
         """Expose native output from frame zero. Never restart at a speech boundary."""
+        if request is not None:
+            from research.chertavatar.phase2.resident import SessionBank
+
+            if audio is None:
+                if (
+                    getattr(self, "stream", None) is not None
+                    and self.stream.session is request
+                ):
+                    self.stream = None
+                return
+            if first:
+                self.select(2)
+                bank = getattr(self, "stream_factory", None) or SessionBank
+                self.stream = bank(self.b, request.session, WINDOWS[mode])
+            return self.stream.render(audio, request)
         self.select(steps_for(mode))
         b = self.b
         if first:
@@ -254,36 +236,3 @@ class Renderer:
             publish(meta, packet)
 
         pipeline(self._render_blocks(mode, cut, started), finish)
-
-
-def encode_live(item, previous, h264, mode):
-    from scipy.signal import resample_poly
-
-    cpu = time.monotonic()
-    batch = item.batch
-    audio = batch.audio
-    metrics, pixels = signals(batch.frames, audio.pcm, previous)
-    wave = b""
-    if item.speech_samples:
-        wave = (
-            resample_poly(audio.pcm.astype(np.float32), 1, 2)
-            .clip(-32768, 32767)
-            .astype("<i2")
-            .tobytes()
-        )
-    video = encode(batch.frames, h264)
-    meta = {
-        **metrics,
-        "cpuLagMs": round(1000 * (cpu - batch.render_started), 3),
-        "cpuMs": round(1000 * (time.monotonic() - cpu), 3),
-        "mode": mode,
-        "ms": round(batch.compute_seconds * 1000, 1),
-        "epoch": audio.epoch,
-        "start": audio.sample_start // FS,
-        "frames": len(batch.frames),
-        "response": item.response_start,
-        "speechSamples": item.speech_samples,
-        "audioSize": len(wave),
-    }
-    header = json.dumps(meta, allow_nan=False).encode()
-    return len(header).to_bytes(4, "big") + header + wave + video, pixels

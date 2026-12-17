@@ -1,0 +1,9 @@
+method,mixed,scaled1,scaled2,steps,video,cross,hits,job
+matched,0,0,0,368,50,50,318,spatial640
+compact,0,25,25,368,50,50,318,spatial640
+coarse,0,25,0,368,50,50,318,spatial640
+fine,0,0,25,368,50,50,318,spatial640
+matched,0,0,0,368,50,50,318,band640
+compact,50,25,25,368,50,50,318,band640
+coarse,25,25,0,368,50,50,318,band640
+fine,25,0,25,368,50,50,318,band640

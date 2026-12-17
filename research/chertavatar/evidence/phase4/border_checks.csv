@@ -1,0 +1,4 @@
+method,fused,fallback,unchanged,verified,blocks
+pixels,12288,0,1536,63,0
+fused,12288,0,0,63,16
+last,12288,0,0,55,16

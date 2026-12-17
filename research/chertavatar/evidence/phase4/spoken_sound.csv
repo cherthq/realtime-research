@@ -1,0 +1,10 @@
+job,name,method,phase,post_mute_peak,post_mute_active,after_100_peak,active,silent_mismatch,below_095,worst,worst_ms
+speakcut,answer,upper7,16,66,0,0,,,,,
+speakcut,answer,joint7,16,130,0,0,,,,,
+speakcut,answer,exit7,16,101,0,0,,,,,
+speakturn,answer,exit7,16,,,,139,0,0,1,560
+speakturn,answer,upper7,16,,,,139,0,0,1,560
+speakturn,math,upper7,16,,,,17,0,0,1,680
+speakturn,math,exit7,16,,,,17,0,0,1,680
+speakturn,search,upper7,16,,,,76,0,0,1,40
+speakturn,search,exit7,16,,,,76,0,0,1,40

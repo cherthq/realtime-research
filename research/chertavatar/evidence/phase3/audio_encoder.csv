@@ -1,0 +1,16 @@
+method,variant,n,p50,p95,exact,worst
+cached,blank,12,0.0935,0.1,12,0
+cached,one_sample,36,2.7995,2.974,36,0
+cached,speech,60,2.7885,3.0335,60,0
+graph,blank,12,0.0935,0.11385,12,0
+graph,one_sample,36,1.6155,1.63525,36,0
+graph,speech,60,1.617,1.63705,60,0
+mel,blank,12,2.9315,3.5249,12,0
+mel,one_sample,36,2.98,3.14825,36,0
+mel,speech,60,2.9725,3.16405,60,0
+sinc,blank,12,2.7045,2.9448,12,0
+sinc,one_sample,36,2.767,2.85875,36,0
+sinc,speech,60,2.7625,2.97185,60,0
+stock,blank,12,3.563,3.8232,12,0
+stock,one_sample,36,3.5915,3.80275,36,0
+stock,speech,60,3.6105,3.94115,60,0

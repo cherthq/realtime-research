@@ -1,0 +1,7 @@
+job,mode,packets,weight
+speakturn,joint7,323,0
+speakturn,exit7,324,48
+speakturn,upper7,325,48
+speakcut,joint7,75,0
+speakcut,exit7,74,0
+speakcut,upper7,74,0

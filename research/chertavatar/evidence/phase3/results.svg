@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 424" role="img" aria-labelledby="heading info">
+<title id="heading">The cost of checkpointing and the size of the remaining jumps</title>
+<desc id="info">On one H100, the combined decoder takes 513 ms per 32 ticks at the median. The peak change fell on 59 of 64 raw video joins.</desc>
+<rect width="1180" height="424" rx="10" fill="white"/>
+<style>text{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<path d="M612.00 18.00L612.00 402.00" stroke="#d5e0e8" stroke-width="1"/>
+<rect x="25" y="21" width="28" height="28" rx="4" fill="#203d57"/>
+<text x="39.00" y="41.00" font-size="19" fill="white" font-weight="700" text-anchor="middle">a</text>
+<text x="64.00" y="42.00" font-size="21" fill="#203d57" font-weight="700" text-anchor="start">Render time per 32 ticks</text>
+<text x="25.00" y="78.00" font-size="16" fill="#203d57" font-weight="400" text-anchor="start">158 blocks per method on one warmed H100 at 512 × 384</text>
+<rect x="638" y="21" width="28" height="28" rx="4" fill="#203d57"/>
+<text x="652.00" y="41.00" font-size="19" fill="white" font-weight="700" text-anchor="middle">b</text>
+<text x="677.00" y="42.00" font-size="21" fill="#203d57" font-weight="700" text-anchor="start">Largest change around each join</text>
+<text x="638.00" y="78.00" font-size="16" fill="#203d57" font-weight="400" text-anchor="start">Join + lighting minus saved midpoint, nine transitions</text>
+<path d="M167.00 106.00L167.00 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="167.00" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">0</text>
+<path d="M271.50 106.00L271.50 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="271.50" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">300</text>
+<path d="M376.00 106.00L376.00 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="376.00" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">600</text>
+<path d="M480.50 106.00L480.50 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="480.50" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">900</text>
+<path d="M585.00 106.00L585.00 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="585.00" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">1,200</text>
+<text x="26.00" y="144.00" font-size="15" fill="#203d57" font-weight="400" text-anchor="start">Original block</text>
+<path d="M167.00 139.00L361.69 139.00" stroke="#203d57" stroke-width="12"/>
+<path d="M361.69 139.00L366.05 139.00" stroke="#203d57" stroke-width="2"/>
+<path d="M366.05 131.00L366.05 147.00" stroke="#203d57" stroke-width="2"/>
+<text x="361.69" y="125.00" font-size="15" fill="#203d57" font-weight="700" text-anchor="middle">559 / 571</text>
+<text x="26.00" y="196.00" font-size="15" fill="#203d57" font-weight="400" text-anchor="start">Saved midpoint</text>
+<path d="M167.00 191.00L523.92 191.00" stroke="#203d57" stroke-width="12"/>
+<path d="M523.92 191.00L539.23 191.00" stroke="#203d57" stroke-width="2"/>
+<path d="M539.23 183.00L539.23 199.00" stroke="#203d57" stroke-width="2"/>
+<text x="523.92" y="177.00" font-size="15" fill="#203d57" font-weight="700" text-anchor="middle">1,025 / 1,069</text>
+<text x="26.00" y="248.00" font-size="15" fill="#203d57" font-weight="400" text-anchor="start">Exact replay</text>
+<path d="M167.00 243.00L356.84 243.00" stroke="#203d57" stroke-width="12"/>
+<path d="M356.84 243.00L361.42 243.00" stroke="#203d57" stroke-width="2"/>
+<path d="M361.42 235.00L361.42 251.00" stroke="#203d57" stroke-width="2"/>
+<text x="356.84" y="229.00" font-size="15" fill="#203d57" font-weight="700" text-anchor="middle">545 / 558</text>
+<text x="26.00" y="300.00" font-size="15" fill="#00765f" font-weight="700" text-anchor="start">Join + lighting</text>
+<path d="M167.00 295.00L345.69 295.00" stroke="#00765f" stroke-width="12"/>
+<path d="M345.69 295.00L349.77 295.00" stroke="#00765f" stroke-width="2"/>
+<path d="M349.77 287.00L349.77 303.00" stroke="#00765f" stroke-width="2"/>
+<text x="345.69" y="281.00" font-size="15" fill="#00765f" font-weight="700" text-anchor="middle">513 / 525</text>
+<text x="25.00" y="385.00" font-size="16" fill="#203d57" font-weight="400" text-anchor="start">Bar shows median. Whisker shows p95. Times in ms.</text>
+<path d="M692.00 106.00L1151.00 106.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="679.00" y="110.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">0.5</text>
+<path d="M692.00 149.60L1151.00 149.60" stroke="#203d57" stroke-width="1"/>
+<text x="679.00" y="153.60" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">0</text>
+<path d="M692.00 193.20L1151.00 193.20" stroke="#d5e0e8" stroke-width="1"/>
+<text x="679.00" y="197.20" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">-0.5</text>
+<path d="M692.00 236.80L1151.00 236.80" stroke="#d5e0e8" stroke-width="1"/>
+<text x="679.00" y="240.80" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">-1</text>
+<path d="M692.00 280.40L1151.00 280.40" stroke="#d5e0e8" stroke-width="1"/>
+<text x="679.00" y="284.40" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">-1.5</text>
+<path d="M692.00 324.00L1151.00 324.00" stroke="#d5e0e8" stroke-width="1"/>
+<text x="679.00" y="328.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="end">-2</text>
+<path d="M695.59 149.60L695.59 285.56" stroke="#00765f" stroke-width="5.7"/>
+<path d="M702.76 149.60L702.76 281.41" stroke="#00765f" stroke-width="5.7"/>
+<path d="M709.93 149.60L709.93 277.96" stroke="#00765f" stroke-width="5.7"/>
+<path d="M717.10 149.60L717.10 277.01" stroke="#00765f" stroke-width="5.7"/>
+<path d="M724.27 149.60L724.27 265.72" stroke="#00765f" stroke-width="5.7"/>
+<path d="M731.45 149.60L731.45 263.24" stroke="#00765f" stroke-width="5.7"/>
+<path d="M738.62 149.60L738.62 260.76" stroke="#00765f" stroke-width="5.7"/>
+<path d="M745.79 149.60L745.79 260.14" stroke="#00765f" stroke-width="5.7"/>
+<path d="M752.96 149.60L752.96 259.10" stroke="#00765f" stroke-width="5.7"/>
+<path d="M760.13 149.60L760.13 251.02" stroke="#00765f" stroke-width="5.7"/>
+<path d="M767.30 149.60L767.30 248.06" stroke="#00765f" stroke-width="5.7"/>
+<path d="M774.48 149.60L774.48 247.69" stroke="#00765f" stroke-width="5.7"/>
+<path d="M781.65 149.60L781.65 246.92" stroke="#00765f" stroke-width="5.7"/>
+<path d="M788.82 149.60L788.82 246.39" stroke="#00765f" stroke-width="5.7"/>
+<path d="M795.99 149.60L795.99 244.97" stroke="#00765f" stroke-width="5.7"/>
+<path d="M803.16 149.60L803.16 243.47" stroke="#00765f" stroke-width="5.7"/>
+<path d="M810.34 149.60L810.34 242.31" stroke="#00765f" stroke-width="5.7"/>
+<path d="M817.51 149.60L817.51 238.83" stroke="#00765f" stroke-width="5.7"/>
+<path d="M824.68 149.60L824.68 237.48" stroke="#00765f" stroke-width="5.7"/>
+<path d="M831.85 149.60L831.85 237.39" stroke="#00765f" stroke-width="5.7"/>
+<path d="M839.02 149.60L839.02 237.33" stroke="#00765f" stroke-width="5.7"/>
+<path d="M846.20 149.60L846.20 236.84" stroke="#00765f" stroke-width="5.7"/>
+<path d="M853.37 149.60L853.37 235.94" stroke="#00765f" stroke-width="5.7"/>
+<path d="M860.54 149.60L860.54 235.01" stroke="#00765f" stroke-width="5.7"/>
+<path d="M867.71 149.60L867.71 234.09" stroke="#00765f" stroke-width="5.7"/>
+<path d="M874.88 149.60L874.88 233.40" stroke="#00765f" stroke-width="5.7"/>
+<path d="M882.05 149.60L882.05 233.26" stroke="#00765f" stroke-width="5.7"/>
+<path d="M889.23 149.60L889.23 232.29" stroke="#00765f" stroke-width="5.7"/>
+<path d="M896.40 149.60L896.40 231.70" stroke="#00765f" stroke-width="5.7"/>
+<path d="M903.57 149.60L903.57 231.31" stroke="#00765f" stroke-width="5.7"/>
+<path d="M910.74 149.60L910.74 231.20" stroke="#00765f" stroke-width="5.7"/>
+<path d="M917.91 149.60L917.91 231.11" stroke="#00765f" stroke-width="5.7"/>
+<path d="M925.09 149.60L925.09 230.49" stroke="#00765f" stroke-width="5.7"/>
+<path d="M932.26 149.60L932.26 228.49" stroke="#00765f" stroke-width="5.7"/>
+<path d="M939.43 149.60L939.43 228.01" stroke="#00765f" stroke-width="5.7"/>
+<path d="M946.60 149.60L946.60 227.53" stroke="#00765f" stroke-width="5.7"/>
+<path d="M953.77 149.60L953.77 225.83" stroke="#00765f" stroke-width="5.7"/>
+<path d="M960.95 149.60L960.95 225.60" stroke="#00765f" stroke-width="5.7"/>
+<path d="M968.12 149.60L968.12 224.73" stroke="#00765f" stroke-width="5.7"/>
+<path d="M975.29 149.60L975.29 223.94" stroke="#00765f" stroke-width="5.7"/>
+<path d="M982.46 149.60L982.46 222.16" stroke="#00765f" stroke-width="5.7"/>
+<path d="M989.63 149.60L989.63 221.88" stroke="#00765f" stroke-width="5.7"/>
+<path d="M996.80 149.60L996.80 221.85" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1003.98 149.60L1003.98 221.44" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1011.15 149.60L1011.15 220.42" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1018.32 149.60L1018.32 218.91" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1025.49 149.60L1025.49 217.84" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1032.66 149.60L1032.66 215.63" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1039.84 149.60L1039.84 213.55" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1047.01 149.60L1047.01 205.97" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1054.18 149.60L1054.18 196.33" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1061.35 149.60L1061.35 194.22" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1068.52 149.60L1068.52 186.75" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1075.70 149.60L1075.70 185.30" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1082.87 149.60L1082.87 180.75" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1090.04 149.60L1090.04 180.29" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1097.21 149.60L1097.21 171.93" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1104.38 149.60L1104.38 162.49" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1111.55 149.60L1111.55 161.27" stroke="#00765f" stroke-width="5.7"/>
+<path d="M1118.73 149.60L1118.73 138.41" stroke="#a85012" stroke-width="5.7"/>
+<path d="M1125.90 149.60L1125.90 137.92" stroke="#a85012" stroke-width="5.7"/>
+<path d="M1133.07 149.60L1133.07 133.67" stroke="#a85012" stroke-width="5.7"/>
+<path d="M1140.24 149.60L1140.24 130.20" stroke="#a85012" stroke-width="5.7"/>
+<path d="M1147.41 149.60L1147.41 123.25" stroke="#a85012" stroke-width="5.7"/>
+<text x="922.00" y="347.00" font-size="14" fill="#203d57" font-weight="400" text-anchor="middle">Matched joins, sorted by change in luma step</text>
+<text x="639.00" y="385.00" font-size="16" fill="#00765f" font-weight="700" text-anchor="start">59 lower peaks</text>
+<text x="801.00" y="385.00" font-size="16" fill="#a85012" font-weight="700" text-anchor="start">5 higher</text>
+<text x="1151.00" y="385.00" font-size="16" fill="#203d57" font-weight="400" text-anchor="end">Median difference -0.93</text>
+</svg>

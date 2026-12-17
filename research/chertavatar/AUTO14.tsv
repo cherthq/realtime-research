@@ -1,0 +1,53 @@
+run	trial	count	metric	value	decision	reason
+a14pairs	generate	670	pairs	670	control	502 fit 86 validation 82 reserved
+a14fit	current	86	validation_relative_mse	0.996128	select	lowest validation
+a14fit	past	86	validation_relative_mse	1.000105	reject	no validation benefit
+a14fit	coarse	86	validation_relative_mse	1.000057	reject	no validation benefit
+a14fit	temporal	86	validation_relative_mse	1.000057	reject	no validation benefit
+a14fit	spatial	86	validation_relative_mse	1.000057	reject	no validation benefit
+a14fit	current	82	reserved_relative_mse	1.084736	reject	11 wins
+a14pilot	archive	0	complete	0	aborted	overlapping archive keys corrected
+a14repair	full	8	median_opening_ms	100	reject	1 word loss
+a14repair	protect	8	median_opening_ms	100	reject	1 word loss
+a14repair	reverse	8	median_opening_ms	100	control	negative direction
+a14stage	coarse	8	median_opening_ms	160	reject	24 false-open ticks
+a14stage	refine	8	median_opening_ms	80	reject	19 false-open ticks
+a14stage	front	8	median_opening_ms	240	reject	39 false-open ticks
+a14stage	back	8	median_opening_ms	100	reject	13 false-open ticks
+a14stage	audio	8	median_opening_ms	160	reject	34 false-open ticks
+a14env	joint	64	median_opening_ms	180	control	333 false-open ticks
+a14env	bounded	64	median_opening_ms	120	control	82 false-open ticks
+a14env	hold	64	median_opening_ms	120	reject	2 word losses
+a14env	release	64	median_opening_ms	120	reject	2 word losses
+a14env	ramp	64	median_opening_ms	120	reject	3 word losses
+a14env	overlap	64	median_opening_ms	120	reject	3 word losses
+a14cross	bounded	64	median_opening_ms	80	diagnostic	5 word losses
+a14drift	global	480	peak_luma_shift	5.67	reject	clothing changes
+a14drift	tile	480	peak_luma_shift	4.12	reject	clothing changes
+a14drift	token	480	peak_luma_shift	5.59	reject	28 quiet openings
+a14repeat	global	480	peak_luma_shift	8.90	reject	clothing changes
+a14outer	outer	480	peak_luma_shift	9.44	retest	8 quiet openings
+a14outer	soft	480	peak_luma_shift	22.46	reject	clothing changes
+a14outer	still	480	peak_luma_shift	11.62	reject	lower crop correlation
+a14noise	full_factorial	512	uniform_checks	64	diagnostic	47 percent timing variance from interactions
+a14guard	outer	480	peak_luma_shift	101.62	reject	blackout
+a14guard	active	480	peak_luma_shift	32.65	reject	11 quiet openings
+a14sink	sink	64	median_opening_ms	100	diagnostic	9 word losses
+a14sink	recent	64	median_opening_ms	80	diagnostic	11 motion flags
+a14sink	both	64	median_opening_ms	120	diagnostic	11 word losses
+a14sink	average	64	median_opening_ms	120	reject	12 word losses
+a14display	simple	19200	processed_pairs	19200	diagnostic	retrospective subsampling
+a14rate	simple	44238	extreme_bypass_frames	155	reject	increased p99 variation
+a14rate	smooth	44238	extreme_bypass_frames	155	retest	less drift on Brick room only
+a14check	smooth	144	changed_timings	0	diagnostic	11 clips actually changed
+a14dim	smooth	56	changed_timings	5	diagnostic	same motion with synthetic brightness step
+a14threshold	bounded	128	median_range_ms	80-120	diagnostic	threshold-sensitive at the 100 ms gate
+a14fade	last	2	frames_under64	152/1095	reject	oscillation
+a14fade	half	2	frames_under64	441/661	reject	blackouts
+a14fade	warm	2	frames_under64	18/20	reject	abrupt seam and quiet openings
+a14fade	flip	2	frames_under64	448/229	reject	blackouts
+a14fade	early	2	frames_under64	0/1095	diagnostic	rescued one known failure only
+a14fresh	early	260	alarms	0	control	no blackout on new seed and no fork
+a14prospect	stable	2	frames_under64	0/0	diagnostic	known failures only, one rejected variant
+a14prospect	stable	2	changed_blocks	0/0	control	fresh 102.4s silences, no blackout to repair
+a14prospect	stable	6	mild_simulation_alerts	5	reject	too sensitive for deployment

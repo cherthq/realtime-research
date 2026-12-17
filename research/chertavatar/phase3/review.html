@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file:"
+  />
+  <title>ChertAvatar · Motion at the join</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151a29;
+      --panel: #202639;
+      --ink: #f1f5ff;
+      --soft: #b3bfd4;
+      --line: #41495e;
+      --a: #94c8ff;
+      --b: #ffd575;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        15px/1.5 "Segoe UI Variable",
+        "Segoe UI",
+        sans-serif;
+    }
+    main {
+      margin: clamp(14px, 3vh, 38px) auto;
+      width: min(1024px, 94vw);
+    }
+    header,
+    nav,
+    .labels,
+    footer,
+    .playback,
+    .buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    nav,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      color: var(--soft);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .studies { display:flex; gap: 6px clamp(9px, 2.5vw, 16px); align-items:center; flex-wrap:wrap; }
+    .studies [aria-current] { color: var(--b); font-weight: 600; }
+    strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    h1 {
+      font-weight: 550;
+      letter-spacing: -0.035em;
+      font-size: clamp(24px, 3.5vw, 35px);
+      line-height: 1.15;
+      margin: 0;
+    }
+    header a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    nav {
+      margin: 15px 0 20px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+    button,
+    select {
+      font: inherit;
+      font-weight: 500;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      min-height: 37px;
+    }
+    select {
+      max-width: 100%;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--soft);
+    }
+    :focus-visible {
+      outline: 3px solid var(--a);
+      outline-offset: 2px;
+    }
+    .labels {
+      gap: 0;
+      font-weight: 600;
+      margin: 0 0 7px;
+    }
+    .labels span {
+      width: 50%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--a);
+    }
+    .labels span:last-child {
+      padding-left: 10px;
+      color: var(--b);
+    }
+    .labels span:before {
+      content: "";
+      width: 18px;
+      height: 3px;
+      background: currentColor;
+    }
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8/3;
+      background: #0a0e18;
+      cursor: pointer;
+    }
+    .stage {
+      position: relative;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .stage:after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--bg);
+    }
+    .playback {
+      margin: 13px 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #play {
+      background: var(--ink);
+      color: var(--bg);
+      min-width: 80px;
+      font-weight: 650;
+    }
+    #seek {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: ew-resize;
+    }
+    #band {
+      position: relative;
+      margin: 2px 0 7px;
+      height: clamp(76px, 11vh, 110px);
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    #band:focus-within {
+      outline: 2px solid var(--a);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #cursor {
+      position: absolute;
+      width: 2px;
+      top: 0;
+      bottom: 0;
+      background: white;
+      pointer-events: none;
+    }
+    #counter,
+    .measurement {
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      color: var(--soft);
+      font-variant-numeric: tabular-nums;
+    }
+    #counter {
+      margin-left: auto;
+    }
+    #target {
+      border-color: #847552;
+      color: var(--b);
+    }
+    #description,
+    #description2 {
+      color: var(--soft);
+      font-size: 14px;
+      margin: 13px 0 0;
+      max-width: 78ch;
+    }
+    footer {
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .measurement {
+      display: flex;
+      gap: 12px;
+    }
+    #fault {
+      color: var(--b);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 620px) {
+      .playback {
+        gap: 6px;
+      }
+      .stage {
+        border-radius: 4px;
+      }
+      header,
+      #description,
+      footer {
+        font-size: 13px;
+      }
+      nav {
+        align-items: start;
+        gap: 15px;
+      }
+      .labels {
+        font-size: 14px;
+      }
+      .labels span:last-child {
+        padding-left: 5px;
+      }
+      button,
+      select {
+        padding: 6px 8px;
+        font-size: 14px;
+        min-height: 41px;
+      }
+      #play {
+        min-width: 60px;
+      }
+      .playback > button,
+      .playback > select {
+        flex-grow: 1;
+      }
+      #counter {
+        order: 1;
+        min-width: 54%;
+        margin: 0;
+      }
+      #target {
+        order: 2;
+        margin-left: auto;
+        flex-grow: 0;
+      }
+      #band {
+        height: 90px;
+      }
+      .buttons {
+        gap: 6px;
+      }
+      .labels span:before {
+        width: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>ChertAvatar &nbsp; / &nbsp; Frame review</strong
+      ><span class="studies">Private replay</span>
+    </header>
+    <nav aria-label="Recording">
+      <h1>Motion at the join</h1>
+      <div class="buttons">
+        <select id="face" aria-label="Portrait">
+          <option value="call07">Brick room</option>
+          <option value="call02">Studio desk</option>
+        </select>
+        <select id="phase" aria-label="Recording offset">
+          <option value="0">Offset 0 ms</option>
+          <option value="8">Offset 320 ms</option>
+          <option value="16" selected>Offset 640 ms</option>
+          <option value="24">Offset 960 ms</option>
+        </select>
+      </div>
+    </nav>
+    <div class="labels">
+      <span>Original checkpoint</span><span>Five-tick correction</span>
+    </div>
+    <div class="stage">
+      <video
+        id="pair"
+        aria-label="Two synchronized versions of the same avatar"
+        muted
+        playsinline
+        loop
+        preload="metadata"
+      ></video>
+    </div>
+    <div id="fault" role="alert" hidden>
+      The comparison could not load. Keep the video folder next to this review.
+    </div>
+    <div class="playback">
+      <button id="play">Play</button>
+      <button id="previous" title="Previous frame" aria-label="Previous frame">
+        −1</button
+      ><button id="next" aria-label="Next frame" title="Next frame">+1</button>
+      <select id="rate" aria-label="Playback speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+      </select>
+      <button id="sound">Unmute</button>
+      <button id="target">Next join</button>
+      <output id="counter"></output>
+    </div>
+    <div id="band">
+      <svg
+        id="plot"
+        role="img"
+        aria-label="Change in brightness between adjacent raw frames for both versions"
+        preserveAspectRatio="none"
+        viewBox="0 0 1000 100"
+      ></svg>
+      <div id="cursor"></div>
+      <input
+        type="range"
+        id="seek"
+        aria-label="Scrub through the comparison"
+        min="0"
+        value="0"
+        step="1"
+      />
+    </div>
+    <footer>
+      <strong>Frame change</strong>
+      <div class="measurement">
+        <span id="a" style="color: var(--a)"></span
+        ><span id="b" style="color: var(--b)"></span>
+      </div>
+    </footer>
+    <p id="description">
+      The vertical markers show where one 32-frame block meets the next. Use
+      “Next join” and step back one frame to check the face and wall. The lines
+      measure average pixel brightness change before compression. Natural
+      movement also raises the lines.
+    </p>
+    <p id="description2">
+      Both views share the same audio and 24 FPS playback limit. This replay
+      shows visual changes only.
+    </p>
+  </main>
+  <script>
+    const clips = /*PAIRS*/ [];
+    const $ = (id) => document.getElementById(id);
+    const player = $("pair"),
+      seek = $("seek");
+    let clip,
+      current = 0;
+    function update(tick) {
+      current = tick;
+      const shown = clip.points.indexOf(tick);
+      seek.value = shown;
+      $("counter").textContent =
+        (tick / 25).toFixed(2) +
+        " s   ·   " +
+        (shown + 1) +
+        " / " +
+        clip.points.length;
+      $("cursor").style.left =
+        "calc(" + (100 * tick) / (clip.curves[0].length - 1) + "% - 1px)";
+      for (const [i, label] of ["a", "b"].entries()) {
+        const value = clip.curves[i][tick];
+        $(label).textContent = clip.short[i] + " " + (value == null ? "n/a" : value.toFixed(2));
+      }
+    }
+    function goto(i) {
+      player.pause();
+      const points = clip.points;
+      const t = points[Math.max(0, Math.min(i, points.length - 1))];
+      player.currentTime = t / 25 + 0.001;
+      update(t);
+    }
+    function display() {
+      if (!clip || player.seeking) return;
+      const i = clip.points.findLastIndex(
+        (t) => t <= player.currentTime * 25 + 0.001,
+      );
+      update(clip.points[Math.max(i, 0)]);
+    }
+    function load() {
+      player.pause();
+      $("fault").hidden = true;
+      clip = clips.find(
+        (c) => c.id === $("face").value && c.shift === Number($("phase").value),
+      );
+      const n = clip.curves[0].length - 1,
+        mx = Math.max(...clip.curves.flat(), 4);
+      $("plot").innerHTML =
+        clip.joins
+          .map(
+            (j) =>
+              '<line x1="' +
+              (j * 1000) / n +
+              '" x2="' +
+              (j * 1000) / n +
+              '" y1="0" y2="100" stroke="#b3bfd4" stroke-width="1.5" stroke-dasharray="4 4"/>',
+          )
+          .join("") +
+        clip.curves
+          .map(
+            (v, k) =>
+              '<path fill="none" stroke="' +
+              ["#94c8ff", "#ffd575", "#9ddec9"][k] +
+              '" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-width="2" d="' +
+              v
+                .map((y, i) => y == null ? "" : (v[i - 1] == null ? "M" : "L") + (i * 1000) / n + "," + (97 - (93 * y) / mx))
+                .join(" ") +
+              '"/>',
+          )
+          .join("");
+      player.poster = clip.src + ".jpg";
+      player.src = clip.src + ".mp4";
+      seek.max = clip.points.length - 1;
+      update(clip.points[0]);
+    }
+    function state() {
+      $("play").textContent = player.paused ? "Play" : "Pause";
+      $("sound").textContent = player.muted ? "Unmute" : "Mute";
+    }
+    let raf;
+    function tick() {
+      if (player.paused) return;
+      display();
+      raf = requestAnimationFrame(tick);
+    }
+    function toggle() {
+      if (player.paused)
+        player.play().catch((e) => {
+          if (e.name !== "AbortError") $("fault").hidden = false;
+        });
+      else player.pause();
+    }
+    player.onerror = () => ($("fault").hidden = false);
+    player.onpause = () => {
+      cancelAnimationFrame(raf);
+      state();
+    };
+    player.onplay = () => {
+      state();
+      cancelAnimationFrame(raf);
+      tick();
+    };
+    player.onloadedmetadata = () => {
+      player.playbackRate = Number($("rate").value);
+      display();
+    };
+    player.onseeked = display;
+    $("face").onchange = $("phase").onchange = load;
+    $("play").onclick = player.onclick = toggle;
+    $("rate").onchange = (e) => (player.playbackRate = Number(e.target.value));
+    $("sound").onclick = () => {
+      player.muted = !player.muted;
+      state();
+    };
+    $("previous").onclick = () => goto(Number(seek.value) - 1);
+    $("next").onclick = () => goto(Number(seek.value) + 1);
+    seek.oninput = () => goto(Number(seek.value));
+    $("target").onclick = () => {
+      const t = clip.joins.find((j) => j > current) || clip.joins[0];
+      goto(clip.points.findIndex((v) => v >= t));
+    };
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        goto(Number(seek.value) + (e.key === "ArrowRight" ? 1 : -1));
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+    load();
+    state();
+  </script>
+</html>

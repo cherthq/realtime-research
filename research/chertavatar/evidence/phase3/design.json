@@ -1,0 +1,38 @@
+{
+  "cases": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "methods": [
+    "native",
+    "checkpoint",
+    "exact",
+    "match",
+    "band",
+    "balance"
+  ],
+  "shifts": [
+    0,
+    8,
+    16,
+    24
+  ],
+  "seed": 911,
+  "width": 512,
+  "height": 384,
+  "period_ms": 1280,
+  "rest_ms": 200,
+  "fused_rms": true,
+  "rotate": true,
+  "freeze_text": true,
+  "normalized_text": true,
+  "shared": true,
+  "group_rows": false,
+  "control": "checkpoint"
+}

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 916" role="img" aria-labelledby="title desc">
+  <title id="title">Speech-aware conditioning in an interruptible avatar renderer</title>
+  <desc id="desc">The research renderer measures quiet intervals, interpolates selected text attention outputs at nine positions near the lips and stores one state after sixteen frames. Only an unsent suffix may be replaced. The base weights and audio never change.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#466480"/></marker>
+    <marker id="ok" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#14765b"/></marker>
+    <pattern id="square" x="698" y="146" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" fill="none" stroke="#93a6b5" stroke-width="1.1"/></pattern>
+    <style>
+      text {font:20px 'Segoe UI',Arial,sans-serif;fill:#17324b}
+      .main {font-size:29px;font-weight:700;letter-spacing:-.45px}
+      .heading {font-size:22px;font-weight:650}
+      .tag {fill:#fff;font-size:21px;font-weight:650}
+      .sub {font-size:21px;font-weight:620}
+      .mid {text-anchor:middle} .end {text-anchor:end}
+      .small {font-size:18px;fill:#465c70}
+      .dim {fill:#607487} .dark {fill:#17324b} .blue {fill:#245c90} .green {fill:#11644d}
+      .ochre {fill:#935e0c}
+      .math {font:italic 21px 'Cambria Math',Georgia,serif}
+      .formula {font:italic 25px 'Cambria Math',Georgia,serif}
+      .rule {stroke:#ccd8e1;stroke-width:1.6}
+      .line,.fine,.amber,.greenline,.dashed {fill:none;stroke:#466480;stroke-width:2.3;stroke-linejoin:round}
+      .fine {stroke:#b2c3d1;stroke-width:1.6}
+      .amber {stroke:#b87911} .greenline {stroke:#14765b}
+      .dashed {stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1360" height="916" fill="white"/>
+  <text x="44" y="48" class="main">Speech-aware conditioning for an interruptible avatar</text>
+  <text x="1310" y="46" class="end small">ChertAvatar   /   Phase 4 research</text>
+  <path d="M44 70H1310 M44 371H1310 M44 660H1310 M653 93V343" class="rule"/>
+  <g id="timing"><title>A. Determine which audio groups are quiet</title>
+    <g><rect x="44" y="90" width="28" height="28" fill="#17324b" stroke="none" rx="4"/><text x="58" y="111" class="tag mid">a</text><text x="85" y="112" class="heading">Read the observed audio</text></g>
+    <text x="46" y="152" class="small dark">16 new ticks</text>
+    <text x="458" y="152" class="small dim">7 lookahead</text>
+    <path d="M46 167H436 M458 167H624" class="fine"/>
+    <rect x="46" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="71" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="96" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="121" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="146" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="171" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="196" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="221" y="180" width="21" height="72" fill="#e5eff9" stroke="none" rx="3"/><rect x="246" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="271" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="296" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="321" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="346" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="371" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="396" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="421" y="180" width="21" height="72" fill="#ddf2ea" stroke="none" rx="3"/><rect x="458" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="483" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="508" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="533" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="558" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="583" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/><rect x="608" y="180" width="21" height="72" fill="#f1f3f5" stroke="none" rx="3"/>
+    <path d="M56.5 204v24" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M81.5 191v50" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M106.5 188v56" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M131.5 200v32" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M156.5 207v18" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M181.5 214v4" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M206.5 215v2" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M231.5 215v2" stroke="#31689c" stroke-width="5" stroke-linecap="round"/><path d="M256.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M281.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M306.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M331.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M356.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M381.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M406.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M431.5 215v2" stroke="#16725b" stroke-width="5" stroke-linecap="round"/><path d="M468.5 215v2" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M493.5 214v4" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M518.5 213v6" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M543.5 212v8" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M568.5 209v14" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M593.5 204v24" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/><path d="M618.5 202v28" stroke="#a5aebb" stroke-width="5" stroke-linecap="round"/>
+    <text x="143" y="278" class="tx mid blue">Speech ends</text>
+    <text x="344" y="278" class="tx mid green">Quiet group</text>
+    <text x="542" y="278" class="tx mid dim">Context</text>
+    <text x="46" y="315" class="small">Eight ticks per group · 40 ms per tick</text>
+    <text x="46" y="343" class="small">Every tick in a quiet group falls below −48 dBFS.</text>
+  </g>
+  <g id="region"><title>B. Turn a quiet interval into a local text-attention mask</title>
+    <g><rect x="690" y="90" width="28" height="28" fill="#17324b" stroke="none" rx="4"/><text x="704" y="111" class="tag mid">b</text><text x="731" y="112" class="heading">Restrict the change to the mouth</text></g>
+    <rect x="698" y="146" width="256" height="192" fill="#f3f7fa" stroke="#9dafbd" rx="0"/>
+    <path d="M741 338Q738 324 783 310L797 297Q770 275 770 237C769 199 790 161 826 161Q880 161 882 237Q882 275 855 297L869 310Q914 324 911 338" fill="#dde6ed" stroke="#a1b2bf" stroke-width="1.6"/>
+    <path d="M794 229l14 0m36 0h14M825 237l-4 14h9M811 267q14 6 29 0" fill="none" stroke="#6d8597" stroke-width="3" stroke-linecap="round"/>
+    <rect x="810" y="194" width="48" height="48" fill="#e7ad4c36" stroke="#b87911" rx="0"/>
+    <rect x="810" y="242" width="48" height="48" fill="#0a94714d" stroke="#14765b" rx="0"/>
+    <rect x="698" y="146" width="256" height="192" fill="url(#square)" stroke="none" rx="0"/>
+    <path d="M862 218H969V187H994" class="amber"/>
+    <path d="M862 266H994" class="greenline"/>
+    <text x="1008" y="184" class="sub ochre">Displaced control</text>
+    <text x="1008" y="211" class="small">Same area, three rows higher</text>
+    <text x="1008" y="277" class="sub green">Mouth mask</text>
+    <text x="1008" y="305" class="small">9 of 192 spatial positions</text>
+    <text x="1008" y="336" class="small">Fixed from the reference portrait</text>
+  </g>
+  <g id="attention"><title>C. Mix two attention outputs in the selected blocks of the frozen transformer</title>
+    <g><rect x="44" y="390" width="28" height="28" fill="#17324b" stroke="none" rx="4"/><text x="58" y="411" class="tag mid">c</text><text x="85" y="412" class="heading">Apply the listening cue inside text cross-attention</text></g>
+    <text x="1310" y="411" class="small end">48 blocks  ·  2 denoising steps</text>
+    <rect x="46" y="467" width="228" height="121" fill="#f1f5f8" stroke="#bfcfdc" rx="6"/>
+    <text x="160" y="505" class="sub mid">Video queries</text>
+    <text x="160" y="538" class="tx mid">Current window</text>
+    <text x="160" y="565" class="tx mid">at block ℓ</text>
+    <path d="M274 527H309V473H351" class="line" marker-end="url(#arr)"/>
+    <path d="M309 527V587H351" class="line" marker-end="url(#arr)"/>
+    <circle cx="309" cy="527" r="4" fill="#466480"/>
+    <rect x="356" y="440" width="302" height="73" fill="#e5eff9" stroke="#9dbedb" rx="6"/>
+    <rect x="356" y="551" width="302" height="73" fill="#ddf2ea" stroke="#78b8a4" rx="6"/>
+    <text x="507" y="469" class="sub mid blue">Active prompt</text>
+    <text x="507" y="498" class="math mid">A = Attn(Q, Kₐ, Vₐ)</text>
+    <text x="507" y="581" class="sub mid green">Listening prompt</text>
+    <text x="507" y="609" class="math mid">B = Attn(Q, Kₗ, Vₗ)</text>
+    <path d="M658 477H724V505H763" class="line" marker-end="url(#arr)"/>
+    <path d="M658 588H724V549H763" class="greenline" marker-end="url(#ok)"/>
+    <path d="M950 444V479" class="greenline" marker-end="url(#ok)"/>
+    <text x="950" y="435" class="small mid green">Time × region × gain</text>
+    <rect x="769" y="484" width="309" height="90" fill="#fbfcfd" stroke="#89a2b8" rx="6"/>
+    <text x="923" y="516" class="sub mid">Local blend</text>
+    <text x="923" y="551" class="formula mid">A + M ⊙ (B − A)</text>
+    <path d="M1078 529H1125" class="line" marker-end="url(#arr)"/>
+    <rect x="1131" y="482" width="179" height="93" fill="#f1f5f8" stroke="#bfcfdc" rx="6"/>
+    <text x="1220" y="515" class="sub mid">Continue</text>
+    <text x="1220" y="544" class="tx mid">denoising</text>
+    <text x="769" y="605" class="small">M = 0 preserves the original read exactly.</text>
+    <text x="769" y="632" class="small">The audio stream stays unchanged.</text>
+  </g>
+  <g id="history"><title>D. Commit the first half and retain the state from which a continuation can be replaced</title>
+    <g><rect x="44" y="682" width="28" height="28" fill="#17324b" stroke="none" rx="4"/><text x="58" y="703" class="tag mid">d</text><text x="85" y="704" class="heading">Keep one reversible midpoint</text></g>
+    <text x="1310" y="703" class="small end">25 Hz model clock  ·  24 FPS display cap</text>
+    <rect x="46" y="745" width="300" height="84" fill="#e5eff9" stroke="#9dbedb" rx="6"/>
+    <text x="196" y="778" class="sub mid blue">First 16 ticks</text>
+    <text x="196" y="806" class="tx mid">Publish in order</text>
+    <path d="M346 787H389" class="line" marker-end="url(#arr)"/>
+    <rect x="395" y="739" width="228" height="98" fill="#f3f6f8" stroke="#b4c6d5" rx="6"/>
+    <text x="509" y="770" class="sub mid">Save state</text>
+    <text x="509" y="798" class="small mid">History, noise and</text>
+    <text x="509" y="822" class="small mid">decoder context</text>
+    <path d="M623 787H673V754H724" class="dashed" marker-end="url(#arr)"/>
+    <path d="M673 787V826H724" class="greenline" marker-end="url(#ok)"/>
+    <circle cx="673" cy="787" r="4" fill="#466480"/>
+    <rect x="730" y="730" width="293" height="48" fill="#f3f5f7" stroke="#c8d3dc" rx="6"/>
+    <text x="876" y="761" class="tx mid">Unsent listening suffix</text>
+    <rect x="730" y="802" width="293" height="48" fill="#ddf2ea" stroke="#78b8a4" rx="6"/>
+    <text x="876" y="833" class="sub mid green">New speaking suffix</text>
+    <path d="M1023 754H1070V789H1125" class="dashed" marker-end="url(#arr)"/>
+    <path d="M1023 826H1070V789H1125" class="greenline" marker-end="url(#ok)"/>
+    <rect x="1131" y="746" width="179" height="86" fill="#f3f6f8" stroke="#b4c6d5" rx="6"/>
+    <text x="1221" y="780" class="sub mid">Send one</text>
+    <text x="1221" y="808" class="tx mid">with audio</text>
+    <text x="46" y="887" class="small">Replace a pending suffix only when the new one can meet its deadline. Frames already sent cannot be recalled.</text>
+  </g>
+</svg>

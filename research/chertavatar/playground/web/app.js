@@ -587,7 +587,11 @@ async function switchTab(live) {
   for (const id of ["replay", "tests", "description"]) $(id).hidden = live;
   const prior = $("model").querySelector('[value="prior"]');
   prior.hidden = prior.disabled = live;
-  if (live && $("model").value === "prior") $("model").value = "two";
+  for (const name of cfg.promptOnly ?? []) {
+    const choice = $("model").querySelector(`[value="${name}"]`);
+    choice.hidden = choice.disabled = !live;
+  }
+  if ($("model").selectedOptions[0]?.disabled) $("model").value = "two";
   $("frame").getContext("2d").clearRect(0, 0, 512, 384);
   if (live) {
     updateSource();
