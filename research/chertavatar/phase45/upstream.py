@@ -23,6 +23,24 @@ PIN = "f856335f983f44e70cce275a6cd11649e812fb2f084a0b926b5bc9a92b6dc006"
 MODEL = "08dea67ed3d35a75da49b056ce2ca59a0e9ce538b429143fb9022c9bd5c3b145"
 
 
+def compatible_entrypoint(script, out, anchor=None):
+    """Keep the pinned checkout intact. Its entrypoint omits a required argument."""
+    code = script.read_text("utf8")
+    needle = "    pipeline = ARA2VidDistilledPipeline(\n"
+    if code.count(needle) != 1 or "loras=" in code:
+        raise ValueError("Unknown constructor. Recheck whether compatibility is needed")
+    written = out / "inference_empty_loras.py"
+    adapted = code.replace(needle, needle + "        loras=(),\n")
+    if anchor is not None:
+        adapted = adapted.replace(
+            needle,
+            "    from phase45.anchor import install\n"
+            f"    install({anchor!r})\n" + needle,
+        )
+    written.write_text(adapted, encoding="utf8")
+    return written
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("repo", type=Path, help="Checkout of the pinned upstream release")
@@ -30,6 +48,8 @@ def main():
     p.add_argument("--portrait", choices=("call02", "call07"), default="call07")
     p.add_argument("--fast", action="store_true")
     p.add_argument("--cache", action="store_true")
+    p.add_argument("--alignment", choices=("stock", "zero", "five", "seven"))
+    p.add_argument("--seed", type=int, default=42)
     a = p.parse_args()
     script = a.repo.resolve() / "inference.py"
     revision = subprocess.check_output(
@@ -47,10 +67,19 @@ def main():
     ]
     if not all(d.is_dir() for d in parts):
         raise ValueError("Incomplete checkout")
+    if revision != "de4deb6a55c9567a17dad58d67390fe089993630":
+        raise ValueError("Unexpected upstream revision")
+    if a.alignment and not (a.fast and a.cache and a.frames == 2001):
+        raise ValueError("Use only for the four-step cached upstream study")
+    compat = compatible_entrypoint(script, ROOT, a.alignment)
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(
-        [str(d) for d in parts] + [env.get("CHERT_EXTRA_PACKAGES", "")]
+        [str(script.parent)]
+        + [str(d) for d in parts]
+        + [env.get("CHERT_EXTRA_PACKAGES", "")]
     )
+    if a.alignment:
+        env["PYTHONPATH"] += os.pathsep + str(Path(__file__).resolve().parents[1])
     source, target = ROOT / "source.wav", ROOT / "result.mp4"
     record = waveform(64)[: a.frames * FS]
     with wave.open(str(source), "wb") as audio:
@@ -58,7 +87,7 @@ def main():
         audio.writeframes(record.astype("<i2", copy=False).tobytes())
     cmd = [
         sys.executable,
-        str(script),
+        str(compat),
         "--distilled-checkpoint-path",
         str(file),
         "--gemma-root",
@@ -72,16 +101,22 @@ def main():
         "--output-path",
         str(target),
     ]
+    if a.seed != 42:
+        cmd.extend(["--seed", str(a.seed)])
     if a.fast:
         cmd.append("--fast-infer")
     if a.cache:
         cmd.append("--ar-history-feature-cache")
     meta = {
         "release": revision,
+        "compatibility": "Explicit empty loras=() in the pipeline constructor",
+        "script": digest(script),
+        "entrypoint": digest(compat),
         "image": digest(image),
         "wave": digest(source),
         "frames": a.frames,
-        "seed": 42,
+        "seed": a.seed,
+        "alignment": a.alignment,
         "fast": a.fast,
         "cache": a.cache,
     }
@@ -136,13 +171,22 @@ def main():
         int(stream["nb_read_frames"]),
     ) != (768, 512, "25/1", a.frames):
         raise ValueError("Geometry or decoded count mismatch")
-    thermal.verify(before, thermal.sample())
+    after = thermal.sample()
+    if a.alignment:
+        rest = json.loads((ROOT / "rests.json").read_text())
+        if rest != {"rests": 63, "seconds": 0.45}:
+            raise ValueError("Unknown cooling schedule")
+        meta.update(endpoint_sha=digest(ROOT / "endpoints.json"), **rest)
     meta.update(
         script_seconds=elapsed,
         generation_seconds=generation,
         offline_fps=a.frames / generation,
         movie=digest(target),
+        thermal={k: after[k] - before[k] for k in before},
     )
+    if any(meta["thermal"].values()):
+        (ROOT / "rejected.json").write_text(json.dumps(meta))
+    thermal.verify(before, after)
     (ROOT / "complete.json").write_text(json.dumps(meta))
     print(meta)
 
