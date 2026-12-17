@@ -22,6 +22,20 @@ def bounds(box, h, w):
     return crop(y, 0.32 * span, w), crop(x, 0.83 * span, w)
 
 
+def checked_box(eyes, lips):
+    x, y, span = eyes
+    mx, my, _ = lips
+    if not (
+        0 < y < my < 384
+        and 0 < x < 512
+        and 10 < span < 280
+        and abs(mx - x) < span
+        and my - y > 0.32 * span
+    ):
+        raise ValueError("Eye band must be above and separate from mouth center")
+    return tuple(eyes)
+
+
 class Observer:
     def __init__(self, box):
         self.box = box
@@ -42,7 +56,8 @@ def main():
     import fixed as f
     import torch
     from phase3 import thermal
-    from phase3.lip_attention import location
+    from phase3.lip_attention import location as lip_region
+    from .profiles import eye_region
     from phase4.deferred import install
     from .baseline import pose, engine, solver, digest, measure
 
@@ -68,6 +83,7 @@ def main():
         raise ValueError("Missing control")
     b = f.start()
     total = 0
+    boxes = {}
     with torch.inference_mode(), solver(b, 4):
         pose(b, "call02", cfg["seed"])
         g = engine(b, serial=True)
@@ -76,7 +92,8 @@ def main():
         for who in a.portraits.split(","):
             seed = cfg["seed"] + int(who[-2:]) - 1
             state, _, _ = pose(b, who, seed)
-            observer = Observer(location(who))
+            boxes[who] = checked_box(eye_region(who), lip_region(who))
+            observer = Observer(boxes[who])
             with b.modules.video_decoder.conv_norm_out.register_forward_hook(
                 observer.capture
             ):
@@ -109,7 +126,10 @@ def main():
                         thermal.verify(thermal0, thermal.sample())
                     time.sleep(a.cool)
         thermal.verify(thermal0, thermal.sample())
-    f.write("complete.json", dict(**vars(a), matched=total, blocks=cfg["blocks"]))
+    f.write(
+        "complete.json",
+        dict(**vars(a), matched=total, blocks=cfg["blocks"], eye_boxes=boxes),
+    )
 
 
 if __name__ == "__main__":

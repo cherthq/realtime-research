@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from phase45.eye_fit import predict, scores
-from phase45.eye_readout import bounds
+from phase45.eye_readout import bounds, checked_box
 
 
 class EyeReadout(unittest.TestCase):
@@ -16,6 +16,13 @@ class EyeReadout(unittest.TestCase):
         self.assertGreater(b.stop, 71)
         with self.assertRaises(ValueError):
             bounds((250, 125, 67), 200, 127)
+
+    def test_reject_mouth_as_eye_band(self):
+        eye, lip = (244, 163, 67), (240, 208, 47)
+        self.assertEqual(checked_box(eye, lip), eye)
+        for a, b in ((lip, lip), (lip, eye), (eye, eye), ((252, 202, 80), lip)):
+            with self.assertRaises(ValueError):
+                checked_box(a, b)
 
     def test_train_only_uses_reference_labels(self):
         p = np.linspace(0.05, 0.25, 160)

@@ -15,6 +15,8 @@ from .intervals import read, write
 def features(root, capture, labels, who, mirror):
     p = root / capture
     meta = json.loads((p / "complete.json").read_text())
+    if not meta.get("eye_boxes", {}).get(who):
+        raise ValueError("Missing evidence of eye selection")
     observed = [
         z
         for z in map(json.loads, (p / "packets.jsonl").read_text().splitlines())
@@ -110,6 +112,15 @@ def main():
     a = p.parse_args()
     root = Path(os.environ["CHERT_OUTPUT"])
     output = root / os.environ["CHERT_JOB"]
+    train = json.loads((root / a.fit / "complete.json").read_text())
+    test = json.loads((root / a.dev / "complete.json").read_text())
+    if (
+        train.get("eye_boxes") != test.get("eye_boxes")
+        or train["source"] == test["source"]
+        or train["matched"] != test["matched"]
+        or train["matched"] != 24 * len(a.portraits.split(","))
+    ):
+        raise ValueError("Eye captures must match and use independent speech")
     reports = []
     for who in a.portraits.split(","):
         for mirror in (0, 1):
