@@ -9,7 +9,8 @@ from .sequence import FS
 from . import foresight
 
 ARMS = ("plain", "brief", "timed", "grouped", "oracle")
-ALL = ARMS + foresight.CAUSAL + foresight.OFFLINE
+RELEASE = ("expand", "paired")
+ALL = ARMS + foresight.CAUSAL + foresight.OFFLINE + RELEASE
 
 
 def active(samples):
@@ -51,6 +52,8 @@ def pair(r, previous, x, i, arm):
     if arm not in ALL or r.look != 7 or r.step != 16:
         raise ValueError("Unknown trial or unexpected window")
     cue = "oracle" if arm == "complete" else arm if arm in ARMS else "plain"
+    if arm == "paired":
+        cue = "grouped"
     flag = active(x[i * 32 * FS : (i + 1) * 32 * FS]) if cue == "oracle" else None
     log = []
 
@@ -69,7 +72,18 @@ def pair(r, previous, x, i, arm):
             patch.object(control, "preview", preview),
             patch.object(r, "look", len(visual) // FS - 16),
         ):
-            y = r.render(visual, 2, None)
+            if j or arm not in RELEASE:
+                y = r.render(visual, 2, None)
+            else:
+                from .arrival import Arrivals
+                from .update import Progressive
+
+                released = Arrivals("expand", 0, lambda n: x[t : t + n * FS])
+                p = Progressive(r.b, released)
+                y = p.render(r, pcm)
+                log[-1].update(
+                    ticks=released.offsets, elapsed=released.elapsed, updates=p.updated
+                )
         if not j and not np.array_equal(r.cursor.pcm, pcm[: 16 * FS]):
             raise ValueError("Unexpected audio at commitment")
         if (

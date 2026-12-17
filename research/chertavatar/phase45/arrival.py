@@ -23,6 +23,10 @@ CONTEXTS = {
 
 
 def initial(name, side):
+    if name == "expand":
+        if side != 0:
+            raise ValueError("Only a front packet has room beyond 23 ticks")
+        return 7
     n = CONTEXTS[name]
     if side not in (0, 16):
         raise ValueError("Expected prefix or continuation")
@@ -66,12 +70,20 @@ class Arrivals:
             # Hold the first six chunks. The first available update can
             # catch up fully, without exposing unfinished source chunks.
             released = 0
-        target = min(7, self.first + released)
+        target = min(23 if self.name == "expand" else 7, self.first + released)
         former = self.got
         if self.name == "once3":
             if step == (1 if not self.side else 3):
                 self.got = target
-        elif self.name in ("flow3", "flow0", "front3", "front0", "burst0", "stall0"):
+        elif self.name in (
+            "flow3",
+            "flow0",
+            "front3",
+            "front0",
+            "burst0",
+            "stall0",
+            "expand",
+        ):
             self.got = target
         if self.got > target:
             raise RuntimeError("Read unreceived sound")
