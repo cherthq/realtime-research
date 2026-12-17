@@ -19,7 +19,7 @@ def hooked(module):
 
 
 class HistoryReuse:
-    def __init__(self, model, mode, *, steps=2):
+    def __init__(self, model, mode, *, steps=2, bare=False):
         if steps not in (2, 4) or (steps == 4 and mode == "mixed"):
             raise ValueError("Unsupported history schedule")
         self.steps = steps
@@ -38,8 +38,15 @@ class HistoryReuse:
                 route = block.video_to_audio_attn
                 if not (hooked(route.to_k) or hooked(route.to_v)):
                     self.slots.update((step, 4 * i + AV) for step in range(2))
-        if len(blocks) != 48 or skip != ([0, 24, 47] if steps == 2 else []):
+        expected = [0, 24, 47] if steps == 2 else []
+        if bare and (steps != 2 or mode != "single"):
+            raise ValueError("Bare control requires the two-step single bank")
+        if len(blocks) != 48 or skip != ([] if bare else expected):
             raise ValueError("The sampler's value projection hooks changed")
+        if bare:
+            # Keep exactly the bank shape and computation of the adapted arm,
+            # even though no adapter hooks are present on these three layers.
+            self.slots.difference_update((0, 4 * i + VV) for i in expected)
 
     def attend(self, cache, key, left, q, k, v):
         step, index = key

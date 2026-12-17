@@ -397,7 +397,10 @@ class GraphEngine(Engine):
                     "This cache requires unmodified projections and coordinates"
                 )
             self.selective = HistoryReuse(
-                self.model, self.reuse_history, steps=len(b.sigmas) - 1
+                self.model,
+                self.reuse_history,
+                steps=len(b.sigmas) - 1,
+                bare=getattr(self, "bare_control", False),
             )
             if self.reuse_history == "single":
                 self.splice = self.selective.splice

@@ -65,6 +65,7 @@ def engine(
     resident=False,
     host_cues=None,
     visibility=None,
+    bare=False,
 ):
     opts = {
         "rotate": True,
@@ -89,6 +90,7 @@ def engine(
             raise ValueError(name)
         opts[name] = None if isinstance(opts[name], str) else False
     g = streaming(SimpleNamespace(**opts))
+    g.bare_control = bare
     g.interval_cue = cue
     g.serial_windows = serial
     g.window = width
@@ -282,6 +284,7 @@ def main(a):
                 serial=a.serial,
                 sound=sound,
                 preflight=a.preflight,
+                bare=a.bare,
                 resident=a.resident,
                 host_cues=getattr(a, "host_cues", None),
             )

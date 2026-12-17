@@ -9,7 +9,7 @@ Use all eight portraits at the same four offsets and seed 314591. Preserve each 
 | Solver | Whole | Split |
 | --- | --- | --- |
 | Four evaluations | mixwhole | mixsplit |
-| Two evaluations, unadapted | mixbase2 | mixbare2 |
+| Two evaluations, unadapted | mixbase2b | mixbare2b |
 | Two evaluations, adapter loaded | mixteacher2 | mixraw2 |
 
 The name mixteacher2 is a study identifier for the whole two-step student. The four-step worker supplied the original teacher. Compare mixraw2 with the unmodified arm of mix2 for appearance calibration and trimming. Compare mixsplit with mixcal4 for the same change at four steps. Require identical ending states within each appearance pair. Test whether the change in log shoulder movement from splitting depends on removing two solver evaluations or on loading the adapter. Use the same portraits in each difference, bootstrap across portraits and show both orientations of any auxiliary landmark measure. These are exploratory paired effects, including different warm-ups where the sampler changes. No claim of generalization.
@@ -27,3 +27,7 @@ Run these additional four-step split arms using the standard acoustic encoder an
 * oracle receives the whole block's offline activity bit only. It can anticipate a word and is excluded from serving and latency recommendations. It isolates the benefit of matching the whole prompt schedule without passing any later waveform to the first packet.
 
 Require all 192 automatic controls and identical audible waveform and random draws. A timing-only explanation for the movement deficit would require recovering the declared envelope across time scales with no meaningful increase in pause or eye failures. Even a match for the oracle cannot qualify as a causal implementation.
+
+## Empty adapter control
+
+Both original attempts (mixbase2 and mixbare2) stopped during graph preparation. The history cache deliberately rejects a two-step model without projection hooks at blocks 0, 24 and 47. In the explicit bare control, require no hooks anywhere but exclude the same three blocks from reuse. Check that the slot sets match and keep the strict check on the standard path. The b repeats are separate jobs and the failed attempts remain in the ledger.

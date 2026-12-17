@@ -17,8 +17,8 @@ FACTORIAL = {
     "split4": "mixsplit:fast",
     "adaptwhole": "mixteacher2:whole",
     "adaptsplit": "mixraw2:fast",
-    "barewhole": "mixbase2:whole",
-    "baresplit": "mixbare2:fast",
+    "barewhole": "mixbase2b:whole",
+    "baresplit": "mixbare2b:fast",
     "stylefour": "mixcal4:fast",
     "two": "mix2:plain",
 }
