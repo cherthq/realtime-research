@@ -69,7 +69,7 @@ def service(doc, data):
     row = {
         "path": doc["method"],
         "opening_s": doc["first_rgb"],
-        "warmup_s": doc["load"],
+        "open_session_s": doc["load"],
         "chert_s": doc["clock"],
         "chert_rate": doc["fps"],
         "active_s": doc["active"],

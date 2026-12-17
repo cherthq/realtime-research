@@ -71,6 +71,51 @@ def paired(t, name, ref="base7"):
             }
 
 
+def interrupted(job, turns):
+    """Distinguish a silent hold *after* a cut from a gap inside the answer.
+
+    A committed speech packet is a clock interval. Its remaining time bounds
+    obsolete motion but cannot establish how long a mouth actually moved.
+    """
+    for rec in turns.to_dict("records"):
+        stale, idle = rec["stale_video_ms"], rec["idle_ms"]
+        if (
+            rec["cut_ms"] is None
+            or idle is None
+            or not np.isfinite([stale, idle]).all()
+        ):
+            raise ValueError("No verified return to listening")
+        packets = rec["packets"]
+        if not packets or packets[-1][2]:
+            raise ValueError("Missing post-cut idle packet")
+        prior = 0
+        total = 0
+        for _, n, _, start, delay, _, _ in packets:
+            if delay != start - prior or delay < 0:
+                raise ValueError("Overlapping packets or missing clock")
+            prior = start + n * 960
+            total += delay
+        if abs(total / 24 - rec["gaps_ms"]) > 0.01:
+            raise ValueError("Packet gap accounting mismatch")
+        hold = idle - stale
+        if hold < -0.05 or hold > rec["gaps_ms"] + 0.05:
+            raise ValueError("Inconsistent gap at the interruption")
+        yield dict(
+            job=job,
+            trace=rec["name"],
+            phase=rec["phase"],
+            arm=rec["mode"],
+            cut_ms=rec["cut_ms"],
+            cut_error_ms=rec["cut_error_ms"],
+            mute_ms=rec["mute_dispatch_ms"],
+            residual=rec["residual_peak"],
+            old_video_ms=stale,
+            held_ms=max(0.0, hold),
+            idle_ms=idle,
+            other_gap_ms=max(0.0, rec["gaps_ms"] - hold),
+        )
+
+
 def alignment(root, name, t):
     src = root / name
     doc = json.loads((src / "complete.json").read_text())
@@ -109,6 +154,10 @@ def write(root, output, full, cuts):
         if any("max_stale_ms" not in r for r in rows):
             raise ValueError("Missing cut measurements")
         save(output / "muted.csv", rows)
+        details = [
+            r for name in cuts for r in interrupted(name, playback.load(root / name))
+        ]
+        save(output / "cut_clock.csv", details)
 
 
 if __name__ == "__main__":

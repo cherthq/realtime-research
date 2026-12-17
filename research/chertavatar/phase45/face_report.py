@@ -150,7 +150,7 @@ def main():
                 *[
                     round(
                         np.median(
-                            [x[col] for x in block if col in x and x[col] != None]
+                            [x[col] for x in block if col in x and x[col] is not None]
                         ),
                         3,
                     )

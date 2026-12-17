@@ -47,7 +47,7 @@ def sample(mesh, x, mirror):
         i, j = map(round, z)
         return image[max(0, j - s) : j + s, max(0, i - r) : i + r]
 
-    l = d(159, 145) / max(d(33, 133), 1)
+    left_eye = d(159, 145) / max(d(33, 133), 1)
     r = d(386, 374) / max(d(362, 263), 1)
     bearing = (scale(33, 133, 468) + scale(362, 263, 473)) / 2
     head = scale(33, 263, 1)
@@ -59,8 +59,8 @@ def sample(mesh, x, mirror):
     white = (light > np.percentile(eye, 90) + 15).mean()
     return {
         "ok": 1,
-        "left": r if mirror else l,
-        "right": l if mirror else r,
+        "left": r if mirror else left_eye,
+        "right": left_eye if mirror else r,
         "gape": d(13, 14) / max(1, d(61, 291)),
         "mouth": d(61, 291) / max(1, d(33, 263)),
         "leftgap": d(82, 87) / max(1, d(61, 291)),

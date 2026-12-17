@@ -96,7 +96,7 @@ def exact(rows):
             for col in ("front", "back"):
                 for label in ("p50", "p95", "p99", "max", "late"):
                     metrics.setdefault(f"{arm}_{col}_{label}", "")
-        m, l, u = bootstrap(
+        m, lower, u = bootstrap(
             np.median(ratio[0], axis=1, keepdims=True)
             / np.median(ratio[1], axis=1, keepdims=True)
         )
@@ -110,7 +110,7 @@ def exact(rows):
             seed=int(r[0]["seed"]),
             gain=rnd(np.median(ratio[0]) / np.median(ratio[1])),
             paired_gain=rnd(m[0]),
-            low=rnd(l[0]),
+            low=rnd(lower[0]),
             high=rnd(u[0]),
             **metrics,
         )

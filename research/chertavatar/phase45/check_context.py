@@ -84,7 +84,7 @@ def audit(src, reference):
             r["sha"] != b["sha"] or r["state"] != b["state"]
         ):
             raise ValueError("Broken matched control")
-        l, rgt = r["reads"]
+        prefix_info, rgt = r["reads"]
         yield {
             "job": src.name + tag,
             "key": key,
@@ -99,11 +99,11 @@ def audit(src, reference):
             "front": r["front"],
             "back": r["back"],
             "prefix": "",
-            "left": l["available"][0],
+            "left": prefix_info["available"][0],
             "right": rgt["available"][0],
-            "front_final": l["available"][-1],
+            "front_final": prefix_info["available"][-1],
             "back_final": rgt["available"][-1],
-            "front_refresh": l["refreshes"],
+            "front_refresh": prefix_info["refreshes"],
             "back_refresh": rgt["refreshes"],
         }
 

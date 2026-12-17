@@ -64,6 +64,7 @@ def engine(
     preflight=False,
     resident=False,
     host_cues=None,
+    visibility=None,
 ):
     opts = {
         "rotate": True,
@@ -99,7 +100,12 @@ def engine(
         if width != 16 or g.pixels is None:
             raise ValueError("Preflight requires a fused split renderer")
         warm_decoder(b, g)
-    if host_cues:
+    if visibility is not None:
+        if host_cues or resident or cue or width != 16:
+            raise ValueError("Test visibility in isolation")
+        with visibility.bind(g):
+            g.prime(b, reclaim=True)
+    elif host_cues:
         if resident:
             raise ValueError("Select exactly one bank")
         from .pipeline import prime as pipeline_prime

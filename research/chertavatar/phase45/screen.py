@@ -20,6 +20,7 @@ from .gate import POLICIES
 from .route import LocalRead
 from .sequence import signal
 from .timing import TIMING
+from .visibility import ARMS as VISIBLE
 
 
 def packets(r, cp, g, x, i, arm):
@@ -50,7 +51,7 @@ def main():
     p.add_argument("--blocks", type=int, default=24)
     p.add_argument(
         "--kind",
-        choices=("mouth", "eyes", "posture", "context", "timing"),
+        choices=("mouth", "eyes", "posture", "context", "timing", "visibility"),
         default="mouth",
     )
     p.add_argument("--layer", type=int, default=28)
@@ -61,7 +62,16 @@ def main():
         "--arms",
         nargs="+",
         choices=tuple(
-            sorted(set(POLICIES + EYE + POSTURE + tuple(CONTEXTS) + tuple(TIMING)))
+            sorted(
+                set(
+                    POLICIES
+                    + EYE
+                    + POSTURE
+                    + tuple(CONTEXTS)
+                    + tuple(TIMING)
+                    + tuple(VISIBLE)
+                )
+            )
         ),
         default=["plain", "hold", "high", "low", "spare"],
     )
@@ -77,7 +87,14 @@ def main():
         args.steps != 4 or not set(args.arms) <= set(TIMING) or "plain" not in args.arms
     ):
         raise ValueError("Need matched four-step timing conditions")
-    if args.kind in ("mouth", "context", "timing"):
+    if args.kind == "visibility" and (
+        args.steps != 4
+        or args.style
+        or not set(args.arms) <= set(VISIBLE)
+        or (len(args.arms) > 1 and "plain" not in args.arms)
+    ):
+        raise ValueError("Need matched visibility controls or one fixed arm")
+    if args.kind in ("mouth", "context", "timing", "visibility"):
         context = None
         b = f.start()
     else:
@@ -92,7 +109,16 @@ def main():
     count = 0
     with torch.inference_mode(), solver(b, args.steps):
         open_portrait(b, "call02", args.seed)
-        if args.kind == "context":
+        visibility = None
+        if args.kind == "visibility":
+            from .visibility import Visibility
+
+            visibility = Visibility(
+                b.device, args.arms[0] if len(args.arms) == 1 else None
+            )
+            pair = visibility.pair
+            cue = None
+        elif args.kind == "context":
             from .update import pair
 
             cue = None
@@ -108,7 +134,7 @@ def main():
             cue = PortraitRead(b, args, context)
             del context
             torch.cuda.empty_cache()
-        g = engine(b, serial=True, cue=cue)
+        g = engine(b, serial=True, cue=cue, visibility=visibility)
         install(g)
         if cue and len(cue.bound_rows) != 4 * args.steps:
             raise ValueError("Incomplete projection bank")

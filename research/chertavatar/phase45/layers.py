@@ -86,7 +86,10 @@ class Observe:
                 a = xin.x[0, -active::3, ::8].flatten().float()
                 b = xout.x[0, -active::3, ::8].flatten().float()
                 d = b - a
-                v = lambda x: torch.linalg.vector_norm(x).clamp_min(1e-7)
+
+                def v(x):
+                    return torch.linalg.vector_norm(x).clamp_min(1e-7)
+
                 prev = self.z.get((i, name), torch.zeros_like(d))
                 metrics = torch.stack(
                     [
