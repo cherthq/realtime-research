@@ -18,8 +18,8 @@ class CueSlots:
         self.profile = "speaking"
         self.switches = 0
         for projection in cache.projections:
-            if not projection.frozen or projection.steps != 2:
-                raise ValueError("Prime both solver steps before staging")
+            if not projection.frozen or projection.steps not in (2, 4):
+                raise ValueError("Prime all solver steps before staging")
             for step in range(projection.steps):
                 slot = projection.outputs[self.profile, step]
                 self.active.append(slot)

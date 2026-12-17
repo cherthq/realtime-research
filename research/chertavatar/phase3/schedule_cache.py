@@ -38,7 +38,8 @@ def coordinates(video, audio):
 class Schedule:
     """One entry per denoising evaluation, owned by a serialized graph engine."""
 
-    def __init__(self, model):
+    def __init__(self, model, *, steps=2):
+        self.steps = steps
         self.model = model
         self.entries = {}
         self.hit = self.miss = self.changed = 0
@@ -72,8 +73,8 @@ class Schedule:
 
         def begin(video, audio):
             nonlocal active, step
-            if active is not None or step >= 2 or audio is None:
-                raise ValueError("Expected two alternating video and audio evaluations")
+            if active is not None or step >= self.steps or audio is None:
+                raise ValueError("Expected paired video and audio evaluations")
             desc, raw = coordinates(video, audio)
             stored = self.entries.get(step)
             if stored is None:
@@ -85,7 +86,7 @@ class Schedule:
                 record = stored[2]
                 reuse = True
             else:
-                # Keep the original two signatures. Unrecognized inputs pay
+                # Keep the original signatures. Unrecognized inputs pay
                 # the upstream cost, never the cost of unbounded growth.
                 self.changed += 1
                 record = None
@@ -107,7 +108,7 @@ class Schedule:
 
         with patch.object(v, "prepare", begin), patch.object(a, "prepare", finish):
             yield
-        if active is not None or step != 2:
+        if active is not None or step != self.steps:
             raise ValueError("Unexpected sampler schedule")
 
 

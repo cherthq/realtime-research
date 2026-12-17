@@ -359,7 +359,9 @@ class GraphEngine(Engine):
                     if key == "k_norm":
                         attn.to_k = torch.nn.Sequential(attn.to_k, attn.k_norm)
                         attn.k_norm = torch.nn.Identity()
-            b.prompt_cache = self.text = FixedPromptCache(blocks, 2, names)
+            b.prompt_cache = self.text = FixedPromptCache(
+                blocks, len(b.sigmas) - 1, names
+            )
             bound = [
                 getattr(module, key) for module, key, _ in slots if key != "k_norm"
             ]
@@ -379,6 +381,7 @@ class GraphEngine(Engine):
             )
         self.embedding_cache = None
         self.model = b.modules.transformer.velocity_model
+        self.evaluations = len(b.sigmas) - 1
         if self.reuse_history:
             from .selective import HistoryReuse
 
@@ -393,7 +396,9 @@ class GraphEngine(Engine):
                 raise ValueError(
                     "This cache requires unmodified projections and coordinates"
                 )
-            self.selective = HistoryReuse(self.model, self.reuse_history)
+            self.selective = HistoryReuse(
+                self.model, self.reuse_history, steps=len(b.sigmas) - 1
+            )
             if self.reuse_history == "single":
                 self.splice = self.selective.splice
         saved = f.take(b)
@@ -450,7 +455,7 @@ class GraphEngine(Engine):
             torch.cuda.current_stream().wait_stream(side)
             f.put(b, saved)
         if len(self.branches) != 32 // self.window or any(
-            len(v.calls) != 2 for v in self.branches.values()
+            len(v.calls) != len(b.sigmas) - 1 for v in self.branches.values()
         ):
             raise RuntimeError("Incomplete graph set")
         if self.norm is not None and not self.norm.verified:
@@ -462,7 +467,7 @@ class GraphEngine(Engine):
         if self.schedule_enabled:
             from .schedule_cache import Schedule
 
-            self.embedding_cache = Schedule(self.model)
+            self.embedding_cache = Schedule(self.model, steps=len(b.sigmas) - 1)
         self.replays = self.eager = 0
         if self.workspace:
             self.workspace.clear()
@@ -521,13 +526,15 @@ class GraphEngine(Engine):
         ):
             self.eager += 1
             return super().execute(step, run, stop, video, audio, cache, prefix, result)
+        if stop is not None and getattr(self, "serial_windows", False):
+            raise ValueError("Serial captures require atomic windows")
         if stop is not None and stop.is_set():
             raise RenderAborted
         suffix = prefix is not None
         tokens = getattr(prefix, "held_tokens", None) if suffix else 0
         if tokens is None:
             tokens = prefix[0, 0][0].shape[1]
-        index = segment(self.window, tokens, VIDEO_TOKENS)
+        index = 0 if self.window == 32 else segment(self.window, tokens, VIDEO_TOKENS)
         if bool(index) != suffix:
             raise ValueError("Missing committed video prefix")
         reuse = bool(step or suffix)
@@ -574,7 +581,19 @@ class GraphEngine(Engine):
                 if self.shared
                 else nullcontext()
             )
-            with context, torch.cuda.graph(graph, stream=torch.cuda.current_stream()):
+            # Optional research mode. Only solver steps inside a single
+            # uninterrupted window run in fixed, serial order. Never share
+            # the front and back pools across a rollback.
+            pool = None
+            if getattr(self, "serial_windows", False):
+                if stop is not None:
+                    raise ValueError("Serial captures require atomic windows")
+                if step:
+                    pool = slot.calls[0][0].pool()
+            with (
+                context,
+                torch.cuda.graph(graph, pool=pool, stream=torch.cuda.current_stream()),
+            ):
                 outputs = self.compute(step, run, v, a, slot.cache, slot.kv, slot.out)
             slot.calls[step] = (graph, v, a, outputs)
         else:
@@ -585,6 +604,9 @@ class GraphEngine(Engine):
         self.replays += 1
         if not suffix:
             cache.populated = True
+        # No persistent output is needed until the last Euler evaluation.
+        if step + 1 < self.evaluations or self.window == 32:
+            return outputs
         continuation = index + 1 < 32 // self.window
         if step and bool(slot.out) != (
             continuation or getattr(self, "save_eight", False)

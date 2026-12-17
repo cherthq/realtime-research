@@ -10,7 +10,7 @@ GRID = 4
 LUT = np.rint(255 * (np.arange(256) / 255) ** GAMMA).astype(np.uint8)
 
 
-def drift(a, b, zone, step):
+def drift(a, b, zone, step, *, vectors=None):
     import cv2
     import score
 
@@ -30,6 +30,8 @@ def drift(a, b, zone, step):
     if min(n) >= 6:
         left, right, bg = [np.median(x, axis=0) for x in bins]
         speed = float(np.linalg.norm(0.5 * (left + right) - bg) / step)
+        if vectors is not None:
+            vectors.extend((left / step, right / step, bg / step))
     return raw, support, n, speed
 
 
