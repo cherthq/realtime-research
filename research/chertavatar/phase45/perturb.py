@@ -14,6 +14,7 @@ from unittest.mock import patch
 import numpy as np
 
 from .horizon import CYCLE
+from . import noise_axis
 from .intervals import write
 from .stability import deviations
 
@@ -47,7 +48,7 @@ def mix(current, other, cell):
 
 
 @contextmanager
-def switch(rng, alt, cell, split):
+def switch(rng, alt, cell, split, projection=None):
     import history
     import torch
 
@@ -74,7 +75,10 @@ def switch(rng, alt, cell, split):
             raise AssertionError("Independent noise draw did not reproduce")
         donor = sample(alt)[:, -768:].reshape(4, 192, 128)
         active = z[:, -768:].reshape_as(donor)
-        v = mix(active, donor, cell)
+        if projection is not None and cell != "rest":
+            v = noise_axis.transfer(active, donor, cell, projection)
+        else:
+            v = mix(active, donor, cell)
         active.copy_(v)
         seen.append(True)
         return state, tools
@@ -102,6 +106,7 @@ def main():
     p.add_argument("--earlier", type=int, nargs="+", default=[32, 57, 82])
     p.add_argument("--cool", type=float, default=0.31)
     p.add_argument("--test", action="store_true")
+    p.add_argument("--decompose", action="store_true")
     a = p.parse_args()
     src = f.ROOT.parent / a.source
     cfg, x, log = reference(src)
@@ -114,16 +119,30 @@ def main():
     ):
         raise ValueError("Earlier controls must have the same audio phase")
     axes = [pair for d in donors for pair in ((d, query), (query, d))]
-    trials = [(i, k, name) for (i, k), name in itertools.product(axes, CELLS)] + [
+    cells = noise_axis.CELLS if a.decompose else CELLS
+    trials = [(i, k, name) for (i, k), name in itertools.product(axes, cells)] + [
         (i, i, "rest") for i in [query, *donors]
     ]
     random.Random(17122026).shuffle(trials)
     if a.test:
-        trials = [(query, query, "rest"), (query, donors[0], "one")]
+        trials = [
+            (query, query, "rest"),
+            (query, donors[0], "dc3" if a.decompose else "one"),
+        ]
     b = f.start()
     results = []
     scale = np.median([v["light"] for v in log[:CYCLE]])
     with torch.inference_mode(), solver(b, 4):
+        projection = None
+        if a.decompose:
+            from .photometry import calibrate
+
+            projection = noise_axis.basis(calibrate(b, cfg["portrait"]))
+            if not a.test:
+                write(
+                    f.ROOT / "draws.csv",
+                    noise_axis.scan(src, log, projection, b.dtype, b.device),
+                )
         g, base = tools(b, cfg, x)
         states = {
             i: restore(src, i, base[4], log[i])
@@ -136,7 +155,7 @@ def main():
             h = states[src_i]
             same = src_i == dest
             exact = 0
-            with switch(h[2], states[dest][2], name, cfg["mode"] == "fast"):
+            with switch(h[2], states[dest][2], name, cfg["mode"] == "fast", projection):
                 h, y, _ = measure(b, h, x, query * 32, cfg["mode"], g)
             for j in range(4):
                 if j:
