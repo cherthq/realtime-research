@@ -1,5 +1,6 @@
 """No model weights required for these paired and timing checks."""
 
+import importlib.util
 import json
 import unittest
 from pathlib import Path
@@ -366,6 +367,7 @@ class Transport(unittest.TestCase):
 
 
 class CleanReplay(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "Optional torch package")
     def test_component_swap(self):
         import torch
 
@@ -416,3 +418,37 @@ class CleanReplay(unittest.TestCase):
         self.assertEqual(b, later)
         box = (250, 135, 72)
         self.assertTrue(set(taps(box, False)).isdisjoint(taps(box, True)))
+
+    def test_probes_exclude_wrap_and_count_both_low(self):
+        from phase45.lid_timing import check, inputs
+
+        matrix = np.arange(12).reshape(6, 2)
+        self.assertEqual(inputs(matrix, "past_pair")[3].tolist(), [6, 7, 4, 5])
+        self.assertEqual(inputs(matrix, "future_pair")[3].tolist(), [6, 7, 8, 9])
+        y = np.array([0, 0.5, 0.2, 1, 0.4, 0.5, 0.1])
+        mask = np.array([False, True, True, True, True, False, True])
+        a = check(y, y, mask, 0, True)
+        self.assertEqual((a["low"], a["hits"], a["precision"]), (1, 1, 1))
+
+    def test_recompute_arithmetic_floor(self):
+        import pandas as pd
+
+        from phase45.diagnostics import layer_budget
+        from phase45.work import reduce
+
+        records = []
+        for arm, copies in (("native", 1), ("split", 2)):
+            rows = [
+                (layer, i, 768 // copies, k, m)
+                for layer in range(48)
+                for _ in range(4 * copies)
+                for i, (k, m) in enumerate(((4096, 16384), (16384, 4096)))
+            ]
+            records.extend({"arm": arm, **r} for r in reduce(rows, 4, copies))
+        d = pd.DataFrame.from_records(records)
+        budget = list(layer_budget(d))
+        self.assertAlmostEqual(budget[0]["optimistic_ms"], 20, places=2)
+        self.assertEqual(budget[0]["current_only_ops"], budget[1]["current_only_ops"])
+        d.loc[0, "ops"] += 1
+        with self.assertRaises(ValueError):
+            list(layer_budget(d))

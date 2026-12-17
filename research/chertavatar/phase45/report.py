@@ -218,9 +218,11 @@ def first(root, out):
     save(out / "paired.csv", main)
     save(
         out / "service.csv",
-        tables.rates(root, [*pairs, "cached01", "prefit01", "rawfour01", "rawtwo01"]),
+        tables.rates(
+            root, [*pairs, "cached01", "prefit01", "bank02", "rawfour01", "rawtwo01"]
+        ),
     )
-    save(out / "crosscheck.csv", audits(root, ["audit01"]))
+    save(out / "crosscheck.csv", audits(root, ["audit01", "audit02"]))
     save(out / "preempt.csv", tables.recoveries(root, ["repair02", "repair04"]))
     save(out / "profile.csv", profile(root))
     save(out / "reuse.csv", exchange(root))
@@ -318,6 +320,7 @@ def main():
     )
     p.add_argument("--long", nargs="+")
     p.add_argument("--branches", nargs="+")
+    p.add_argument("--diagnostics", choices=("initial", "full"))
     args = p.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     for panel in args.panels:
@@ -328,6 +331,10 @@ def main():
             "pictures": pictures,
         }
         run[panel](args.root, args.output)
+    if args.diagnostics:
+        from .diagnostics import first as diagnose
+
+        diagnose(args.root, args.output, extended=args.diagnostics == "full")
     if args.long:
         long_runs(args.root, args.output, args.long)
     if args.branches:
