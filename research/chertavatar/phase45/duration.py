@@ -13,6 +13,7 @@ from phase4.deferred import install
 
 from .baseline import engine, measure, pose, solver
 from .exposure import RULES
+from .illumination import EXTRA, construct, setup
 from .horizon import CYCLE, audio, count, sample
 
 
@@ -27,7 +28,7 @@ def main():
     p.add_argument("--lowmem", action="store_true")
     p.add_argument("--boundaries", action="store_true")
     p.add_argument("--match")
-    p.add_argument("--guard", choices=list(RULES), default="plain")
+    p.add_argument("--guard", choices=[*RULES, *EXTRA], default="plain")
     p.add_argument("--cool", type=float, default=0.23)
     a = p.parse_args()
     if a.guard != "plain" and (a.steps != 4 or a.style or a.match):
@@ -60,6 +61,7 @@ def main():
     f.write("protocol.json", dict(**vars(a), blocks=n, pcm=f.hasharr(x), cycle=CYCLE))
     b = f.start()
     with torch.inference_mode(), solver(b, a.steps):
+        projection = setup(b, a.portrait, [a.guard])
         h, _, _ = pose(b, "call02", a.seed)
         drop = ("swap_cues", "cue_cache", "normalized_text") if a.lowmem else ()
         split = a.mode == "fast"
@@ -75,10 +77,9 @@ def main():
         first = state
         guard = None
         if a.guard != "plain":
-            from .exposure import Guard
             from .probe import observe, order
 
-            guard = Guard(order(state[5][0]), a.guard)
+            guard = construct(order(state[5][0]), a.guard, projection)
         if a.style:
             style = Renderer(b, engine=g, trim=True, **style)
         torch.cuda.empty_cache()

@@ -21,11 +21,11 @@ COLUMNS = [
 ]
 
 
-def rank(y):
+def rank(y, arms=RULES, controls=("plain", "wrong", "fixed")):
     indices = ["mode", "boundary"]
     panel = y.set_index([*indices, "arm"])
     expected = pd.MultiIndex.from_product(
-        [["fast", "whole"], [4, 56, 104], sorted(RULES)]
+        [["fast", "whole"], [4, 56, 104], sorted(arms)]
     )
     if set(panel.index) != set(expected) or panel.index.has_duplicates:
         raise ValueError("Select on both development sets exactly once")
@@ -40,7 +40,7 @@ def rank(y):
         out.append(
             {
                 "arm": name,
-                "eligible": name not in ("plain", "wrong", "fixed"),
+                "eligible": name not in controls,
                 "black": a.black_ticks.sum(),
                 "dark": a.dark_ticks.sum(),
                 "jumps": a.jump_ticks.sum(),

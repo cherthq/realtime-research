@@ -14,7 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .exposure import RULES, Guard
+from .exposure import RULES
+from .illumination import EXTRA, construct, setup
 from .horizon import CYCLE
 
 
@@ -99,7 +100,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("source")
     p.add_argument("--slices", nargs="+", default=["4:10", "56:67", "104:116"])
-    p.add_argument("--arms", nargs="+", choices=list(RULES), default=list(RULES))
+    p.add_argument("--arms", nargs="+", choices=[*RULES, *EXTRA], default=list(RULES))
     p.add_argument("--cool", type=float, default=0.32)
     p.add_argument("--save", action="store_true")
     a = p.parse_args()
@@ -124,6 +125,7 @@ def main():
     b = f.start()
     total = 0
     with torch.inference_mode(), solver(b, 4):
+        projection = setup(b, cfg["portrait"], a.arms)
         g, base = tools(b, cfg, x)
         anchor = order(base[5][0])
         before = thermal.sample()
@@ -136,7 +138,7 @@ def main():
             variants = list(a.arms)
             rng.shuffle(variants)
             for name in variants:
-                guard = Guard(anchor, name)
+                guard = construct(anchor, name, projection)
                 edited = 0
                 state = states[start]
                 last_rgb = None
