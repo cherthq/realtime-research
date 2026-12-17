@@ -6,8 +6,10 @@ from unittest.mock import patch
 import numpy as np
 
 from .sequence import FS
+from . import foresight
 
 ARMS = ("plain", "brief", "timed", "grouped", "oracle")
+ALL = ARMS + foresight.CAUSAL + foresight.OFFLINE
 
 
 def active(samples):
@@ -46,21 +48,30 @@ def pair(r, previous, x, i, arm):
     r.restore(previous)
     control = r.b.listening
     choose = control.preview
-    flag = active(x[i * 32 * FS : (i + 1) * 32 * FS]) if arm == "oracle" else None
+    if arm not in ALL or r.look != 7 or r.step != 16:
+        raise ValueError("Unknown trial or unexpected window")
+    cue = "oracle" if arm == "complete" else arm if arm in ARMS else "plain"
+    flag = active(x[i * 32 * FS : (i + 1) * 32 * FS]) if cue == "oracle" else None
     log = []
 
     def packet(j):
         t = (32 * i + 16 * j) * FS
-        pcm = x[t : t + 23 * FS]
+        visual = foresight.support(x, t, j, arm)
+        pcm = visual[: 23 * FS]
 
         def preview(audio):
             original = choose(audio)
-            candidate = decide(arm, control.current, original, pcm, j, flag)
+            candidate = decide(cue, control.current, original, pcm, j, flag)
             log.append(dict(profile=candidate.profile, count=candidate.speech_chunks))
             return candidate
 
-        with patch.object(control, "preview", preview):
-            y = r.render(pcm, 2, None)
+        with (
+            patch.object(control, "preview", preview),
+            patch.object(r, "look", len(visual) // FS - 16),
+        ):
+            y = r.render(visual, 2, None)
+        if not j and not np.array_equal(r.cursor.pcm, pcm[: 16 * FS]):
+            raise ValueError("Unexpected audio at commitment")
         if (
             len(log) != j + 1
             or r.active_profile != log[-1]["profile"]

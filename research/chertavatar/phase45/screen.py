@@ -15,7 +15,7 @@ from phase4.deferred import install
 
 from .arrival import CONTEXTS
 from .baseline import digest, engine, pose, solver
-from .cadence import ARMS as CADENCE
+from .cadence import ALL as CADENCE
 from .field import EYE, POSTURE
 from .gate import POLICIES
 from .route import LocalRead
