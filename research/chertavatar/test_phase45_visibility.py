@@ -107,7 +107,16 @@ class Projection(unittest.TestCase):
 
         k = torch.arange(96, dtype=torch.float32).view(1, 96, 1)
         q = torch.ones(1, 2304, 1)
-        for arm, expected in [(0.0, 47.5), (1.0, 39.5), (0.5, 43.5), (-1.0, 45.9)]:
+        for arm, expected in [
+            (0.0, 47.5),
+            (1.0, 39.5),
+            (0.5, 43.5),
+            (-1.0, 45.9),
+            (0.25, 45.5),
+            (-0.25, 47.1),
+            (0.125, 46.5),
+            (0.375, 44.5),
+        ]:
 
             def selected(weight):
                 return visibility.attend(

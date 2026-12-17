@@ -19,6 +19,12 @@ ARMS = {
     "both": (1.0, 1.0),
     "old": (0.0, -1.0),
     "bothold": (-1.0, -1.0),
+    "gentle": (0.125, 0.0),
+    "quarter": (0.25, 0.0),
+    "mid": (0.375, 0.0),
+    "ahalf": (0.5, 0.0),
+    "displaced": (-0.25, 0.0),
+    "strongold": (-0.5, 0.0),
 }
 
 
@@ -62,16 +68,16 @@ def attend(fn, q, k, v, heads, mask, start, weight, fixed):
     if fixed is None:
         changed = read(False)
         old = read(True)
-        half = torch.lerp(current.float(), changed.float(), 0.5).to(current.dtype)
+        target = torch.where(weight < 0, old, changed)
+        fraction = weight.abs()
+        blend = torch.lerp(current.float(), target.float(), fraction).to(current.dtype)
         y = torch.where(
-            weight == 0.5,
-            half,
-            torch.where(
-                weight == 1.0, changed, torch.where(weight == -1.0, old, current)
-            ),
+            weight == 0.0, current, torch.where(fraction == 1.0, target, blend)
         )
-    elif fixed == 0.5:
-        y = torch.lerp(current.float(), read(False).float(), 0.5).to(current.dtype)
+    elif abs(fixed) < 1.0:
+        y = torch.lerp(
+            current.float(), read(fixed < 0.0).float(), abs(fixed)
+        ).to(current.dtype)
     else:
         y = read(fixed < 0.0)
     return torch.cat((original[:, :start], y), 1) if start else y
