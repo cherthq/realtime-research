@@ -110,18 +110,18 @@ def main():
         thermal.verify(before, thermal.sample())
         f.write(
             "complete.json",
-            dict(
-                samples=n,
-                ticks=n * 32,
-                unique=len(unique),
-                selected=emitted,
-                frozen=frozen,
-                peak=torch.cuda.max_memory_allocated(),
-                reserved=torch.cuda.max_memory_reserved(),
-                wall=time.perf_counter() - tic,
-                replay=g.replays,
-                eager=g.eager,
-            ),
+            {
+                "samples": n,
+                "ticks": n * 32,
+                "unique": len(unique),
+                "selected": emitted,
+                "frozen": frozen,
+                "peak": torch.cuda.max_memory_allocated(),
+                "reserved": torch.cuda.max_memory_reserved(),
+                "wall": time.perf_counter() - tic,
+                "replay": g.replays,
+                "eager": g.eager,
+            },
         )
 
 

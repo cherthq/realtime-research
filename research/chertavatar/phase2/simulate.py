@@ -38,6 +38,8 @@ async def simulate(
     codec_ms=None,
     trace=None,
     projection=None,
+    horizon=15,
+    arrival_audit=None,
 ):
     output = []
     origin = asyncio.Event()
@@ -110,8 +112,22 @@ async def simulate(
             # that previous packet's actual playback, never a preceding gap.
             at, _, n = blocks[-1]
             exposed += max(0, at + n * 0.04 - max(at, time.monotonic()))
+        if arrival_audit is not None:
+            sent = time.monotonic()
+            receipt = w.runner.published // FS if w.interruptible else None
         await asyncio.sleep(transport + extra)
         now = time.monotonic()
+        if arrival_audit is not None:
+            # A trailing idle send can be cancelled as the turn ends.
+            # Audit only packets that really arrived.
+            arrival_audit.append(dict(
+                tick=item.batch.audio.sample_start // FS,
+                part=len(output)+1 if item.speech_samples else 0,
+                sent=sent,
+                needed=end,
+                progress=receipt,
+                available=now,
+            ))
         if not origin.is_set():
             start = end = now
             origin.set()
@@ -210,7 +226,7 @@ async def simulate(
                 else:
                     await asyncio.sleep(packet_ms / 1000)
             w.buffer.finish("s", epoch)
-            while w.response_active and time.monotonic() < start + 15:
+            while w.response_active and time.monotonic() < start + horizon:
                 await asyncio.sleep(0.04)
             if w.response_active or delay is None:
                 raise RuntimeError("Unfinished response")

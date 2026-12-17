@@ -43,7 +43,7 @@ def metrics(root):
 def entry(out, log):
     log = Path(log)
     lines = log.read_text().splitlines()
-    if not lines or not re.match(r"^[0-9a-f]{7,40} (cpu|torch|gpu) ", lines[0]):
+    if not lines or not re.match(r"^[0-9a-f]{7,40} (cpu|torch|gpu|iqa) ", lines[0]):
         raise ValueError("Expected capture revision and command")
     commit, kind, job, task, *args = shlex.split(lines[0])
     if job != log.stem:
@@ -64,18 +64,18 @@ def entry(out, log):
         status = "timeout"
     else:
         status = "failed"
-    return dict(
-        job=job,
-        revision=commit,
-        kind=kind,
-        task=task,
-        arguments=shlex.join(args),
-        exit=rc,
-        status=status,
-        values=json.dumps(
+    return {
+        "job": job,
+        "revision": commit,
+        "kind": kind,
+        "task": task,
+        "arguments": shlex.join(args),
+        "exit": rc,
+        "status": status,
+        "values": json.dumps(
             metrics(out / job) if rc == 0 else {}, sort_keys=True, separators=(",", ":")
         ),
-    )
+    }
 
 
 def collect(logs, out):

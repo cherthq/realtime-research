@@ -122,27 +122,27 @@ def section(config, summary, blocks, rows):
     )
     active = memory[min(20, len(blocks) // 4) :, 0]
     carry = ms[:, 0:2] if config["mode"] == "fast" else ms[:, 2:]
-    result = dict(
-        job=rows[0]["job"],
-        key=config["portrait"],
-        seconds=config["seconds"],
-        steps=config["steps"],
-        mode=config["mode"],
-        style=int(config["style"]),
-        frames=len(rows),
-        unique=summary["unique"],
-        frozen=summary["frozen"],
-        monitored_blocks=len(ms),
-        hits=int((carry > (640 if config["mode"] == "fast" else 1280)).sum()),
-        median=np.median(ms[:, 2]),
-        p95=np.percentile(ms[:, 2], 95),
-        p99=np.percentile(ms[:, 2], 99),
-        front95=np.percentile(ms[:, 0], 95),
-        back95=np.percentile(ms[:, 1], 95),
-        used_max=memory[:, 0].max(),
-        reserved_max=memory[:, 1].max(),
-        growth_gib=np.median(active[-8:]) - np.median(active[:8]),
-    )
+    result = {
+        "job": rows[0]["job"],
+        "key": config["portrait"],
+        "seconds": config["seconds"],
+        "steps": config["steps"],
+        "mode": config["mode"],
+        "style": int(config["style"]),
+        "frames": len(rows),
+        "unique": summary["unique"],
+        "frozen": summary["frozen"],
+        "monitored_blocks": len(ms),
+        "hits": int((carry > (640 if config["mode"] == "fast" else 1280)).sum()),
+        "median": np.median(ms[:, 2]),
+        "p95": np.percentile(ms[:, 2], 95),
+        "p99": np.percentile(ms[:, 2], 99),
+        "front95": np.percentile(ms[:, 0], 95),
+        "back95": np.percentile(ms[:, 1], 95),
+        "used_max": memory[:, 0].max(),
+        "reserved_max": memory[:, 1].max(),
+        "growth_gib": np.median(active[-8:]) - np.median(active[:8]),
+    }
     light = np.array([r["light"] for r in blocks]).ravel()
     move = np.array([r["move"] for r in blocks]).ravel()
     result.update(
@@ -246,7 +246,7 @@ def main():
     write(ROOT / "stability.csv", report)
     write(ROOT / "marks.csv", marks)
     (ROOT / "complete.json").write_text(
-        json.dumps(dict(jobs=args.jobs, views=len(marks)))
+        json.dumps({"jobs": args.jobs, "views": len(marks)})
     )
 
 

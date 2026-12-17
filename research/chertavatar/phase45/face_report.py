@@ -34,7 +34,7 @@ def features(path, activity):
         raise ValueError("Non-contiguous samples")
     n = len(t) - 1
     m = t[1:]
-    out = dict(coverage=m["ok"].mean(), ticks=n)
+    out = {"coverage": m["ok"].mean(), "ticks": n}
     if out["coverage"] < 0.95 or not t[0]["ok"]:
         return out
     left = m["left"] / t[0]["left"]
@@ -106,7 +106,7 @@ def rms(x):
 def main():
     from inputs import ROOT
 
-    from phase3.waveform import waveform
+    from .sequence import series
 
     a = argparse.ArgumentParser()
     a.add_argument("source")
@@ -116,9 +116,7 @@ def main():
     if not (root / "complete.json").exists():
         raise ValueError("Incomplete input")
     data = json.loads((root / "complete.json").read_text())
-    activity = (
-        rms(waveform(opt.blocks)[: 1920 * 32 * opt.blocks]) if opt.blocks else None
-    )
+    activity = rms(series(root, opt.blocks)) if opt.blocks else None
     rows = []
     for path in sorted(root.glob("call*.csv")):
         key, arm, flip = path.stem.split("-")
@@ -166,7 +164,7 @@ def main():
                     ]
                 ],
             )
-    (ROOT / "complete.json").write_text(json.dumps(dict(n=len(rows))))
+    (ROOT / "complete.json").write_text(json.dumps({"n": len(rows)}))
 
 
 if __name__ == "__main__":

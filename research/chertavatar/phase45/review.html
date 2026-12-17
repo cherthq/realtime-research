@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ChertAvatar · Paired review</title>
+<style>
+:root {color-scheme:dark;--muted:#b0b7bd;--accent:#c1e7cf;--hair:#35393c}
+* {box-sizing:border-box}
+body{margin:0 auto;padding:26px 24px 70px;max-width:1120px;background:#101315;color:#f0f1ed;font:16px/1.5 system-ui,sans-serif;}
+header,nav,.row,.labels,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:6px 0 19px;border-bottom:1px solid var(--hair)}
+b{font-size:18px;letter-spacing:-.5px}
+.meta,.labels,summary,#count{font:600 12px/1.5 ui-monospace,monospace;color:var(--accent);letter-spacing:.09em;text-transform:uppercase}
+h1{margin:30px 0 6px;font-size:clamp(23px,4vw,41px);letter-spacing:-.035em;line-height:1.13;font-weight:550}
+p{max-width:780px;margin:8px 0 22px;color:var(--muted)}
+nav{margin:0 0 20px}
+button,select{font:inherit;color:#f6f6f4;background:#1d2124;padding:8px 15px;border:1px solid #434749;border-radius:8px;cursor:pointer}
+button:focus-visible,select:focus-visible,button:hover{color:var(--accent);border-color:var(--accent);outline:none}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#101315}
+figure{margin:0 0 14px}
+video{display:block;width:100%;background:black;aspect-ratio:8/3;border-radius:0 0 8px 8px}
+.labels{line-height:2.8;background:#1b2023;border-radius:8px 8px 0 0;gap:0}
+.labels span{flex:1;text-align:center}
+.labels span+span{border-left:1px solid var(--hair)}
+#save{margin-left:auto}
+small{color:var(--muted)}
+aside{padding:18px 0;border-top:1px solid var(--hair);margin-top:19px}
+summary{cursor:pointer}
+dd{margin:3px 0 16px;font-size:15px;color:#c6cacc}
+dt{font-weight:600}
+@media (max-width:600px){body{padding:14px}button,select{padding:8px;font-size:14px}p{font-size:14px}header{gap:0}.row{flex-direction:column;align-items:start}.meta{font-size:10px}#save{margin:0}}
+</style>
+<header><b>ChertAvatar</b><span class="meta">Phase 4.5 &nbsp; / &nbsp; Private review</span></header>
+<main>
+<h1>Same recording, two renders</h1>
+<p>Watch the eyes during pauses, the mouth as speech restarts, and the shoulders through each transition. Both views share one audio track.</p>
+<nav aria-label="Comparison"><span id="count"></span><button id="prev" aria-label="Previous scene">←</button><button id="next" aria-label="Next scene">→</button>
+<select id="rate" aria-label="Playback speed"><option value="1">Normal speed</option><option value=".5">Half speed</option><option value=".25">Quarter speed</option></select>
+<button id="save">Export choices</button></nav>
+<figure>
+<div class="labels"><span>A</span><span>B</span></div>
+<video id="film" playsinline controls loop preload="metadata"></video>
+</figure>
+<div class="row">
+<div class="actions" role="group" aria-label="Preferred render">
+<button data-vote="A">Prefer A</button><button data-vote="B">Prefer B</button><button data-vote="Tie">Tie</button><button data-vote="Neither">Neither</button>
+</div>
+<small id="note" aria-live="polite"></small>
+</div>
+<aside>
+<details id="methods"><summary>Reveal the render settings</summary>
+<dl><dt>A</dt><dd id="left"></dd><dt>B</dt><dd id="right"></dd></dl>
+</details>
+</aside>
+<small>Offline playback with the original display cadence. No call transport. Choices stay in this tab until exported.</small>
+</main>
+<script src="review.js"></script>
+<script>
+const el=id=>document.getElementById(id), entries=window.scenes, movie=el("film"), votes={}, buttons=[...document.querySelectorAll("[data-vote]")];
+let idx=0;
+const labels={
+  whole4:"Four-step reference, one 32-frame block.",
+  whole2:"Two-step adapter, one 32-frame block.",
+  split2:"Two-step adapter with corrected 16-frame halves.",
+  guard2:"Corrected two-step with local listening control.",
+  "rawfour01:fast":"Four-step with replaceable 16-frame halves, no decoder correction.",
+  "rawtwo01:fast":"Two-step adapter with replaceable 16-frame halves, no decoder correction.",
+  "calfour01:fast":"Four-step with seam and appearance correction.",
+  "gate01:hold":"Four-step with a local listening cue around the mouth.",
+  "gate01:shift":"Same cue displaced away from the mouth.",
+  "whole02:whole":"Four-step reference with exact computation reuse.",
+  "sound02:initial":"Four-step with one acoustic refresh.",
+  "sound02:alternating":"Four-step with two acoustic refreshes."
+};
+function refresh(){
+ const r=entries[idx], v=votes[r.file];
+ for(const x of buttons)x.setAttribute("aria-pressed",String(v===x.dataset.vote));
+ el("note").textContent=Object.keys(votes).length+" of "+entries.length+" rated";
+}
+function show(at){
+ idx=(at+entries.length)%entries.length;
+ const s=entries[idx]; movie.pause(); movie.src=s.file;
+ el("count").textContent="Scene "+(idx+1)+" / "+entries.length; el("methods").open=false;
+ el("left").textContent=labels[s.a]||s.a; el("right").textContent=labels[s.b]||s.b; refresh();
+}
+el("prev").onclick=()=>show(idx-1);
+el("next").onclick=()=>show(idx+1);
+el("rate").onchange=movie.onloadedmetadata=()=>movie.playbackRate=Number(el("rate").value);
+for(const x of buttons)x.onclick=()=>{
+ const key=entries[idx].file;
+ if(votes[key]===x.dataset.vote)delete votes[key];else votes[key]=x.dataset.vote;
+ refresh();
+};
+el("save").onclick=()=>{
+ const content=entries.filter(r=>votes[r.file]).map(r=>({file:r.file,sha256:r.sha256,choice:votes[r.file]}));
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));
+ a.download="chertavatar-choices.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+show(0);
+</script>
+</html>

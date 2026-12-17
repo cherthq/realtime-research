@@ -1,0 +1,22 @@
+# Four-step confirmation plan
+
+Locked after the first ten-image screens and before processing the new four-recording sequence. All labels are internal experiment identifiers. No subjective ratings enter selection.
+
+## Fixtures
+
+* Development uses call02 and call07. The eight transfer images have been seen in previous phases. Keep them separate from the two development images. Reuse the same eight across the following comparisons so effects can be paired.
+* Use seed 314591 plus the ordinal of each image minus one. At 25 Hz, place four 160-tick excerpts at ticks 37, 206, 379 and 595 in a 768-tick sequence. Supply seven final quiet ticks. Verify the source hashes and align the first reference by one tick. The speech and source identities are different from the generated portraits. The short recordings have been used in earlier phases. The new combination tests transfer across timing, seed and motion. It does not create four fresh independent test speakers.
+* Compare four evaluations on the whole block and four on the replaceable halves, with the same checkpoint and prompt changes. Retain the two-step adapter as a separate control. Pair raw and calibrated decoder output if both are available. Apply the no-late, exact RGB and state, and 1.5× service criteria in [the protocol](DESIGN.md) to matched exact arms only. Counters include startup separately from steady-state service.
+
+## Behavioral contrasts
+
+1. On the full split sampler, test quiet text attention at the mouth in four layers starting at 28 (`hold`), against unaltered conditioning and equal mass outside the mouth (`shift`). Do not assume that an increase in global amplitude correlation means better articulation. Test the final ten ticks before a pause, the first ten after it, all first 100 ticks and continuous closure. Use the fixed reference threshold .08. Repeat predictions at .065 and .095 and with mirrored reads. Report missed mouth openings, not transcription accuracy. Keep natural rest, visibility, closure and restart alignment separate.
+2. Compare right context lengths seven and zero. Choose dynamic `flow0` and static `fixed0` from the seven-arm screen. Include delivery of 120 ms groups and a 240 ms hold as sensitivity tests. The solver must never read unfinished PCM. For the dynamic runs the observed compute clock determines each refresh. A replay with identical inputs on a differently loaded GPU can have a different number of refreshes. Static repeats and the seven-tick loopback must be exact. An earlier dispatch alone does not qualify.
+3. At 512 × 384 measure shoulder displacement over 320 ms, 1.28 s and 2.56 s. Report movement at actual display timestamps. Replace apparent step velocities at 16-tick seams by interpolation in an independent *analysis* and repeat the 320 ms analysis only on spans between seams. Compare head and shoulder changes, including the 95th percentile at a boundary. A positive body claim needs the 95–115% target across time scales, no systematic regression in lip or eye measures and subsequent paired human ratings. More jitter cannot meet this requirement.
+4. Eye and posture prompt concentration are exploratory. Compare selected text reads with an equally weighted displaced control. Include a within-packet reversal of timed shoulder modulation. Omit a broader study when the effect fails to replicate across both development portraits or new artifacts are obvious. Preserve null and negative screens.
+
+## Clock and stability
+
+* Repeat control vs receipt-aware two-packet admission (80 ms collection allowance). Calibrate at 40 ms transport. Show the 160 ms tail budget, compare stress sweeps at other transports and leave later continuation spikes for validation. Simulated user delivery is a bound. Neither the network nor device is in this clock. A zero-gap result on a fixed workload is not a guarantee.
+* At each long milestone use the same uninterrupted seed and repeating 32 s track. Check oldest vs latest across matched audio phase. Technical quality uses fixed MUSIQ on unchanged visible 512 × 384 frames. Appearance uses the pinned DINOv2-S/14 on the same input-relative crop. Neither is a human preference test. Count the real repeated measurements, avoid treating individual frames as independent speakers, and show uncertainty by resampling whole portraits for each paired contrast.
+* Keep original code, recordings, per-frame data, per-layer timings and weights private where applicable. Release concise reproducible measurements. No automated change to production.

@@ -37,7 +37,7 @@ def observations(t):
         "rest",
     )
     label = labels[1:-1]
-    d = dict(n=len(a), valid=int(np.isfinite(error).sum()))
+    d = {"n": len(a), "valid": int(np.isfinite(error).sum())}
     for m in ["block", "half", "quarter", "rest"]:
         ok = (label == m) & np.isfinite(error)
         d[m + "_n"] = int(ok.sum())
@@ -102,7 +102,7 @@ def main():
         w = csv.DictWriter(fp, fieldnames=sorted(set().union(*(set(r) for r in rows))))
         w.writeheader()
         w.writerows(rows)
-    (ROOT / "complete.json").write_text(json.dumps(dict(rows=len(rows))))
+    (ROOT / "complete.json").write_text(json.dumps({"rows": len(rows)}))
 
 
 if __name__ == "__main__":

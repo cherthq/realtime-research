@@ -104,7 +104,18 @@ def window_attention(
                 perturbations=perturbations,
                 ar_feature_cache=cache,
             )
-            assert len(used) == len(model.transformer_blocks) * len(history.MAP)
+            policy = getattr(engine, "sound_reuse", None)
+            count = len(model.transformer_blocks) * len(history.MAP)
+            if policy is not None:
+                if size != BLOCK or offset or stop is not None:
+                    raise ValueError(
+                        "Sound reuse applies only to complete offline blocks"
+                    )
+                missing = {(step, i) for i in range(count)} - used
+                if missing != policy.absent(step):
+                    raise ValueError("Unexpected solver paths in the sound reuse study")
+            else:
+                assert len(used) == count
             return out
 
         args = (video, audio, ar_feature_cache, prior.kv, saved)

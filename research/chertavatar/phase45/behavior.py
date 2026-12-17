@@ -57,21 +57,21 @@ def score(t, sound):
     off = np.abs(r["iris"] - t[0]["iris"])
     blink = lid < 0.55
     # A sustained relative vertical shift on open eyes. The sign is in image axes.
-    res = dict(
-        samples=n,
-        usable=int(ok.sum()),
-        blink=short,
-        partial=slow * 40,
-        low_lid=long * 40,
-        half_lid=half * 40,
-        closed=blink.sum() * 40,
-        vertical=p(delta),
-        hidden_gaze=int(np.isnan(down).sum()),
-        low_gaze_ms=sum(b - a for a, b in spans(delta > 0.055) if b - a >= 10) * 40,
-        horizontal=p(off[lid > 0.60], 90),
-        lid_q25=p(lid, 25),
-        lid_med=p(lid),
-    )
+    res = {
+        "samples": n,
+        "usable": int(ok.sum()),
+        "blink": short,
+        "partial": slow * 40,
+        "low_lid": long * 40,
+        "half_lid": half * 40,
+        "closed": blink.sum() * 40,
+        "vertical": p(delta),
+        "hidden_gaze": int(np.isnan(down).sum()),
+        "low_gaze_ms": sum(b - a for a, b in spans(delta > 0.055) if b - a >= 10) * 40,
+        "horizontal": p(off[lid > 0.60], 90),
+        "lid_q25": p(lid, 25),
+        "lid_med": p(lid),
+    }
     g = r["gape"]
     win = 17
     quiet = (
@@ -107,7 +107,7 @@ def score(t, sound):
 def main():
     from inputs import ROOT
 
-    from phase3.waveform import waveform
+    from .sequence import series
 
     ap = argparse.ArgumentParser()
     ap.add_argument("jobs", nargs="+")
@@ -118,6 +118,7 @@ def main():
         src = ROOT.parent / job
         if not (src / "complete.json").exists():
             raise ValueError("Incomplete input")
+        sound = None
         for pth in sorted(src.glob("call*.csv")):
             key, arm, mirror = pth.stem.split("-")
             if pth.stem in seen:
@@ -127,13 +128,14 @@ def main():
             n = len(t) - 1
             if n % 32:
                 raise ValueError("Wrong clock")
-            sound = rms(waveform(n // 32)[: n * 1920])
+            if sound is None:
+                sound = rms(series(src, n // 32))
             rows.append(dict(key=key, arm=arm, mirror=mirror, **score(t, sound)))
     with (ROOT / "behavior.csv").open("x", newline="") as fp:
         w = csv.DictWriter(fp, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    (ROOT / "complete.json").write_text(json.dumps(dict(rows=len(rows))))
+    (ROOT / "complete.json").write_text(json.dumps({"rows": len(rows)}))
 
 
 if __name__ == "__main__":

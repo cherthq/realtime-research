@@ -47,15 +47,15 @@ def summarize(rows):
                 if len(a) < 18 or not np.isfinite(a).all():
                     raise ValueError("Insufficient matched endpoints")
                 for m, col in zip(ARMS, a.T, strict=True):
-                    yield dict(
-                        who=who,
-                        lag=k,
-                        region=typ,
-                        method=m,
-                        n=len(a),
-                        med=np.median(col),
-                        p95=np.quantile(col, 0.95),
-                    )
+                    yield {
+                        "who": who,
+                        "lag": k,
+                        "region": typ,
+                        "method": m,
+                        "n": len(a),
+                        "med": np.median(col),
+                        "p95": np.quantile(col, 0.95),
+                    }
 
 
 def main():
@@ -69,7 +69,7 @@ def main():
         out = csv.DictWriter(f, fieldnames=rows[0].keys())
         out.writeheader()
         out.writerows(rows)
-    (ROOT / "complete.json").write_text(json.dumps(dict(rows=len(rows))))
+    (ROOT / "complete.json").write_text(json.dumps({"rows": len(rows)}))
     for k in (1, 8):
         for typ in ("inside", "mid", "block"):
             key = {

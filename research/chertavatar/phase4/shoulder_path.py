@@ -73,7 +73,7 @@ def path(source, mesh, segment):
     return result
 
 
-def load(src, who, method):
+def load(src, who, method, *, blocks=24):
     import score
 
     index = {
@@ -81,9 +81,9 @@ def load(src, who, method):
         for x in score.rows(src / "blocks.jsonl")
         if x["portrait"] == who and x["method"] == method
     }
-    if set(index) != set(range(24)):
+    if blocks < 1 or set(index) != set(range(blocks)):
         raise ValueError("Incomplete rollout")
-    movie = np.empty((FRAMES, 384, 512, 3), np.uint8)
+    movie = np.empty((blocks * 32, 384, 512, 3), np.uint8)
     for i, digest in index.items():
         x = np.load(src / f"{who}-{method}-{i}.npy", allow_pickle=False)
         if x.shape != movie[:32].shape or x.dtype != np.uint8 or score.sha(x) != digest:

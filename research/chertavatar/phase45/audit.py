@@ -30,19 +30,19 @@ def compare(one, two, ma, mb):
         for i in range(a["blocks"]):
             s = x[key, ma, i]
             t = y[key, mb, i]
-            yield dict(
-                a=one.name,
-                b=two.name,
-                key=key,
-                i=i,
-                ma=ma,
-                mb=mb,
-                first=s["ms"],
-                second=t["ms"],
-                rgb=int(s["sha"] == t["sha"]),
-                latent=int(s["state"][6:8] == t["state"][6:8]),
-                state=int(s["state"] == t["state"]),
-            )
+            yield {
+                "a": one.name,
+                "b": two.name,
+                "key": key,
+                "i": i,
+                "ma": ma,
+                "mb": mb,
+                "first": s["ms"],
+                "second": t["ms"],
+                "rgb": int(s["sha"] == t["sha"]),
+                "latent": int(s["state"][6:8] == t["state"][6:8]),
+                "state": int(s["state"] == t["state"]),
+            }
 
 
 def main():
@@ -69,7 +69,7 @@ def main():
         w = csv.DictWriter(fp, fieldnames=list(table[0]))
         w.writeheader()
         w.writerows(table)
-    (ROOT / "complete.json").write_text(json.dumps(dict(rows=len(table))))
+    (ROOT / "complete.json").write_text(json.dumps({"rows": len(table)}))
 
 
 if __name__ == "__main__":

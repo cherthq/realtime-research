@@ -2,5 +2,5 @@
 
 DEVELOPMENT = ("call02", "call07")
 TRANSFER = tuple(
-    "call%02d" % i for i in range(1, 11) if "call%02d" % i not in DEVELOPMENT
+    f"call{i:02d}" for i in range(1, 11) if f"call{i:02d}" not in DEVELOPMENT
 )

@@ -34,7 +34,11 @@ def run(spec):
     source = base / src
     if not (source / "complete.json").exists():
         raise ValueError("Incomplete run")
-    movie = load(source, who, sub)
+    profile = json.loads((source / "protocol.json").read_text())
+    count = profile.get("blocks", 24)
+    if count not in (12, 24):
+        raise ValueError("Unsupported clock")
+    movie = load(source, who, sub, blocks=count)
     clocks = {"raw": (-1, None, None), "display": (-1, None, None)}
     lastface = None
     with (

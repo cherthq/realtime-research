@@ -60,7 +60,7 @@ class Reader:
             )
             return (left + right - 1) // 2
         if mark == "pause":
-            return int(9 * 32 + 16)
+            return 9 * 32 + 16
         if mark == "gap":
             return int(
                 np.nanargmax(self.raw["gape"][1 + 8 * 32 : 1 + 12 * 32]) + 8 * 32

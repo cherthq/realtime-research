@@ -30,7 +30,7 @@ def read(path):
 
 
 def compare(source):
-    config, info, index = read(source)
+    config, _, index = read(source)
     modes = config["modes"].split(",")
     for first, second in [("native", "whole"), ("split", "fast")]:
         if not {first, second}.issubset(modes):
@@ -40,19 +40,19 @@ def compare(source):
                 a, b = [index[key, m, i] for m in (first, second)]
                 if not min(a["ms"], b["ms"]) > 0 or not np.isfinite(a["ms"] + b["ms"]):
                     raise ValueError("invalid service")
-                row = dict(
-                    job=source.name,
-                    key=key,
-                    i=i,
-                    steps=config["steps"],
-                    seed=config["seed"],
-                    control=first,
-                    trial=second,
-                    rgb=int(a["sha"] == b["sha"]),
-                    latent=int(a["state"][6:8] == b["state"][6:8]),
-                    state=int(a["state"] == b["state"]),
-                    cue=int(a["state"][-1] == b["state"][-1]),
-                )
+                row = {
+                    "job": source.name,
+                    "key": key,
+                    "i": i,
+                    "steps": config["steps"],
+                    "seed": config["seed"],
+                    "control": first,
+                    "trial": second,
+                    "rgb": int(a["sha"] == b["sha"]),
+                    "latent": int(a["state"][6:8] == b["state"][6:8]),
+                    "state": int(a["state"] == b["state"]),
+                    "cue": int(a["state"][-1] == b["state"][-1]),
+                }
                 for tag, r in [("a", a), ("b", b)]:
                     for stat in ("ms", "front", "back", "prefix_bytes"):
                         row[f"{tag}_{stat}"] = round(r[stat], 4)

@@ -23,6 +23,7 @@ gpu)
   [[ -z $jobs ]] || { echo 'GPU in use' >&2;exit 75; }
   ;;
 cpu) py=${CHERT_CPU_PY:?};export CUDA_VISIBLE_DEVICES=''; unset CHERT_EXTRA_PACKAGES ;;
+iqa) py=${CHERT_IQA_PY:?};export CUDA_VISIBLE_DEVICES='';unset CHERT_EXTRA_PACKAGES ;;
 torch) py=${CHERT_GPU_PY:?};export CUDA_VISIBLE_DEVICES='' ;;
 *) exit 64 ;;
 esac

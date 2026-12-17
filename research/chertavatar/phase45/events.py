@@ -40,17 +40,17 @@ def features(raw):
     y = np.stack((lid, gap, r["yaw"], r["eye_light"], r["cx"], r["cy"], r["lip_white"]))
     change = abs(np.diff(y, axis=1))
     jump = np.linalg.norm(np.diff(y[4:6], axis=1), axis=0)
-    out = dict(
-        tracked=np.isfinite(lid).sum(),
-        n=len(r),
-        events=len(apex),
-        lock32=lock(apex, 32),
-        lock16=lock(apex, 16),
-        lock8=lock(apex, 8),
-        lock25=lock(apex, 25),
-    )
+    out = {
+        "tracked": np.isfinite(lid).sum(),
+        "n": len(r),
+        "events": len(apex),
+        "lock32": lock(apex, 32),
+        "lock16": lock(apex, 16),
+        "lock8": lock(apex, 8),
+        "lock25": lock(apex, 25),
+    }
     for k in range(32):
-        out["p%d" % k] = sum(j % 32 == k for j in apex)
+        out[f"p{k}"] = sum(j % 32 == k for j in apex)
     for tag, idx in [
         ("block", t[1:] % 32 == 0),
         ("half", t[1:] % 32 == 16),
@@ -100,7 +100,7 @@ def main():
         w = csv.DictWriter(fp, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    (ROOT / "complete.json").write_text(json.dumps(dict(rows=len(rows))))
+    (ROOT / "complete.json").write_text(json.dumps({"rows": len(rows)}))
 
 
 if __name__ == "__main__":

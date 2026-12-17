@@ -26,7 +26,7 @@ def sample(mesh, x, mirror):
     image = np.ascontiguousarray(x[:, ::-1] if mirror else x)
     face = mesh.process(image).multi_face_landmarks
     if not face:
-        return dict(ok=0)
+        return {"ok": 0}
     p = np.asarray([(v.x * x.shape[1], v.y * x.shape[0]) for v in face[0].landmark])
 
     def d(a, b):
@@ -57,31 +57,31 @@ def sample(mesh, x, mirror):
     light = gray.astype(float)
     spread = np.percentile(light, 90) - np.percentile(light, 10)
     white = (light > np.percentile(eye, 90) + 15).mean()
-    return dict(
-        ok=1,
-        left=r if mirror else l,
-        right=l if mirror else r,
-        gape=d(13, 14) / max(1, d(61, 291)),
-        mouth=d(61, 291) / max(1, d(33, 263)),
-        leftgap=d(82, 87) / max(1, d(61, 291)),
-        rightgap=d(312, 317) / max(1, d(61, 291)),
-        iris=bearing[0] * (-1 if mirror else 1),
-        iris_y=bearing[1],
-        yaw=head[0] * (-1 if mirror else 1),
-        pitch=head[1],
-        lip_white=white,
-        lip_contrast=spread,
-        lip_detail=cv2.Laplacian(gray, cv2.CV_32F).std().item(),
-        eye_light=eye.mean(),
-        cx=x.shape[1] - p[1, 0] if mirror else p[1, 0],
-        cy=p[1, 1],
-        size=d(33, 263),
-    )
+    return {
+        "ok": 1,
+        "left": r if mirror else l,
+        "right": l if mirror else r,
+        "gape": d(13, 14) / max(1, d(61, 291)),
+        "mouth": d(61, 291) / max(1, d(33, 263)),
+        "leftgap": d(82, 87) / max(1, d(61, 291)),
+        "rightgap": d(312, 317) / max(1, d(61, 291)),
+        "iris": bearing[0] * (-1 if mirror else 1),
+        "iris_y": bearing[1],
+        "yaw": head[0] * (-1 if mirror else 1),
+        "pitch": head[1],
+        "lip_white": white,
+        "lip_contrast": spread,
+        "lip_detail": cv2.Laplacian(gray, cv2.CV_32F).std().item(),
+        "eye_light": eye.mean(),
+        "cx": x.shape[1] - p[1, 0] if mirror else p[1, 0],
+        "cy": p[1, 1],
+        "size": d(33, 263),
+    }
 
 
 def run(args):
     import cv2
-    import mediapipe as mediapipe
+    import mediapipe
     from inputs import ROOT
     from PIL import Image
 

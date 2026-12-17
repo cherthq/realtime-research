@@ -114,20 +114,22 @@ class Observe:
         torch.cuda.synchronize()
         rows = []
         for i, name, step, a, b in self.events:
-            rows.append(dict(layer=i, part=name, step=step, ms=a.elapsed_time(b)))
+            rows.append(
+                {"layer": i, "part": name, "step": step, "ms": a.elapsed_time(b)}
+            )
         for i, name, step, tokens, z in self.rows:
             rel, change, cos, align = z.tolist()
             rows.append(
-                dict(
-                    layer=i,
-                    part=name,
-                    step=step,
-                    tokens=tokens,
-                    rel=rel,
-                    change=change if step else None,
-                    cos=cos,
-                    align=align if step else None,
-                )
+                {
+                    "layer": i,
+                    "part": name,
+                    "step": step,
+                    "tokens": tokens,
+                    "rel": rel,
+                    "change": change if step else None,
+                    "cos": cos,
+                    "align": align if step else None,
+                }
             )
         if (
             self.start
@@ -137,7 +139,7 @@ class Observe:
             raise ValueError(f"Missing hooks {len(rows)}")
         f.append(
             "layers.jsonl",
-            dict(index=n, features=self.features, sha=f.hasharr(y), rows=rows),
+            {"index": n, "features": self.features, "sha": f.hasharr(y), "rows": rows},
         )
 
 

@@ -15,36 +15,95 @@ from research.chertavatar.phase2.windows import WindowRenderer
 from phase3 import thermal
 from phase3.engine import Renderer
 from phase3.graphs import streaming
-from phase3.rollout import open_portrait, waveform
+from phase3.rollout import open_portrait
+
+from .sequence import signal
 
 
-def engine(b, drop=(), width=16, *, serial=False):
-    opts = dict(
-        rotate=True,
-        fused_rms=True,
-        shared=True,
-        group_rows=True,
-        affine=True,
-        av_rows=True,
-        workspace=True,
-        reuse_history="single",
-        cache_schedule=True,
-        prepared_audio="graph",
-        cue_cache=True,
-        normalized_text=True,
-        pixels=True,
-        freeze_text=False,
-        swap_cues=True,
-        cache_reference=False,
-    )
+def warm_decoder(b, g):
+    """Validate untrimmed shapes before private graph pools consume memory.
+
+    PixelFusion always compares the first use of each shape with the reference.
+    Doing this after capture can allocate a full activation in FP32 and another
+    BF16 copy at the precise point when memory pressure is highest.
+    """
+    import gc
+
+    from phase3.engine import Engine
+
+    h = f.take(b)
+    e = Engine()
+    e.pixels = g.pixels
+    try:
+        with torch.cuda.stream(torch.cuda.current_stream()):
+            for trim in (False, True):
+                f.put(b, h)
+                r = Renderer(b, engine=e, trim=trim)
+                pcm = np.full(23 * f.FS, 1024, dtype=np.int16)
+                for _ in range(2):
+                    r.render(pcm, 1, "speaking")
+                f.put(b, h)
+                r = Renderer(b, engine=e, trim=trim)
+                r.render(np.zeros_like(pcm), 1, "quiet")
+        torch.cuda.synchronize()
+    finally:
+        f.put(b, h)
+    del r
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def engine(
+    b,
+    drop=(),
+    width=16,
+    *,
+    serial=False,
+    cue=None,
+    sound=None,
+    preflight=False,
+    resident=False,
+):
+    opts = {
+        "rotate": True,
+        "fused_rms": True,
+        "shared": True,
+        "group_rows": True,
+        "affine": True,
+        "av_rows": True,
+        "workspace": True,
+        "reuse_history": "single",
+        "cache_schedule": True,
+        "prepared_audio": "graph",
+        "cue_cache": True,
+        "normalized_text": True,
+        "pixels": True,
+        "freeze_text": False,
+        "swap_cues": True,
+        "cache_reference": False,
+    }
     for name in drop:
         if name not in opts:
             raise ValueError(name)
         opts[name] = None if isinstance(opts[name], str) else False
     g = streaming(SimpleNamespace(**opts))
+    g.interval_cue = cue
     g.serial_windows = serial
     g.window = width
-    g.prime(b, reclaim=True)
+    if sound is not None:
+        if width != 32 or opts["av_rows"] or not serial:
+            raise ValueError("Use --serial, whole blocks and --drop av_rows")
+        sound.attach(g)
+    if preflight:
+        if width != 16 or g.pixels is None:
+            raise ValueError("Preflight requires a fused split renderer")
+        warm_decoder(b, g)
+    if resident:
+        from .resident import prime
+
+        prime(g, b)
+    else:
+        g.prime(b, reclaim=True)
     return g
 
 
@@ -123,14 +182,14 @@ def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None):
     return (
         f.take(b),
         y,
-        dict(
-            ms=1000 * (end - t),
-            front=1000 * (t1 - t),
-            back=1000 * (end - t1),
-            prefix_bytes=kv,
-            stages=b.last_stage_ms,
-            front_stages=front_stages,
-        ),
+        {
+            "ms": 1000 * (end - t),
+            "front": 1000 * (t1 - t),
+            "back": 1000 * (end - t1),
+            "prefix_bytes": kv,
+            "stages": b.last_stage_ms,
+            "front_stages": front_stages,
+        },
     )
 
 
@@ -145,16 +204,19 @@ def pose(b, who, seed, calibrated=False):
     with b.modules.video_decoder.conv_norm_out.register_forward_hook(cal.observe):
         h, initial = open_portrait(b, who, seed, include_heldout=True)
     display = calibrate_exposure(who, initial, b.device, joint=True)
-    style = dict(gain=1.0, appearance=cal.anchor.hook("balance"), exposure=display)
+    style = {"gain": 1.0, "appearance": cal.anchor.hook("balance"), "exposure": display}
     return h, initial, style
 
 
 def main(a):
     modes = a.modes.split(",")
     portraits = a.portraits.split(",")
-    if len(set(modes)) != len(modes) or not set(modes) <= set(
-        ["native", "whole", "split", "fast"]
-    ):
+    if len(set(modes)) != len(modes) or not set(modes) <= {
+        "native",
+        "whole",
+        "split",
+        "fast",
+    }:
         raise ValueError("unknown arm")
     if a.blocks <= 0 or len(set(portraits)) != len(portraits):
         raise ValueError("Invalid sample definition")
@@ -162,8 +224,11 @@ def main(a):
         raise ValueError("Lookahead change requires split rendering")
     if a.calibrated and (not a.trim or modes != ["fast"]):
         raise ValueError("Use calibrated trimmed graphs only")
-    x = waveform(a.blocks)
-    f.write("protocol.json", dict(**vars(a), pcm=f.hasharr(x)))
+    x = signal(a.blocks, a.mixed)
+    f.write(
+        "protocol.json",
+        dict(**vars(a), pcm=f.hasharr(x), width=f.WIDTH, height=f.HEIGHT),
+    )
     b = f.start()
     shuf = random.Random(206)
     exact = 0
@@ -185,8 +250,23 @@ def main(a):
             b._warm_history_shapes()
             b.prompt_cache.freeze()
             f.put(b, warm)
+        sound = None
+        if a.reuse:
+            from .sound import SoundReuse
+
+            if modes != ["whole"] or a.steps != 4:
+                raise ValueError("Expected a four-step whole-block run")
+            sound = SoundReuse(a.reuse, a.until, a.from_layer)
         g = (
-            engine(b, a.drop, 32 if "whole" in modes else 16, serial=a.serial)
+            engine(
+                b,
+                a.drop,
+                32 if "whole" in modes else 16,
+                serial=a.serial,
+                sound=sound,
+                preflight=a.preflight,
+                resident=a.resident,
+            )
             if {"fast", "whole"}.intersection(modes)
             else None
         )
@@ -217,7 +297,7 @@ def main(a):
                 style = Renderer(b, engine=g, trim=True, **style)
             f.append(
                 "guards.jsonl",
-                dict(portrait=who, seed=seed, initial=f.hasharr(initial)),
+                {"portrait": who, "seed": seed, "initial": f.hasharr(initial)},
             )
             if a.save:
                 np.save(f.ROOT / (who + ".npy"), initial, allow_pickle=False)
@@ -276,23 +356,24 @@ def main(a):
         thermal.verify(before, thermal.sample())
         f.write(
             "complete.json",
-            dict(
-                prefix=g.workspace.counts if a.defer else {},
-                samples=samples,
-                exact=exact,
-                peak=torch.cuda.max_memory_allocated(),
-                reserved=torch.cuda.max_memory_reserved(),
-                replay=g.replays if g else 0,
-                eager=g.eager if g else 0,
-                stats=g.stats() if g else {},
-                thermal=thermal.sample(),
-            ),
+            {
+                "prefix": g.workspace.counts if a.defer else {},
+                "samples": samples,
+                "exact": exact,
+                "peak": torch.cuda.max_memory_allocated(),
+                "reserved": torch.cuda.max_memory_reserved(),
+                "replay": g.replays if g else 0,
+                "eager": g.eager if g else 0,
+                "stats": g.stats() if g else {},
+                "thermal": thermal.sample(),
+            },
         )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--steps", type=int, default=4, choices=(2, 4))
+    p.add_argument("--mixed", action="store_true")
     p.add_argument("--blocks", type=int, default=4)
     p.add_argument("--portraits", default="call02")
     p.add_argument("--seed", type=int, default=921401)
@@ -300,6 +381,8 @@ if __name__ == "__main__":
     p.add_argument("--modes", default="native,split,fast")
     p.add_argument("--cool", type=float, default=0.0)
     p.add_argument("--save", action="store_true")
+    p.add_argument("--preflight", action="store_true")
+    p.add_argument("--resident", action="store_true")
     p.add_argument("--serial", action="store_true")
     p.add_argument("--stock-cache", action="store_true")
     p.add_argument("--defer", action="store_true")
@@ -307,4 +390,10 @@ if __name__ == "__main__":
     p.add_argument("--calibrated", action="store_true")
     p.add_argument("--bare", action="store_true")
     p.add_argument("--look", type=int, choices=(0, 3, 7), default=7)
+    p.add_argument(
+        "--reuse",
+        choices=("capture", "first", "middle", "initial", "alternating", "late"),
+    )
+    p.add_argument("--until", type=int, default=48)
+    p.add_argument("--from-layer", type=int, default=0)
     main(p.parse_args())

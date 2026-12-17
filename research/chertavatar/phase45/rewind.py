@@ -83,21 +83,23 @@ def measure(b, h, g, lead, correct, stale, interrupt, alternate):
     if not np.array_equal(graph.render(correct, 3, None), truth):
         raise ValueError("Read-after-overwrite mismatch")
     compare(graph.cursor.state, target)
-    return dict(
-        front=front_cost,
-        repair=cost,
-        cancel_ms=partial,
-        alternate=alternate,
-        cut_step=interrupt,
-        prefix=f.hasharr(front),
-        suffix=f.hasharr(repaired),
-        stale=f.hasharr(generated),
-        state=digest(end),
-    )
+    return {
+        "front": front_cost,
+        "repair": cost,
+        "cancel_ms": partial,
+        "alternate": alternate,
+        "cut_step": interrupt,
+        "prefix": f.hasharr(front),
+        "suffix": f.hasharr(repaired),
+        "stale": f.hasharr(generated),
+        "state": digest(end),
+    }
 
 
 def main():
     a = argparse.ArgumentParser()
+    a.add_argument("--preflight", action="store_true")
+    a.add_argument("--resident", action="store_true")
     a.add_argument("--serial", action="store_true")
     a.add_argument("--defer", action="store_true")
     a.add_argument("--drop", nargs="*", default=[])
@@ -113,7 +115,14 @@ def main():
     n = 0
     with torch.inference_mode(), f.sampler(b, args.steps):
         open_portrait(b, "call02", args.seed)
-        g = engine(b, args.drop, 16, serial=args.serial)
+        g = engine(
+            b,
+            args.drop,
+            16,
+            serial=args.serial,
+            preflight=args.preflight,
+            resident=args.resident,
+        )
         if args.defer:
             install(g)
         quiet = np.zeros(23 * f.FS, dtype=np.int16)
