@@ -400,3 +400,19 @@ class CleanReplay(unittest.TestCase):
         self.assertEqual(playback(x)[10], 100)
         x[9] = 0
         self.assertEqual(counts(x, 100)["display_black_ticks"], 2)
+
+    def test_only_earlier_data_fit_probe(self):
+        from phase45.ocular import fit, taps
+
+        rng = np.random.default_rng(456)
+        x = rng.standard_normal((40, 6))
+        y = x[:, 1] - x[:, 4]
+        ok = np.ones(len(y), bool)
+        w, b = fit(x, y, ok, 27)
+        x[27:] += 20
+        y[27:] -= 12
+        other, later = fit(x, y, ok, 27)
+        np.testing.assert_array_equal(w, other)
+        self.assertEqual(b, later)
+        box = (250, 135, 72)
+        self.assertTrue(set(taps(box, False)).isdisjoint(taps(box, True)))
