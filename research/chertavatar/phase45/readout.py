@@ -21,7 +21,7 @@ from phase4.deferred import install
 from phase4.harmonic import mask
 
 from .baseline import digest, engine, pose, solver
-from .motion import RULES, vary
+from .motion import RULES, vary, opening
 from .sequence import signal
 
 
@@ -34,11 +34,16 @@ class Single(Renderer):
             raise ValueError("Unknown motion rule")
         self.mask = torch.as_tensor(mask(location(portrait))[..., 0], device=b.device)
         self.name = name
+        self.initial = None
 
     def decode_window(self, decoder, z, start, end, *args, **kw):
         if (start, end) not in ((0, 16), (0, 32), (16, 32)):
             raise ValueError("Wrong clock")
-        revised = vary(z, start, self.mask, self.name)
+        if RULES[self.name][0] in ("anchor", "swing") and self.initial is None:
+            if start != 0:
+                raise ValueError("Expected a cold opening")
+            self.initial = opening(z)
+        revised = vary(z, start, self.mask, self.name, self.initial)
         return super().decode_window(decoder, revised, start, end, *args, **kw)
 
 
@@ -57,9 +62,13 @@ class Tap(Renderer):
         gen = kw["generator"]
         initial = gen.get_state().clone()
         old = z.clone()
+        if self.initial is None:
+            if start != 0:
+                raise ValueError("Missing first prefix")
+            self.initial = opening(z)
         native = super().decode_window
         for arm in [*self.order, "plain"]:
-            y = vary(z, start, self.mask, arm)
+            y = vary(z, start, self.mask, arm, self.initial)
             (image,) = native(decoder, y, start, end, *args, **kw)
             if (
                 image.shape[0] < 32
@@ -131,6 +140,7 @@ def main():
             r = Tap(b, engine=g, trim=False)
             r.mask = torch.as_tensor(mask(location(who))[..., 0], device=b.device)
             r.order = list(a.arms)
+            r.initial = None
             for i in range(a.blocks):
                 pairs = []
                 for j in [0, 16]:

@@ -32,6 +32,14 @@ RULES = {
     "neg15": ("pair", -0.15, False),
     "driftaway": ("trend", 0.15, True),
     "driftneg": ("trend", -0.15, False),
+    "anchor20": ("anchor", 0.20, False),
+    "anchor40": ("anchor", 0.40, False),
+    "anchorneg": ("anchor", -0.30, False),
+    "anchoraway": ("anchor", 0.30, True),
+    "swing20": ("swing", 0.20, False),
+    "swing40": ("swing", 0.40, False),
+    "swingneg": ("swing", -0.30, False),
+    "swingaway": ("swing", 0.30, True),
 }
 
 
@@ -55,7 +63,31 @@ def residual(x, kind):
     return out
 
 
-def vary(z, start, weight, arm):
+def opening(z):
+    """Freeze the four committed codes before the first replaceable packet."""
+    if tuple(z.shape) != (1, 128, 8, 12, 16):
+        raise ValueError("Unexpected opening")
+    return z[0, :, :4].float().mean(1).clone()
+
+
+def posture(frame, initial, weight, kind):
+    """Remove the weighted per-channel spatial mean of the pose residual.
+
+    A 'swing' is only the pair's displacement away from the starting pose.
+    Within-pair differences pass through unchanged, before BF16 rounding.
+    """
+    if kind not in ("anchor", "swing") or initial is None:
+        raise ValueError("Missing posture or invalid mode")
+    if len(frame) not in (6, 8) or frame.shape[1:] != initial.shape:
+        raise ValueError("Unexpected pose geometry")
+    value = frame - initial
+    if kind == "swing":
+        value = value - residual(value, "pair")
+    offset = (value * weight).sum((-2, -1))[..., None, None]
+    return value - offset / weight.sum()
+
+
+def vary(z, start, weight, arm, initial=None):
     if (
         tuple(z.shape) != (1, 128, 8, 12, 16)
         or tuple(weight.shape) != (12, 16)
@@ -70,6 +102,9 @@ def vary(z, start, weight, arm):
     n = 6 if start == 0 else 8
     out = z.clone()
     frame = z[0, :, :n].transpose(0, 1).float()
-    extra = residual(frame, kind)
+    if kind in ("anchor", "swing"):
+        extra = posture(frame, initial, weight, kind)
+    else:
+        extra = residual(frame, kind)
     out[0, :, :n].copy_((frame + (weight * gain) * extra).transpose(0, 1))
     return out
