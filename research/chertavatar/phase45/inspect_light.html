@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>ChertAvatar / 30-minute exposure check</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f5f4;--soft:#b7c1c5;--a:#ffb68d;--b:#91dfc2;--line:#333a3c}
+*{box-sizing:border-box}body{background:#101315;color:var(--ink);margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1072px;margin:auto;padding:20px 24px 56px}
+header,.row,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:22px}
+header strong{letter-spacing:-.75px;font-size:21px}
+.eyebrow,time,output,.tick{font:600 12px/1.4 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.45px}
+.eyebrow{color:var(--b);letter-spacing:1.4px}h1{font-size:clamp(24px,3.6vw,42px);line-height:1.12;letter-spacing:-.04em;margin:0}
+h2{font-size:19px;line-height:1.32;margin:0 0 5px}
+p{margin:10px 0 16px;max-width:86ch;color:var(--soft);font-size:15px}
+nav{justify-content:start;gap:16px}
+a{color:var(--b);text-underline-offset:4px}nav a{font-size:14px}
+select,button{font:inherit;font-size:14px;font-weight:500;min-height:40px;border-radius:8px;border:1px solid #465054;background:#1a1f22;padding:7px 12px;color:var(--ink);cursor:pointer;max-width:100%}
+button:disabled{opacity:.4;cursor:default}button:enabled:hover,select:hover{background:#283135}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}#chooser{min-width:min(268px,100%)}.tools{gap:7px;justify-content:start}.section{margin-top:20px;border-top:1px solid var(--line);padding-top:17px}
+.comparison{background:#1b2023;border-radius:12px;overflow:hidden}
+.marks{display:grid;grid-template-columns:1fr 1fr;text-align:center}.marks>div{padding:8px 5px}
+.marks div+div{border-left:1px solid #464e51}.marks em{font-style:normal;font-weight:600;font-size:14px}
+.marks>div:first-child{color:var(--a)}.marks>div:nth-child(2){color:var(--b)}.marks small{display:block;font-size:13px;color:var(--soft)}
+img{display:block;width:100%;height:auto}.comparison img{aspect-ratio:8/3;object-fit:contain;background:#08090a}
+.timebar{padding:9px 1px;gap:6px}.tick,.controls{color:var(--soft)}time{font-size:16px}#flag{font-size:14px;font-weight:500}
+canvas{width:100%;height:126px;display:block;touch-action:pan-y;cursor:crosshair}
+.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;padding-top:2px}
+input{width:100%;accent-color:var(--b);height:20px;margin:4px 0 0;cursor:pointer}
+.warning{color:var(--a)}.summary{display:flex;gap:10px 25px;flex-wrap:wrap;font-size:14px}
+.summary span{font-variant-numeric:tabular-nums}
+details{margin:18px 0 22px}summary{cursor:pointer;color:var(--soft);font-size:14px}details img{margin-top:10px;background:white}
+@media(max-width:640px){main{padding:14px 13px 46px}header{margin-bottom:18px}.row{gap:10px}.marks small{font-size:11px}.marks em{font-size:13px}p{font-size:14px}.summary{gap:3px 12px}.timebar{justify-content:start}#chooser{width:100%}.tick{font-size:11px}.tools{gap:6px}button{padding:7px 10px}#flag{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><strong>ChertAvatar</strong><span class="eyebrow">PHASE 4.5 &nbsp; / &nbsp; PRIVATE REVIEW</span></header>
+<div class="row"><h1>Half an hour, side by side</h1>
+<nav><a href="review03/index.html">Blind motion review ↗</a><a href="#render">Render timing ↓</a></nav></div>
+<p>The same portrait, speech and random seed run for 30 minutes. The right side nudges large lighting shifts back toward the opening shot. Watch for shifts in color and posture as well as dark frames.</p>
+<div class="row"><select id="chooser" aria-label="Portrait, rendering mode and random seed"></select>
+<div class="tools"><button id="min">Darkest original</button><button id="bad">Darkest guard</button><button id="jump">Largest guard jump</button></div></div>
+<div class="row timebar"><div class="tools"><button id="prev" aria-label="Previous sample">←</button><time id="clock"></time><button id="next" aria-label="Next sample">→</button><span class="tick" id="idx"></span></div><span id="flag" aria-live="polite"></span></div>
+<div class="comparison">
+<div class="marks"><div><em>Original</em><small id="left"></small></div><div><em>With guard</em><small id="right"></small></div></div>
+<a id="large" title="Inspect this pair at full size" target="_blank" rel="noopener"><img id="still" width="1024" height="384" alt="Original on left, guarded version on right, same instant"></a>
+</div>
+<input type="range" min="0" max="45023" step="1" id="when" aria-label="Nearest stored comparison time">
+<div class="scale"><span>0 min</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 min</span></div>
+<section class="section">
+<div class="row"><h2>Time below half brightness</h2>
+<div class="summary"><span id="base" style="color:var(--a)"></span><span id="guard" style="color:var(--b)"></span></div></div>
+<canvas id="graph" aria-label="Minimum brightness in successive blocks. Orange shows the original and green shows the guard."></canvas>
+<p id="stats"></p>
+<details><summary>How to read these samples</summary>
+<p>The plot shows the minimum across the 32 model ticks in each block, relative to the original’s first 32-second median. The dotted line marks 50%. Counts use all 45,024 source ticks per run. The same 32 seconds of audio repeat without resetting the video history. A shorter dark interval alone does not establish a better face.</p>
+<p>Choose the plot or use the arrows to inspect synchronized stills every minute and around each run’s darkest moment and largest adjacent change. The selected image can be up to four ticks (160 ms) from an extreme because the study retained sparse samples. Click either image to see the pair at full size.</p>
+</details></section>
+<section class="section" id="render"><h2>How fast can we render the same frames?</h2>
+<p>Each comparison holds all four steps fixed and checks every output and ending state. The clocks here end at RGB readback on one H100. They exclude speech, transport and phone playback.</p>
+<a href="proof/speed.svg"><img src="proof/speed.svg" loading="lazy" alt="Matched whole and split rendering times at 512 by 384"></a>
+<details><summary>Offline audio alignment experiment</summary><a href="proof/alignment.svg"><img src="proof/alignment.svg" loading="lazy" alt="Offline sound allocation correction"></a></details>
+</section>
+</main>
+<script src="light_gallery/data.js"></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), sel=el('chooser');
+let run, cursor=0;
+const stamp=t=>{const s=(t+1)/25;return Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0')};
+cases.forEach((c,i)=>{const user=c.person.slice(-2),mode=c.mode==='fast'?'Split':'Whole';
+ sel.add(new Option('Portrait '+user+' · '+mode+' · Seed '+c.seed,i))});
+function trace(){
+ const c=el('graph'),box=c.getBoundingClientRect(),w=box.width,h=box.height,p=window.devicePixelRatio||1;
+ c.width=Math.round(w*p);c.height=Math.round(h*p);
+ const pen=c.getContext('2d');pen.scale(p,p);
+ const high=Math.max(140,...run.trace.flat()); const y=v=>h-3-(h-11)*v/high;
+ for (const v of [50,100]){pen.strokeStyle=v===50?'#85969c':'#344247';pen.setLineDash(v===50?[4,5]:[]);pen.beginPath();pen.moveTo(0,y(v));pen.lineTo(w,y(v));pen.stroke()}
+ pen.setLineDash([]);
+ run.trace.forEach((v,k)=>{
+  pen.strokeStyle=k?'#91dfc2':'#ffb68d';pen.lineWidth=1.35;pen.beginPath();
+  v.forEach((a,i)=>pen.lineTo(w*(i+.5)/v.length,y(a)));pen.stroke()});
+ const pos=run.slides[cursor].tick/45024*w;
+ pen.strokeStyle='#fff';pen.lineWidth=1;pen.beginPath();pen.moveTo(pos,3);pen.lineTo(pos,h-1);pen.stroke();
+}
+function show(k){
+ cursor=Math.max(0,Math.min(k,run.slides.length-1));
+ const s=run.slides[cursor], t=stamp(s.tick);
+ el('clock').textContent=t;
+ el('when').value=s.tick;el('when').setAttribute('aria-valuetext',t);
+ el('idx').textContent=(cursor+1)+' / '+run.slides.length;
+ el('prev').disabled=!cursor;el('next').disabled=cursor===run.slides.length-1;
+ el('flag').textContent=s.reason.length?'Near '+s.reason.join(' · ').toLowerCase():'';
+ ['left','right'].forEach((id,i)=>el(id).textContent=s.percent[i]+'% of starting brightness');
+ el('still').src=el('large').href='light_gallery/'+s.image;
+ trace()
+}
+function extreme(reason){show(run.slides.findIndex(s=>s.reason.includes(reason)))}
+function select(){
+ run=cases[+sel.value];
+ ['base','guard'].forEach((id,k)=>el(id).textContent=(k?'With guard  ':'Original  ')+run.dark[k].toFixed(2)+' s');
+ el('stats').textContent='Below 10% brightness for '+run.black[0].toFixed(2)+' s originally and '+run.black[1].toFixed(2)+' s with the guard. The dotted line marks half brightness.';
+ extreme('Original minimum')
+}
+const seek=t=>show(run.slides.reduce((a,m,i,v)=>Math.abs(m.tick-t)<Math.abs(v[a].tick-t)?i:a,0));
+sel.onchange=select;
+el('prev').onclick=()=>show(cursor-1);el('next').onclick=()=>show(cursor+1);
+el('min').onclick=()=>extreme('Original minimum');el('bad').onclick=()=>extreme('Guard minimum');el('jump').onclick=()=>extreme('Guard jump');
+el('when').oninput=e=>seek(+e.target.value);
+el('graph').onclick=e=>seek(e.offsetX/e.currentTarget.clientWidth*45024);
+document.addEventListener('keydown',e=>{
+ if(e.target===sel||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();show(cursor+(e.key==='ArrowRight'?1:-1))
+});
+window.addEventListener('resize',trace); select()
+</script></body></html>

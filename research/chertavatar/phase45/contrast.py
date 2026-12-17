@@ -261,6 +261,18 @@ def visible(root, out):
     gate(root, out, "visibility", "vprobe", "vplain", "rhythmvis", ("vold", "vbothold"))
 
 
+def posture(root, out):
+    gate(
+        root,
+        out,
+        "posture",
+        "sway",
+        "rplain",
+        "rhythmsway",
+        ("ranchoraway", "ranchorneg", "rswingaway", "rswingneg"),
+    )
+
+
 def forecast(root, out):
     i = list(states(root, {"timedev": "timedev:plain", "check": "visor:plain"}))
     if i[1]["state"] != 48 or i[1]["rgb"] != 48:
@@ -346,7 +358,9 @@ def main():
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument(
-        "which", choices=["cue", "matrix", "visible", "forecast", "sound"], nargs="+"
+        "which",
+        choices=["cue", "matrix", "visible", "posture", "forecast", "sound"],
+        nargs="+",
     )
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -355,6 +369,7 @@ def main():
             "cue": cue,
             "matrix": matrix,
             "visible": visible,
+            "posture": posture,
             "forecast": forecast,
             "sound": sound,
         }[label](args.root, args.out)
