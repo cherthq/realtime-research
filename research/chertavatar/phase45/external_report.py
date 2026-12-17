@@ -1,0 +1,170 @@
+"""Report matched diagnostics on the separate public-input roster."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .external import METHODS
+from .external_read import read
+from .intervals import bootstrap, rnd
+
+
+def table(root, job):
+    src = root / job
+    conf = json.loads((src / "protocol.json").read_text())
+    method = conf["method"]
+    split = METHODS[method][1] == "fast"
+    allrows = list(map(json.loads, (src / "cases.jsonl").read_text().splitlines()))
+    groups = list(read(src))
+    if len(groups) != len(allrows):
+        raise ValueError("Invalid renderer panel")
+    traces = {}
+    for report, (_, item, rows) in zip(allrows, groups, strict=True):
+        key = item["key"]
+        if report["method"] != method or any(
+            item[k] != report[k] for k in ("pcm", "image", "frames", "key")
+        ):
+            raise ValueError("Unrelated run")
+        wall = np.array([r["ms"] for r in rows])
+        half = np.array([[r["front"], r["back"]] for r in rows])
+        if not np.allclose(wall, half.sum(axis=1), atol=0.002) or not np.all(
+            np.isfinite(half)
+        ):
+            raise ValueError("Invalid clock")
+        if (
+            sum(r["count"] for r in rows) != item["frames"]
+            or sum(r["actions"] for r in rows) != report["actions"]
+        ):
+            raise ValueError("Lost observations")
+        report["late"] = int((half > 640).sum()) if split else int((wall > 1280).sum())
+        report["packets"] = len(rows) * (2 if split else 1)
+        report["p95"] = np.quantile(wall, 0.95)
+        report["first_p95"] = np.quantile(half[:, 0], 0.95)
+        report["start_block"] = next(
+            (i for i, r in enumerate(rows) if r["actions"]), len(rows)
+        )
+        traces[key] = [(r["sha"], r["state"]) for r in rows]
+    frame = pd.DataFrame(allrows).set_index("key")
+    for code, kind in (("geom", "geometry"), ("iqa", "iqa")):
+        folder = root / (code + job)
+        meta = json.loads((folder / "complete.json").read_text())
+        scores = pd.read_csv(folder / "cases.csv", dtype={"key": str}).set_index("key")
+        if not scores.index.equals(frame.index) or meta != {
+            "job": job,
+            "cases": len(frame),
+            "measure": kind,
+        }:
+            raise ValueError("Unmatched evaluation")
+        if kind == "geometry":
+            if not scores.frames.equals(frame.frames):
+                raise ValueError("Wrong duration")
+            scores = scores.drop(columns="frames")
+        frame = frame.join(scores)
+    return frame, traces
+
+
+def paired(frames):
+    for method, row in frames.items():
+        if method == "whole":
+            continue
+        name = "split" if method in {"few", "guard"} else "whole"
+        if name not in frames:
+            continue
+        ref = frames[name]
+        for field in (
+            "ms",
+            "p95",
+            "late",
+            "first_p95",
+            "musiq",
+            "coverage",
+            "correlation",
+            "contrast",
+            "lid",
+            "dark_ticks",
+            "jump_ticks",
+            "frozen",
+            "lag_ms",
+        ):
+            both = pd.concat([ref[field], row[field]], axis=1).dropna()
+            if len(both) < 2:
+                continue
+            a, b = both.to_numpy().T
+            estimate, lo, hi = bootstrap((b - a)[:, None])
+            yield dict(
+                control=name,
+                trial=method,
+                metric=field,
+                cases=len(both),
+                baseline=rnd(np.median(a)),
+                candidate=rnd(np.median(b)),
+                difference=rnd(estimate[0]),
+                lower=rnd(lo[0]),
+                upper=rnd(hi[0]),
+            )
+
+
+def audit(root, jobs, pilot=False):
+    frames = {}
+    views = {}
+    for name in jobs:
+        data, traces = table(root, name)
+        method = data.method.iloc[0]
+        if method in frames or len(data) != (1 if pilot else 20):
+            raise ValueError("Missing or repeated scope")
+        if frames:
+            columns = [
+                "image",
+                "pcm",
+                "frames",
+                "seed",
+                "blocks",
+                "clips",
+                "n",
+                "ticks",
+            ]
+            if not data[columns].equals(next(iter(frames.values()))[columns]):
+                raise ValueError("Non-identical inputs")
+        frames[method] = data
+        views[method] = traces
+    if not pilot and "whole" not in frames:
+        raise ValueError("No full-resolution temporal reference")
+    if "guard" in frames and "split" in frames:
+        for key, item in frames["guard"].iterrows():
+            n = item["start_block"]
+            if views["guard"][key][:n] != views["split"][key][:n]:
+                raise ValueError("Divergence before first action")
+    return {k: v.drop(columns=["image", "pcm"]) for k, v in frames.items()}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("dest", type=Path)
+    parser.add_argument("jobs", nargs="+")
+    parser.add_argument("--pilot", action="store_true")
+    a = parser.parse_args()
+    frames = audit(a.root, a.jobs, a.pilot)
+    d = pd.concat(frames.values())
+    print(
+        d.groupby("method")[["frames", "late", "dark_ticks", "clips", "seen", "clear"]]
+        .sum()
+        .to_string()
+    )
+    out = d.groupby("method")[
+        ["ms", "musiq", "coverage", "contrast", "correlation", "lag_ms"]
+    ]
+    print(out.median().round(3).to_string())
+    if not a.pilot:
+        a.dest.mkdir(exist_ok=True, parents=True)
+        d.round(7).to_csv(a.dest / "external_cases.csv", lineterminator="\n")
+        pd.DataFrame(paired(frames)).to_csv(
+            a.dest / "external_pairs.csv", index=False, lineterminator="\n"
+        )
+
+
+if __name__ == "__main__":
+    main()
