@@ -40,18 +40,25 @@ def transfer(src, alt, cell, axes):
     return out.to(src.dtype)
 
 
-def scan(root, records, axes, dtype, device):
+def scan(root, records, axes, dtype, device, *, states=None):
     """Diagnostic only. Do not use observed density or darkness as a signal."""
     import torch
     from .boundary import load
 
     if len(records) != 1407 or dtype not in (torch.float32, torch.bfloat16):
         raise ValueError("Need the complete study")
+    if states is not None and (
+        states.dtype != torch.uint8
+        or states.device.type != "cpu"
+        or states.ndim != 2
+        or len(states) != len(records)
+    ):
+        raise ValueError("Malformed pre-block RNG")
     g = torch.Generator(device=device)
     outputs = []
     first = np.median([v["light"] for v in records[:25]])
     for i, info in enumerate(records):
-        rng = load(root, i, info)["rng"]
+        rng = load(root, i, info)["rng"] if states is None else states[i]
         g.set_state(rng)
         q = torch.randn(1, 2304, 128, generator=g, device=device, dtype=dtype)
         x = q[0, -768:].float().reshape(4, 192, 128).mean(1) * np.sqrt(192)

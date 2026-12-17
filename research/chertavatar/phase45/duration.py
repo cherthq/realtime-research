@@ -27,6 +27,11 @@ def main():
     p.add_argument("--style", action="store_true")
     p.add_argument("--lowmem", action="store_true")
     p.add_argument("--boundaries", action="store_true")
+    p.add_argument(
+        "--record-rng",
+        action="store_true",
+        help="Retain private pre-block generator states for the offline risk test",
+    )
     p.add_argument("--match")
     p.add_argument("--guard", choices=[*RULES, *EXTRA], default="plain")
     p.add_argument("--cool", type=float, default=0.23)
@@ -90,8 +95,11 @@ def main():
         unique = set()
         last_frame = None
         frozen = 0
+        random_states = []
         for i in range(n):
             extra = {}
+            if a.record_rng:
+                random_states.append(state[2].detach().cpu().clone())
             if a.boundaries:
                 from .boundary import save
 
@@ -162,10 +170,14 @@ def main():
             if a.cool:
                 time.sleep(a.cool)
         thermal.verify(before, thermal.sample())
+        if random_states:
+            rng = torch.stack(random_states).numpy()
+            np.save(f.ROOT / "states.npy", rng, allow_pickle=False)
         f.write(
             "complete.json",
             {
                 "samples": n,
+                "recorded": f.hasharr(rng) if random_states else None,
                 "ticks": n * 32,
                 "unique": len(unique),
                 "selected": emitted,
