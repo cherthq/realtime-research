@@ -313,7 +313,11 @@ def main(a):
         torch.cuda.reset_peak_memory_stats()
         for who in portraits:
             seed = a.seed + int(who[-2:]) - 1
+            if a.open_rest:
+                time.sleep(a.open_rest)
             h, initial, style = pose(b, who, seed, a.calibrated)
+            if a.open_rest:
+                time.sleep(a.open_rest)
             if style is not None:
                 style = Renderer(b, engine=g, trim=True, **style)
             if a.motion:
@@ -405,6 +409,7 @@ if __name__ == "__main__":
     p.add_argument("--drop", nargs="*", default=[])
     p.add_argument("--modes", default="native,split,fast")
     p.add_argument("--cool", type=float, default=0.0)
+    p.add_argument("--open-rest", type=float, default=0.0)
     p.add_argument("--save", action="store_true")
     p.add_argument("--preflight", action="store_true")
     p.add_argument("--resident", action="store_true")
