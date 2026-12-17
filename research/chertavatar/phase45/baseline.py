@@ -63,6 +63,7 @@ def engine(
     sound=None,
     preflight=False,
     resident=False,
+    host_cues=None,
 ):
     opts = {
         "rotate": True,
@@ -98,7 +99,13 @@ def engine(
         if width != 16 or g.pixels is None:
             raise ValueError("Preflight requires a fused split renderer")
         warm_decoder(b, g)
-    if resident:
+    if host_cues:
+        if resident:
+            raise ValueError("Select exactly one bank")
+        from .pipeline import prime as pipeline_prime
+
+        pipeline_prime(g, b, host_cues)
+    elif resident:
         from .resident import prime
 
         prime(g, b)
@@ -270,6 +277,7 @@ def main(a):
                 sound=sound,
                 preflight=a.preflight,
                 resident=a.resident,
+                host_cues=getattr(a, "host_cues", None),
             )
             if {"fast", "whole"}.intersection(modes)
             else None
@@ -391,6 +399,7 @@ if __name__ == "__main__":
     p.add_argument("--save", action="store_true")
     p.add_argument("--preflight", action="store_true")
     p.add_argument("--resident", action="store_true")
+    p.add_argument("--host-cues", choices=("warm", "cold", "serial"))
     p.add_argument("--serial", action="store_true")
     p.add_argument("--stock-cache", action="store_true")
     p.add_argument("--defer", action="store_true")

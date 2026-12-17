@@ -33,3 +33,15 @@ Second, a [prompt that changes attention near the eyes](profiles.py) can produce
 ## What can transfer
 
 The separated memory pools, fixed-schedule checks, commitment boundaries and receipt checks apply at the worker interface. The hidden features, shapes, thresholds and prompt projections are particular to this pipeline. All four-step measurements use the existing weights. The two-step adapter is a separate control. No diffusion distillation, new training set or external submission is part of this study.
+
+## Testing a third caching strategy
+
+On the extra 20-block memory check, the full prompt bank took 747.3 ms per block at the median. Rebuilding profiles from one resident projection bank took 792.8 ms. Both produced identical video and state. A [second stream](https://docs.pytorch.org/docs/2.7/generated/torch.cuda.Stream.html) and [immutable pinned host memory](https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html) make it possible to transfer the later solver levels while level zero is already active. The asynchronous copy engine and the transformer compete for memory bandwidth. The experiment must measure elapsed time, peak GPU allocation and pinned CPU memory, including a cancellation that reuses the same graph addresses.
+
+Use the [pipeline](pipeline.py) in three modes in clean processes. Start with the original 20 inputs, fixed seed and settings as prefit01 and bank02.
+
+* Warm holds all three first-level projections on the GPU and stages the later three into a single set of slots during execution. This uses extra locked host RAM.
+* Serial stores the same tensors but orders the transfer before computing.
+* Cold streams all four levels. Test the cost of waiting for the first transfer.
+
+Compare with fully resident and rematerialized banks. Require all 20 hashes and state digests, no deadline failures, full in-place rewind and retry equivalence before any recommendation. Prefer the fastest verified bank that fits the desired operating mode. Report both memory domains and startup cost. A preemptible application cannot rely on memory shared between non-preemptible graphs. A warm-start advantage needs to repeat before any projection to production.

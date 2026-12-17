@@ -100,6 +100,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--preflight", action="store_true")
     a.add_argument("--resident", action="store_true")
+    a.add_argument("--host-cues", choices=("warm", "cold", "serial"))
     a.add_argument("--serial", action="store_true")
     a.add_argument("--defer", action="store_true")
     a.add_argument("--drop", nargs="*", default=[])
@@ -122,6 +123,7 @@ def main():
             serial=args.serial,
             preflight=args.preflight,
             resident=args.resident,
+            host_cues=args.host_cues,
         )
         if args.defer:
             install(g)
