@@ -79,7 +79,7 @@ def calibrate(root, out):
 def acoustic(root, out):
     d = confirmation.load(root, "wordsdev", DEVELOPMENT)
     save(out / "delay_lips.csv", confirmation.speech(d, DEVELOPMENT))
-    save(out / "delay_sync.csv", tables.alignment(root, ["syncdev"]))
+    save(out / "delay_sync.csv", tables.alignment(root, ["syncdev2"]))
     trials = report.methods(root, "timedev")
     trials.remove("tref")
     test = [("timing", "timedev", "tref", " ".join(trials), DEVELOPMENT)]

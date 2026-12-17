@@ -287,6 +287,30 @@ def confirm(root, out):
     save(out / "onsets.csv", c.by_recording(d))
     save(out / "lips_paired.csv", c.paired(d, tests))
     save(out / "pcm.csv", c.context(root / "mixctx", root / "mixsplit"))
+    scenarios = []
+    for label, n in [("mixdelivery01", 3), ("mixdelivery02", 2)]:
+        raw = pd.read_csv(root / (label + ".csv"))
+        for record in tables.delivery(raw, expected_cases=n):
+            scenarios.append({"replay": label, **record})
+    save(out / "delivery_repeat.csv", scenarios)
+
+
+def middle(root, out):
+    """Out-of-panel exploration of a 120 ms dispatch lookahead."""
+    from . import confirmation as c
+
+    trials = [("middle", "triple", "rplain", "rfixed rflow ronce", TRANSFER)]
+    save(out / "middle.csv", effects(root, trials))
+    d = c.load(root, "wordsthree")
+    save(out / "middle_lips.csv", c.paired(d, trials))
+    save(out / "middle_clock.csv", c.context(root / "mixthree", root / "mixsplit"))
+    sim = []
+    for name, n in [("mid1", 3), ("mid2", 2)]:
+        for rec in tables.delivery(
+            pd.read_csv(root / (name + ".csv")), expected_cases=n
+        ):
+            sim.append({"replay": name, **rec})
+    save(out / "middle_playout.csv", sim)
 
 
 def pictures(root, out):
@@ -315,7 +339,7 @@ def main():
     p.add_argument(
         "--panels",
         nargs="+",
-        choices=("screen", "motion", "mixed", "pictures"),
+        choices=("screen", "motion", "mixed", "pictures", "middle"),
         default=["screen"],
     )
     p.add_argument("--long", nargs="+")
@@ -329,6 +353,7 @@ def main():
             "motion": body_screen,
             "mixed": confirm,
             "pictures": pictures,
+            "middle": middle,
         }
         run[panel](args.root, args.output)
     if args.diagnostics:
