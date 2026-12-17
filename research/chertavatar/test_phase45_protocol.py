@@ -363,3 +363,40 @@ class Transport(unittest.TestCase):
         self.assertEqual(r._send_wait(item), 0)
         item.speech_samples = 0
         self.assertIsNone(r._send_wait(item))
+
+
+class CleanReplay(unittest.TestCase):
+    def test_component_swap(self):
+        import torch
+
+        from phase45.perturb import mix
+
+        x, y = (torch.arange(72).reshape(4, 6, 3).float() / 7, torch.ones(4, 6, 3))
+        for k, flag, direction in ((1, "dc", "ac"), (0, "static", "diff")):
+            s = mix(x, y, flag)
+            torch.testing.assert_close(s.mean(k), y.mean(k))
+            torch.testing.assert_close(s + mix(x, y, direction), x + y)
+        u = mix(x, y, "z2")
+        torch.testing.assert_close(u[2], y[2])
+        torch.testing.assert_close(u[[0, 1, 3]], x[[0, 1, 3]])
+        with self.assertRaises(ValueError):
+            mix(x[:1], y, "one")
+        with self.assertRaises(ValueError):
+            mix(x, y, "random")
+
+    def test_drop_and_calibration(self):
+        from phase45.validation import COHORT, counts, playback
+
+        self.assertEqual(len({x[0] for x in COHORT}), 10)
+        x = np.full(800, 100.0)
+        x[10] = 0
+        x[12:14] = 46
+        x[14] = 180
+        a = counts(x, 100)
+        self.assertEqual(a["dark_ticks"], 3)
+        self.assertEqual(a["display_dark_ticks"], 2)
+        self.assertEqual(a["display_black_ticks"], 0)
+        self.assertEqual(a["bright_ticks"], 1)
+        self.assertEqual(playback(x)[10], 100)
+        x[9] = 0
+        self.assertEqual(counts(x, 100)["display_black_ticks"], 2)
