@@ -141,6 +141,8 @@ def write(root, output, full, cuts):
         t.attrs["job"] = name
         plays.extend(playback.aggregate(src))
         rel.extend(paired(t, name))
+        if {"plan7", "slot7"} <= set(t["mode"]):
+            rel.extend(paired(t[t["mode"].isin(["plan7", "slot7"])], name, ref="plan7"))
         heard.extend(alignment(root, sync, t))
         if set(t["mode"]) & {"flow0", "free0"}:
             reads.extend(playback.refresh(src))

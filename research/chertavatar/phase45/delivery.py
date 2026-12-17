@@ -14,41 +14,34 @@ from phase4.shadow import replay
 from .intervals import write
 from .sender import attach
 from .turns import profiles
-
-
-def need(available, look, here, following, packet):
-    # Need to cover two adjacent visual packets. The next can render
-    # once both required PCM and the exclusive GPU owner are available.
-    if (
-        available < 16 + look
-        or look not in (0, 3, 7)
-        or min(here, following, packet) < 0
-    ):
-        raise ValueError("Incomplete two-packet timing")
-    after = max(0.0, 32 + look - available)
-    wait = after * 0.04 + packet if after > 0 else 0
-    # Allow 120 ms service jitter on the first render and 160 ms
-    # wire exposure on the second. An encode takes 25 ms per pair.
-    cover = max(here + 0.12, wait) + following + 0.025 + 0.16 - 0.64
-    return max(here + 0.12 + 0.025 + 0.04, cover)
+from .subslot import need, substitute
 
 
 def schedule(name, rates):
     def hook(r):
-        if name.startswith(("aware", "guard", "bound")):
+        slot = name in ("slot", "slotBound")
+        if name in ("inset", "partial80") or slot:
+            if r.look != 7:
+                raise ValueError("A partial opening requires the full lookahead")
+            if name == "inset":
+                r.max_listen = 8
+                return
+        if name.startswith(("aware", "guard", "bound", "partial")) or slot:
             from .sequence import FS
 
             clock = attach(
                 r, 0.16, 0.16, floor="recent", breaker=name.startswith("guard")
             )
-            per = int(name[5:]) / 1000
+            if name == "partial80":
+                r.max_listen = 8
+            per = 0.08 if name == "partial80" or slot else int(name[5:]) / 1000
             old = r._first_cost
 
             def estimate(edge, ordinary, listen=0):
                 base = old(edge, ordinary, listen)
                 source = r.worker.buffer
                 if not source.receiving or clock.at is None or clock.valid < 3:
-                    return base
+                    return float("inf") if listen else base
                 age = min(0.125, max(0.0, time.monotonic() - clock.at))
                 now_cost, next_cost = rates[
                     :: 1 if (edge.position // FS - 25) % 32 == 0 else -1
@@ -56,11 +49,27 @@ def schedule(name, rates):
                 return max(
                     base,
                     age
-                    + need(len(source.samples) / FS, r.look, now_cost, next_cost, per),
+                    + need(
+                        (len(source.samples) + listen * FS) / FS,
+                        r.look,
+                        now_cost,
+                        next_cost,
+                        per,
+                    ),
                 )
 
-            r._first_cost = estimate
-            if name.startswith("bound"):
+            if name != "slot":
+                r._first_cost = estimate
+            if slot:
+                original_plan = r._plan
+
+                def decide():
+                    return substitute(
+                        original_plan(), r, clock, rates, time.monotonic()
+                    )
+
+                r._plan = decide
+            if name.startswith("bound") or name == "partial80" or slot:
                 # A 120 ms extra delay only fits in the lead budget if a
                 # normal send takes <= 40 ms. A late completion cannot be
                 # undone. Revert to explicit credit for remaining sends.
@@ -74,6 +83,9 @@ def schedule(name, rates):
                     if dt > 0.160001 or (not item.speech_samples and dt > 0.040001):
                         r._send_wait = fallback
                         r._first_cost = old
+                        r.max_listen = 0
+                        if slot:
+                            r._plan = original_plan
                     return result
 
                 def fallback(item):
@@ -184,6 +196,10 @@ def main():
             "aware100",
             "guard80",
             "bound80",
+            "inset",
+            "partial80",
+            "slot",
+            "slotBound",
         ],
         default=["control", "gated", "deadline", "safe", "tight"],
     )

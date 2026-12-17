@@ -81,6 +81,7 @@ POLICY = {
     "base7": ("stream7", "control"),
     "base0": ("stream0", "control"),
     "plan7": ("stream7", "bound80"),
+    "slot7": ("stream7", "slotBound"),
     "plan0": ("stream0", "bound80"),
     "flow0": ("stream0", "bound80"),
     "free0": ("stream0", "control"),
