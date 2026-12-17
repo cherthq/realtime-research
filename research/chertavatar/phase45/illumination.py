@@ -2,14 +2,16 @@
 
 from .exposure import Guard, RULES, scale
 from .photometry import directions
+from .trigger import HOLDS, Timed
 
-EXTRA = ("luma", "tint", "luma_if", "tint_if", "turned")
-ARMS = ("plain", "weak", *EXTRA)
+LIGHT = ("luma", "tint", "luma_if", "tint_if", "turned")
+EXTRA = (*LIGHT, *HOLDS)
+ARMS = ("plain", "weak", *LIGHT)
 
 
 def setup(b, who, names):
     """The optional calibration occurs once before any graph is captured."""
-    if set(names).intersection(EXTRA):
+    if set(names).intersection(LIGHT):
         from .photometry import calibrate
 
         return calibrate(b, who)
@@ -20,7 +22,7 @@ def correct(prediction, source, basis, name):
     """Correct only an excess loss. Leave spatial differences unchanged in FP32."""
     import torch
 
-    if name not in EXTRA:
+    if name not in LIGHT:
         raise ValueError("Expected a calibrated intervention")
     x = prediction.float()
     if x.ndim != 3 or x.shape[1:] != (192, 128):
@@ -48,7 +50,7 @@ class Calibrated(Guard):
     """Reuses the cumulative counters and pre-block bounds of the DC trial."""
 
     def __init__(self, anchor, name, means):
-        if name not in EXTRA or means is None:
+        if name not in LIGHT or means is None:
             raise ValueError("Need a real calibration")
         super().__init__(anchor, "weak")
         self.name = name
@@ -65,4 +67,6 @@ class Calibrated(Guard):
 def construct(anchor, name, means):
     if name in RULES:
         return Guard(anchor, name)
+    if name in HOLDS:
+        return Timed(anchor, name)
     return Calibrated(anchor, name, means)

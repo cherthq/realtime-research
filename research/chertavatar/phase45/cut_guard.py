@@ -20,19 +20,30 @@ from .boundary import restore
 from .exposure import RULES, Guard
 from .probe import observe, order, reference
 from .rewind import measure
+from .trigger import Archive, HOLDS, Timed
 
 
 def bind(renderer, anchor, name, report):
     run = renderer.render
-    guard = Guard(anchor, name)
+    timed = name in HOLDS
+    guard = Timed(anchor, name) if timed else Guard(anchor, name)
+    if timed:
+        timers = Archive()
+        timers.remember(renderer.cursor, guard.remaining)
 
     def guarded(*args, **kwargs):
         current = renderer.cursor
         side = int(bool(len(current.pcm)))
         guard.reset(order(current.state[5][0]))
+        if timed:
+            guard.remaining = timers.at(current)
         with observe(True, guard, packet=side):
             y = run(*args, **kwargs)
-        report.append((side, guard.info()["actions"]))
+        counter = 0
+        if timed:
+            timers.remember(renderer.cursor, guard.remaining)
+            counter = int(guard.remaining.item())
+        report.append((side, guard.info()["actions"], counter))
         return y
 
     renderer.render = guarded
@@ -40,7 +51,7 @@ def bind(renderer, anchor, name, report):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("policy", choices=sorted(set(RULES) - {"plain"}))
+    p.add_argument("policy", choices=sorted((set(RULES) | set(HOLDS)) - {"plain"}))
     p.add_argument("--source", default="longraw4")
     p.add_argument("--host-cues", choices=("cold", "warm"))
     p.add_argument("--cool", type=float, default=1)
@@ -91,7 +102,7 @@ def main():
                 # They must match the final re-issued prefix and replacement.
                 if [q[0] for q in changes[:2]] != [0, 1] or changes[:2] != changes[-2:]:
                     raise ValueError("Controller state did not rewind")
-                count = sum(v for _, v in changes[:2])
+                count = sum(v for _, v, _ in changes[:2])
                 edited += int(count > 0)
                 hits += int(changes[1][1] > 0)
                 deadlines += int(max(event["front"], event["repair"]) > 640)
@@ -101,6 +112,8 @@ def main():
                         i=i,
                         actions=count,
                         suffix_actions=changes[1][1],
+                        front_counter=changes[0][2],
+                        suffix_counter=changes[1][2],
                         kind="restart" if j else "cancel",
                         **event,
                     ),
