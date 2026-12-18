@@ -111,6 +111,7 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("jobs", nargs="+")
+    ap.add_argument("--count-missing", action="store_true")
     a = ap.parse_args()
     rows = []
     seen = set()
@@ -130,9 +131,16 @@ def main():
                 raise ValueError("Wrong clock")
             if sound is None:
                 sound = rms(series(src, n // 32))
-            rows.append(dict(key=key, arm=arm, mirror=mirror, **score(t, sound)))
+            count = int(t["ok"][1:].sum())
+            if a.count_missing and count < 0.95 * n:
+                fields = dict(samples=n, usable=count)
+            else:
+                fields = score(t, sound)
+            rows.append(dict(key=key, arm=arm, mirror=mirror, **fields))
     with (ROOT / "behavior.csv").open("x", newline="") as fp:
-        w = csv.DictWriter(fp, fieldnames=list(rows[0]))
+        w = csv.DictWriter(
+            fp, fieldnames=list(dict.fromkeys(k for r in rows for k in r))
+        )
         w.writeheader()
         w.writerows(rows)
     (ROOT / "complete.json").write_text(json.dumps({"rows": len(rows)}))

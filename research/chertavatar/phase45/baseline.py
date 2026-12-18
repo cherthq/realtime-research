@@ -399,7 +399,7 @@ def main(a):
         )
 
 
-if __name__ == "__main__":
+def arguments():
     p = argparse.ArgumentParser()
     p.add_argument("--steps", type=int, default=4, choices=(2, 4))
     p.add_argument("--mixed", action="store_true")
@@ -428,4 +428,8 @@ if __name__ == "__main__":
     )
     p.add_argument("--until", type=int, default=48)
     p.add_argument("--from-layer", type=int, default=0)
-    main(p.parse_args())
+    return p
+
+
+if __name__ == "__main__":
+    main(arguments().parse_args())
