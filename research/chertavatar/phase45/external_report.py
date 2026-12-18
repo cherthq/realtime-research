@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .external import METHODS
+from .external import METHODS, SHIFTS
 from .external_read import read
 from .intervals import bootstrap, rnd
 
@@ -46,6 +46,8 @@ def table(root, job):
         report["start_block"] = next(
             (i for i, r in enumerate(rows) if r["actions"]), len(rows)
         )
+        if method in SHIFTS and any(r.get("shift") != SHIFTS[method] for r in rows):
+            raise ValueError("Unverified conditioning offset")
         traces[key] = [(r["sha"], r["state"]) for r in rows]
     frame = pd.DataFrame(allrows).set_index("key")
     for code, kind in (("geom", "geometry"), ("iqa", "iqa")):
@@ -147,6 +149,14 @@ def audit(root, jobs, pilot=False):
                     for a, b in zip(views[label][key], views["split"][key], strict=True)
                 ):
                     raise ValueError("Unmatched audio or RNG clock")
+        for method in SHIFTS.keys() & frames.keys():
+            for key, test in views[method].items():
+                ref = views["split"][key]
+                if not any(a != b for (a, _), (b, _) in zip(test, ref, strict=True)):
+                    raise ValueError("No visible change")
+                for (_, a), (_, b) in zip(test, ref, strict=True):
+                    if len(a) != 9 or a[:6] != b[:6] or a[-1] != b[-1]:
+                        raise ValueError("Shift affected audio, RNG, cue or reference")
     return {k: v.drop(columns=["image", "pcm"]) for k, v in frames.items()}
 
 

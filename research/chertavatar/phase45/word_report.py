@@ -13,6 +13,8 @@ from .word_clock import ERR
 
 MAIN = ("sewhole", "sesplit", "sefew", "seguard")
 EXTRA = {
+    "selagone": "sesplit",
+    "selagtwo": "sesplit",
     "sefixed": "sewhole",
     "sewaist": "sewhole",
     "selayout": "seguard",

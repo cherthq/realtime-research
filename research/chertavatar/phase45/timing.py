@@ -6,6 +6,7 @@ audio encoding. For shortened context, explicitly mask the unavailable
 trailing samples before any prepare/encode operation can see them.
 """
 
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import numpy as np
@@ -47,6 +48,25 @@ def align(codes, delay):
     new = codes.clone()
     new[:, :, 39:71].copy_(codes[:, :, 39 - delay : 71 - delay])
     return new
+
+
+@contextmanager
+def shift_packet_inputs(engine, delay):
+    """Change only current conditioning in a measured two-packet block."""
+    if delay not in (1, 2):
+        raise ValueError("Expect the registered shifts")
+    source = engine.audio_path
+    calls = 0
+
+    def shifted(audio, encoder):
+        nonlocal calls
+        calls += 1
+        return align(source(audio, encoder), delay)
+
+    with patch.object(engine, "audio_path", shifted):
+        yield
+    if calls != 2:
+        raise ValueError("Expected one acoustic encoding per packet")
 
 
 def pair(r, previous, x, i, arm):

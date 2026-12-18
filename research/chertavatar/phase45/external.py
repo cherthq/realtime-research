@@ -11,7 +11,9 @@ from .comparison import visible
 from .fixtures import CASES, IDS, MANIFEST
 from .sequence import FS
 
+SHIFTS = {"lagone": 1, "lagtwo": 2}
 METHODS = {
+    **{name: (4, "fast") for name in SHIFTS},
     "whole": (4, "whole"),
     "split": (4, "fast"),
     "few": (2, "fast"),
@@ -113,7 +115,13 @@ def render(b, g, item, src, method, mode, cool):
     for i in range(n):
         pos = 32 * i
         count = min(32, item["frames"] - pos)
-        if guard is None:
+        if method in SHIFTS:
+            from .timing import shift_packet_inputs
+
+            with shift_packet_inputs(g, SHIFTS[method]):
+                state, y, timing = measure(b, state, data, pos, mode, g)
+            intervention = dict(actions=0, shift=SHIFTS[method])
+        elif guard is None:
             state, y, timing = measure(b, state, data, pos, mode, g)
             intervention = dict(actions=0)
         else:

@@ -15,13 +15,13 @@ from .public_motion import result, traces
 from .tables import save
 
 
-def motion(root, jobs, frames):
+def motion(root, jobs, frames, names=("guard", "layout", "offset")):
     recorded = {}
     for job, tag in zip(jobs, frames, strict=True):
         source = json.loads((root / job / "protocol.json").read_text())["source"]
         recorded[tag] = traces(root, job, panel(root / source))
     baseline, earlier = recorded["split"]
-    for tag in ("guard", "layout", "offset"):
+    for tag in names:
         light, pose = recorded[tag]
         for key, x in baseline.items():
             for k in LAGS:
