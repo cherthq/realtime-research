@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>ChertAvatar · After an interruption</title>
+<style>
+:root{color-scheme:dark;--mint:#95e2c8;--ink:#f2f6f5;--muted:#b6c1c4;--line:#374246;--blue:#9dbfff;--warn:#ffc579}
+*{box-sizing:border-box}
+body{margin:0;background:#101315;color:var(--ink);font:16px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{width:min(1080px,94%);margin:auto;padding:22px 0 36px}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+header,.control,.row,.markers{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.row,.markers{justify-content:space-between}
+header{font-size:14px}
+small,p,.markers{color:var(--muted)}
+small{font-size:13px}
+h1{font-size:clamp(24px,3.35vw,38px);letter-spacing:-.035em;line-height:1.12;margin:24px 0 8px}
+p{margin:4px 0 18px;max-width:88ch}
+button,select{padding:9px 12px;border-radius:8px;color:var(--ink);font:inherit;background:#22292d;border:1px solid #465356;cursor:pointer}
+:focus-visible{outline:2px solid var(--warn);outline-offset:3px}
+button:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.6}
+#play{min-width:76px;background:var(--mint);color:#0a211b;font-weight:600}
+#current{font-variant-numeric:tabular-nums;color:var(--mint)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+figure{margin:0;min-width:0;--color:var(--blue)}
+figure:nth-child(2){--color:var(--mint)}
+figure:nth-child(3){--color:var(--warn)}
+figcaption{font-weight:600;color:var(--color);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px;margin-bottom:6px}
+figure canvas{display:block;width:100%;height:auto;border-radius:8px;background:#252d31}
+figure canvas+canvas{margin-top:6px}
+figure small{display:block;margin:6px 0}
+#track{width:100%;height:80px}
+#readout{font-variant-numeric:tabular-nums}
+#slider{width:100%;margin:5px 0 0;accent-color:var(--mint)}
+.markers{font-size:12px;position:relative;height:22px}
+.markers span{position:absolute;top:0}
+.markers span:nth-child(2){left:23.828%;transform:translateX(-50%)}
+.markers span:nth-child(3){left:50%}
+.markers span:last-child{right:0}
+.foot{padding-top:14px;margin-top:18px;font-size:14px;border-top:1px solid var(--line)}
+#alert{color:#ffb796}
+@media(max-width:650px){main{padding-top:13px}body{font-size:14px}.control{gap:6px}button,select{padding:8px 9px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+figure:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:0 8px}
+figure:last-child figcaption{grid-row:1;grid-column:1/-1}
+figure:last-child canvas+canvas{grid-column:2;grid-row:2;margin:0}
+figure:last-child small{grid-column:2;grid-row:3}
+figure:last-child canvas:first-of-type{grid-row:2/4}
+figure small{font-size:12px}figcaption{font-size:13px}h1{margin-top:14px}.row{gap:7px}.markers{font-size:11px}}
+</style>
+<main>
+<header><a href="index.html">← Phase 4.5</a><span>Private review · 8 portraits</span></header>
+<h1>What happens after speech stops?</h1>
+<p>At 305 ms the caller interrupts. Both versions have already sent the same first 16 frames. Only the pictures from 640 ms onward can change. Watch the lips in the first few new frames.</p>
+<div class="row">
+<div class="control"><select aria-label="Portrait" id="portrait"></select><button id="play" disabled>Play</button><select id="rate" aria-label="Playback speed"><option value=".5">½ speed</option><option value="1">1× speed</option><option value=".25">¼ speed</option></select></div>
+<span id="current" role="status">Loading frames</span>
+</div>
+<div id="alert" role="alert"></div>
+<div id="grid">
+<figure><figcaption>Original history</figcaption><canvas width="512" height="384"></canvas><canvas width="312" height="160"></canvas><small>Retains all speech codes.</small></figure>
+<figure><figcaption>Updated history</figcaption><canvas width="512" height="384"></canvas><canvas width="312" height="160"></canvas><small>Re-encodes speech up to the cut.</small></figure>
+<figure><figcaption>Reference</figcaption><canvas width="512" height="384"></canvas><canvas width="312" height="160"></canvas><small>Knows the cut before rendering. For comparison only.</small></figure>
+</div>
+<div class="row"><div class="control"><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button><button id="join">First new frame</button></div><span id="readout"></span></div>
+<input aria-label="Source frame" id="slider" type="range" min="0" max="31" value="16">
+<canvas id="track" width="1520" height="130" aria-label="Lip gap divided by mouth width. The dashed lines mark the interruption and the first new frame."></canvas>
+<div class="markers"><span>0 ms</span><span>305 ms</span><span>640 ms</span><span>1,280 ms</span></div>
+<p class="foot">Each line tracks the gap between the lips divided by mouth width. A smaller gap does not establish better speech. This silent review uses the 25 Hz model timeline. The same close-up region is fixed across each triplet. The dashed markers show the cut and the first new frame. The shaded region covers the 400 ms scoring window. The clips do not include a network, phone or human rating.</p>
+</main>
+<script>
+const panels=/*PANELS*/;
+const $=id=>document.getElementById(id);
+const cards=Array.from(document.querySelectorAll("figure"));
+const colors=cards.map(x=>getComputedStyle(x).getPropertyValue("--color").trim());
+const choose=$("portrait"), play=$("play"), slider=$("slider");
+let version=0,images=[],cur,tick=16,timer,playing=false;
+for(const p of panels)choose.add(new Option("Portrait "+p.name.slice(4,6)));
+cards.forEach(f=>f.querySelectorAll("canvas").forEach((c,i)=>c.setAttribute("aria-label",f.firstChild.textContent+(i?" mouth crop":" frame"))));
+function trace(){
+ const c=$("track"),g=c.getContext("2d"),w=c.width,h=c.height;
+ const xmax=Math.max(.15,...cur.tracks.flat().filter(Number.isFinite))*1.15;
+ g.fillStyle="#161b1e";g.fillRect(0,0,w,h);g.fillStyle="#1d332f";g.fillRect(w*.5,0,w*.3125,h);
+ function bar(x,color,dash){g.strokeStyle=color;g.setLineDash(dash);g.lineWidth=2;g.beginPath();g.moveTo(w*x,0);g.lineTo(w*x,h);g.stroke()}
+ bar(305/1280,"#ffe398",[7,5]);bar(.5,"#beced0",[7,5]);
+ for(const j of [2,0,1]){
+  g.strokeStyle=colors[j];g.lineWidth=3;g.setLineDash(j===2?[8,6]:[]);g.beginPath();let draw=false;
+  cur.tracks[j].forEach((v,n)=>{if(v===null){draw=false;return}
+    const xy=[(n+.5)*w/32,h-5-(h-10)*v/xmax]; if(draw)g.lineTo(...xy);else g.moveTo(...xy);draw=true;
+  });g.stroke()
+ }
+ bar((tick+.5)/32,"#fff",[]);
+}
+function paint(n){
+ if(images.length!==5)return;
+ tick=(n+32)%32;slider.value=tick;
+ const m=tick%16,x=(m%4)*512,y=Math.floor(m/4)*384;
+ const ids=tick<16?[0,0,3]:[1,2,4];
+ cards.forEach((f,j)=>{
+  const [full,crop]=f.querySelectorAll("canvas"),img=images[ids[j]];
+  full.getContext("2d").drawImage(img,x,y,512,384,0,0,512,384);
+  const [a,b,w,h]=cur.rect;
+  crop.getContext("2d").drawImage(img,x+a,y+b,w,h,0,0,312,160);
+ });
+ $("readout").textContent=(tick*40)+" ms · "+(tick+1)+"/32";
+ $("current").textContent=tick>=16?"New listening frames":tick*40+40>305?"Speech cut · video committed":"Before the cut";
+ trace();
+}
+function stop(){playing=false;cancelAnimationFrame(timer);play.textContent="Play"}
+function start(){
+ playing=true;play.textContent="Pause";
+ const base=performance.now(),at=tick,rate=+$("rate").value;
+ function loop(now){if(!playing)return;const n=(at+Math.max(0,Math.floor((now-base)*rate/40)))%32;if(n!==tick)paint(n);timer=requestAnimationFrame(loop)}
+ timer=requestAnimationFrame(loop);
+}
+async function refresh(){
+ const v=++version;stop();play.disabled=true;images=[];cur=panels[choose.selectedIndex];$("current").textContent="Loading frames";$("alert").textContent="";
+ try{
+  const loaded=await Promise.all(cur.urls.map(async src=>{const a=new Image();a.src=src;await a.decode();if(a.naturalWidth!==2048||a.naturalHeight!==1536)throw Error("sheet");return a}));
+  if(version!==v)return;images=loaded;paint(16);play.disabled=false;
+ }catch(e){if(version===v)$("alert").textContent="One of the private contact sheets could not be opened."}
+}
+choose.onchange=refresh;play.onclick=()=>playing?stop():start();
+$("rate").onchange=()=>{if(playing){stop();start()}};
+$("prev").onclick=()=>{stop();paint(tick-1)};
+$("next").onclick=()=>{stop();paint(tick+1)};
+$("join").onclick=()=>{stop();paint(16)};
+slider.oninput=()=>{stop();paint(+slider.value)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+refresh();
+</script>
+</html>
