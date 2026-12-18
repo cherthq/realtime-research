@@ -13,7 +13,7 @@ import torch
 
 from .resident import same, size
 
-MODES = ("warm", "cold", "serial")
+MODES = ("warm", "cold", "serial", "late2", "late1")
 
 
 def reserve(count):
@@ -54,7 +54,7 @@ class Pipeline:
         if mode not in MODES:
             raise ValueError("Unknown staging mode")
         self.mode = mode
-        self.first = int(mode != "cold")
+        self.first = {"cold": 0, "late2": 2, "late1": 3}.get(mode, 1)
         self.profile = "speaking"
         self.switches = 0
         self.checks = 0
@@ -80,8 +80,12 @@ class Pipeline:
         self.pinned = 0
         reserve(self.logical * (4 - self.first) // 4)
         if self.first:
-            self.head = tensors(0, self.profile)
-            self.alts = {p: tensors(0, p) for p in names if p != self.profile}
+
+            def retained(name):
+                return [t for s in range(self.first) for t in tensors(s, name)]
+
+            self.head = retained(self.profile)
+            self.alts = {p: retained(p) for p in names if p != self.profile}
             self.flip = swap(self.head, self.alts)
             self.device_bytes += size(self.head) * len(names)
         # Work one solver level at a time. Do not copy a row from another
