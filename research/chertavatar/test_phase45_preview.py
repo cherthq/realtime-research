@@ -1,7 +1,26 @@
 import unittest
+
 import numpy as np
 
-from phase45.preview import score, prefer, replace, commit
+from phase45.preview import score, prefer, replace, commit, retry
+
+
+class ActualViolation(unittest.TestCase):
+    def test_no_reaction_to_normal_lighting(self):
+        for level, breach in [
+            (0, True),
+            (0.49, True),
+            (0.5, False),
+            (0.62, False),
+            (1.5, False),
+            (1.51, True),
+        ]:
+            y = np.full(16, 100.0)
+            y[11] = level * 100
+            risk, _, count = score(y, 100.0)
+            self.assertEqual(retry("limit_mean", risk, count), breach)
+            self.assertEqual(retry("limit_shift", risk, count), breach)
+            self.assertTrue(retry("double", risk, count))
 
 
 class DecoderPreviewTest(unittest.TestCase):

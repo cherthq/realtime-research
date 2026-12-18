@@ -10,6 +10,16 @@ from .exposure import Rule, compute, norm
 PREVIEW = {"double": 0, "inspect80": 0.8, "inspect68": 0.68, "rotated80": 0.8}
 
 
+LIMITS = {"limit_mean": "mean", "limit_spread": "spread", "limit_shift": "rotate"}
+METHODS = (*PREVIEW, *LIMITS)
+
+
+def retry(name, risk, outside):
+    if name in LIMITS:
+        return outside > 0
+    return name == "double" or risk * PREVIEW[name] > 1
+
+
 def score(trace, base):
     a = np.asarray(trace, dtype=float) / base
     if a.shape != (16,) or not np.isfinite(a).all() or min(a) < 0 or base < 1:
@@ -32,7 +42,9 @@ def exposure(frames, base):
 def replace(block, source, name):
     """The first and second packets have disjoint editable pairs of clean codes."""
     x = block[0].permute(1, 2, 3, 0).reshape(2, 192, 128)
-    rule = Rule(0, 0.01, 3, "rotate" if name == "rotated80" else "mean")
+    rule = Rule(
+        0, 0.01, 3, LIMITS.get(name, "rotate" if name == "rotated80" else "mean")
+    )
     y = compute(x, x[:1], source, rule)[0]
     return y.reshape(1, 2, 12, 16, 128).permute(0, 4, 1, 2, 3)
 
@@ -59,7 +71,8 @@ class Inspect:
             raise ValueError("Invalid opening level")
         self.source = norm(opening)
         self.name = name
-        self.gate = PREVIEW[name]
+        if name not in METHODS:
+            raise ValueError("Invalid preview method")
         self.reset(None)
 
     def reset(self, _):
@@ -120,8 +133,14 @@ class Inspect:
             if current.shape != (16, 384, 512, 3) or frames.dtype != torch.uint8:
                 raise ValueError("Wrong pixels")
             first = exposure(current, self.level)
-            tried = self.name == "double" or first[0] * self.gate > 1
-            row = dict(start=start, risk=first[0], tried=int(tried), accepted=0)
+            tried = retry(self.name, first[0], first[2])
+            row = dict(
+                start=start,
+                risk=first[0],
+                outside=first[2],
+                tried=int(tried),
+                accepted=0,
+            )
             self.log.append(row)
             if tried:
                 # This branch can only read the decoder inputs already used.
@@ -131,13 +150,13 @@ class Inspect:
                     candidate[:, :, sl].copy_(
                         replace(z[:, :, sl], self.source, self.name)
                     )
-                retry = torch.Generator(device=generator.device)
-                retry.set_state(before)
-                extra = {**kw, "generator": retry}
+                alternate = torch.Generator(device=generator.device)
+                alternate.set_state(before)
+                extra = {**kw, "generator": alternate}
                 alt = torch.cat(
                     list(decode(r, decoder, candidate, start, end, *args, **extra))
                 )
-                if not torch.equal(retry.get_state(), generator.get_state()):
+                if not torch.equal(alternate.get_state(), generator.get_state()):
                     raise ValueError("Re-decode drew a different number of samples")
                 if self.name == "double":
                     if not torch.equal(alt, frames):

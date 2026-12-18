@@ -8,7 +8,7 @@ import pandas as pd
 
 from .checks import require
 from .outcomes import paired
-from .preview import PREVIEW
+from .preview import LIMITS, METHODS, PREVIEW, retry
 from .rescue import read
 from .tables import save
 
@@ -19,7 +19,7 @@ def trace(src):
     for r in records:
         arm = r["arm"]
         decisions = r.get("decisions", [])
-        if arm in PREVIEW:
+        if arm in METHODS:
             require(
                 [x["start"] for x in decisions] == [0, 16]
                 and r["actions"] == 2 * sum(s["accepted"] for s in decisions)
@@ -30,7 +30,7 @@ def trace(src):
             for v in decisions:
                 require(
                     0 <= v["accepted"] <= v["tried"] <= 1
-                    and v["tried"] == (arm == "double" or v["risk"] * PREVIEW[arm] > 1)
+                    and v["tried"] == retry(arm, v["risk"], v.get("outside", 0))
                     and (not v["accepted"] or v["new"] <= 0.98 * v["risk"]),
                     "Bad correction",
                 )
@@ -52,10 +52,11 @@ def trace(src):
         )
 
 
-def choose(rows, clock, selected=None):
+def choose(rows, clock, selected=None, *, limits=False):
     early = selected is None
     sizes = {4: 6, 56: 11, 104: 12} if early else {1110: 15, 1144: 12, 1188: 17}
-    arms = ["plain", "weak"] + (list(PREVIEW) if early else [selected])
+    initial = ["double", *LIMITS] if limits else list(PREVIEW)
+    arms = ["plain", "weak"] + (initial if early else [selected])
     index = pd.MultiIndex.from_product([arms, sizes])
     require(
         rows.set_index(["arm", "boundary"])
@@ -109,7 +110,9 @@ def choose(rows, clock, selected=None):
         )
     base = totals["weak"]
     for arm, r in totals.items():
-        if arm in ("inspect80", "inspect68"):
+        if arm in (
+            ("limit_mean", "limit_spread") if limits else ("inspect80", "inspect68")
+        ):
             r["qualified"] = bool(
                 r["missed"] == 0
                 and r["jumps"] <= base["jumps"]
@@ -131,7 +134,9 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("early")
     p.add_argument("--late")
+    p.add_argument("--limits", action="store_true")
     a = p.parse_args()
+    prefix = "limit" if a.limits else "preview"
     selected = None
     for trial, name in [(a.early, "early"), (a.late, "late")]:
         if not trial:
@@ -140,13 +145,13 @@ def main():
             raise ValueError("No early candidate")
         clock = pd.DataFrame(trace(a.root / trial))
         rows = pd.DataFrame(paired(a.root, [trial]))
-        result = choose(rows, clock, selected)
+        result = choose(rows, clock, selected, limits=a.limits)
         print(name)
         print(result.round(3).to_string(index=False))
         arms = result[result.selected].arm
         selected = arms.iloc[0] if len(arms) else None
         for label, d in [("clock", clock), ("results", rows), ("decision", result)]:
-            save(a.out / f"preview_{name}_{label}.csv", d)
+            save(a.out / f"{prefix}_{name}_{label}.csv", d)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+# Only respond to an observed limit violation
+
+Both trials in [the first screen](PREVIEW.md) failed. They removed all 156 severely dark ticks but changed 8 or 11 of the 17 blocks in earlier, unaffected windows. In the second of those windows the minimum brightness was about 53 on the 0–255 scale, above the criterion for a severe event, even though the new retry fired.
+
+For this new exploratory test, let the first decoder finish. Compare each of the 16 unseen pictures to the **opening** eight-frame level. If any is below half or above one and a half times this value, test one second decode for this packet, using either the original mean rule or its previously studied [limited contrast](exposure.py) variant. This threshold is the one used to count excursions in the long study. The long study uses a separate measurement reference, the first 32 s median, which the detector cannot use at startup.
+
+Keep the original rotated displacement control at this same trigger and the double-decode identity. Use the original rejection tests, output clock and backup settings. Do not select another threshold. We know that an affected window in development approaches zero at block 108. The code may not use block number, identity or time in its decisions. It may be too late to repair this with only the last two codes. Keep that result.
+
+* Repeat all 174 early blocks with the original qualification logic. Keep plain and weak in every comparison. For each candidate require the same healthy blocks, no severe dark ticks, repeats or additional jumps, and no late packet. Select by the fewest retries then minimum worst service time.
+* If eligible repeat the previously specified 44 later blocks per arm on call07. Require no increase in faults or jumps versus weak, fewer changed blocks and no deadline misses. Require the resulting trajectory from the beginning of call07 to pass the same checks over 30 minutes and a rollback with a real edit. If that passes, freeze the choice for the earlier eight transfer subjects. Only consider a different rule once the known study cohort has been replaced.
+* None of the old diagnostics can establish stability on unseen people. The trial is confined to the 512 × 384 uncalibrated four-step split.

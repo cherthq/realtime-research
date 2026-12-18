@@ -18,7 +18,7 @@ from .exposure import RULES
 from .horizon import CYCLE
 from .illumination import EXTRA, construct, setup
 from .initialization import INTERVENTIONS, Start
-from .preview import Inspect, PREVIEW
+from .preview import Inspect, METHODS as PREVIEW
 
 
 def sections(items, n):
