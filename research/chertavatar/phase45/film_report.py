@@ -120,6 +120,47 @@ def service(doc, data):
     return row
 
 
+def pacing(root, unpaced, paced):
+    """Compare identical clocks and outputs across launch policies."""
+    for first, second in zip(unpaced, paced, strict=True):
+        a, b = metadata(root, first), metadata(root, second)
+        if a.get("realtime_slots", False) or not b.get("realtime_slots", False):
+            raise ValueError("Require unpaced and then paced")
+        fields = (
+            "image",
+            "wave",
+            "seed",
+            "frames",
+            "geometry",
+            "method",
+            "lowmem",
+            "resident",
+            "serial",
+            "trim",
+            "portrait",
+        )
+        if any(a.get(k) != b.get(k) for k in fields):
+            raise ValueError("Changed configuration")
+        left, right = (tables.lines(root / k / "stream.jsonl") for k in (first, second))
+        service(a, left)
+        service(b, right)
+
+        def matched(*names):
+            return sum(
+                all(x[k] == y[k] for k in names)
+                for x, y in zip(left, right, strict=True)
+            )
+
+        yield dict(
+            control=first,
+            test=second,
+            blocks=len(left),
+            clock=matched("start", "take"),
+            rgb=matched("sha"),
+            state=matched("state"),
+        )
+
+
 def movies(root, jobs):
     if len(jobs) != len(set(jobs)):
         raise ValueError("Repeated job")
@@ -177,9 +218,17 @@ def movies(root, jobs):
         if doc["exact"] is None:
             continue
         control = doc["compare"]
-        if doc["geometry"] != docs[control]["geometry"]:
+        if control in blocks:
+            control_doc, trace = docs[control], blocks[control]
+        else:
+            control_doc = metadata(root, control)
+            trace = tables.lines(root / control / "stream.jsonl")
+            service(control_doc, trace)
+        if doc["geometry"] != control_doc["geometry"]:
             raise ValueError("Comparison changed resolution")
-        for row, ref in zip(data, blocks[control], strict=True):
+        if any(doc[k] != control_doc[k] for k in ("image", "wave", "seed")):
+            raise ValueError("Different control input")
+        for row, ref in zip(data, trace, strict=True):
             if any(row[k] != ref[k] for k in ["start", "take", "sha", "state"]):
                 raise ValueError("Failed continuous exact check")
     return rows
@@ -249,6 +298,7 @@ def main():
     p.add_argument("--sizes", nargs="+")
     p.add_argument("--movies", nargs="+")
     p.add_argument("--scores", nargs="+")
+    p.add_argument("--originals", nargs="+")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.repeat:
@@ -260,6 +310,10 @@ def main():
         h = movies(a.root, a.movies)
         target = "paced_movies.csv" if h[0]["paced"] else "movies.csv"
         tables.save(a.out / target, h)
+    if a.originals:
+        if not a.movies:
+            p.error("Give paired paced movies")
+        tables.save(a.out / "paced_matches.csv", pacing(a.root, a.originals, a.movies))
     if a.scores:
         if not a.movies:
             p.error("Give movie IDs to check scorer coverage")

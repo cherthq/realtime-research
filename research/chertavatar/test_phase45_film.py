@@ -58,6 +58,17 @@ class FilmTest(unittest.TestCase):
         (folder / "complete.json").write_text(json.dumps(doc))
         (folder / "stream.jsonl").write_text("\n".join(map(json.dumps, self.data)))
 
+    def test_compare_other_clock_without_pooling(self):
+        self.put("original", self.doc)
+        self.put("other", dict(self.doc, exact=len(self.data), compare="original"))
+        self.assertEqual(len(report.movies(self.root, ["other"])), 1)
+        with self.assertRaisesRegex(ValueError, "paced"):
+            list(report.pacing(self.root, ["original"], ["other"]))
+        self.data[-1]["state"] = ["changed"]
+        self.put("original", self.doc)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            report.movies(self.root, ["other"])
+
     def test_late_first_half_at_faster_than_realtime(self):
         x = report.service(self.doc, self.data)
         self.assertEqual(x["block_late"], 0)
