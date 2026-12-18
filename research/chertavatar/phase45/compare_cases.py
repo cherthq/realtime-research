@@ -22,7 +22,17 @@ def set_of_cases(root, sheets):
     for job in meta["jobs"]:
         mode = json.loads((root / job / "protocol.json").read_text())["method"]
         if (
-            mode not in ("whole", "split", "few", "guard", "fixed", "waist")
+            mode
+            not in (
+                "whole",
+                "split",
+                "few",
+                "guard",
+                "fixed",
+                "waist",
+                "layout",
+                "offset",
+            )
             or mode in arms
         ):
             raise ValueError("Invalid renderer")
@@ -65,10 +75,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("--camera", action="store_true")
+    p.add_argument("--bands", action="store_true")
     a = p.parse_args()
     sets = [set_of_cases(a.root, "stills4")]
     if a.camera:
         sets.append(set_of_cases(a.root, "camstills"))
+    if a.bands:
+        if not a.camera:
+            p.error("Include the camera series before adding layout")
+        sets.append(set_of_cases(a.root, "bandstills"))
     template = (
         Path(__file__).with_name("compare_cases.html").read_text(encoding="utf-8")
     )

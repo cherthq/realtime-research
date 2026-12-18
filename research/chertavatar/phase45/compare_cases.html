@@ -34,7 +34,7 @@ footer p{font-size:14px;margin-top:12px}
 </style>
 <main>
 <header><strong>ChertAvatar</strong><a href="index.html">30-minute review ↗</a></header>
-<div class="foot"><h1>Same moment, different renders</h1><select aria-label="Study" id="study"><option>Renderer comparison</option><option>Camera instruction</option></select></div>
+<div class="foot"><h1>Same moment, different renders</h1><select aria-label="Study" id="study"><option>Renderer comparison</option><option>Camera instruction</option><option>Scene layout</option></select></div>
 <p>Look at the eyes, clothing, lighting and how much of the body stays in view. A frame can pass the brightness check even after the face has changed.</p>
 <div class="bar">
 <button id="prev" aria-label="Previous case">←</button>
@@ -54,8 +54,8 @@ footer p{font-size:14px;margin-top:12px}
 <script>
 const sets=/*CASE_DATA*/;
 const $=id=>document.getElementById(id);
-const display={whole:"4 steps · whole",split:"4 steps · split",few:"2 steps · split",guard:"4 steps · split + correction",fixed:"Fixed camera",waist:"Waist up"};
-const header={whole:"whole",split:"split",few:"two steps",guard:"correction",fixed:"fixed camera",waist:"waist up"};
+const display={whole:"4 steps · whole",split:"4 steps · split",few:"2 steps · split",guard:"4 steps · split + correction",fixed:"Fixed camera",waist:"Waist up",layout:"Spatial correction",offset:"Displaced control"};
+const header={whole:"whole",split:"split",few:"two steps",guard:"correction",fixed:"fixed camera",waist:"waist up",layout:"layout",offset:"displaced"};
 let image, set, c, index;
 function selectTime(pos){
   index=pos;
@@ -81,8 +81,8 @@ function refresh(){
   set=sets[$('study').selectedIndex]; c=set.cases[$('case').selectedIndex];
   const filename=set.src+'/'+c.key+'.jpg';
   $('sheet').href=filename;
-  $('duration').textContent=(c.counts.whole[2]/25)+" s sequence";
-  $('hint').textContent=set.src==="camstills"?"Four steps, whole blocks. Only the text changes.":"Whole blocks span 32 ticks. Split packets span 16.";
+  $('duration').textContent=(c.counts[set.arms[0]][2]/25)+" s sequence";
+  $('hint').textContent=set.src==="camstills"?"Four steps, whole blocks. Only the text changes.":set.src==="bandstills"?"Four steps, split packets. The control shifts the spatial correction.":"Whole blocks span 32 ticks. Split packets span 16.";
   $('times').replaceChildren();$('grid').replaceChildren();
   c.markers.forEach((m,k)=>{
     const b=document.createElement('button');
@@ -94,6 +94,7 @@ function refresh(){
   image.src=filename;
   selectTime(c.markers.length-1);
 }
+while ($("study").options.length>sets.length) $("study").remove(sets.length);
 sets[0].cases.forEach(c=>$('case').add(new Option("Case "+c.key,c.key)));
 $('study').hidden=sets.length===1;
 $('case').value="067";
