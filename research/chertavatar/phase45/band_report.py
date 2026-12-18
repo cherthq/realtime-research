@@ -4,7 +4,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from .external import panel
@@ -74,7 +73,7 @@ def summary(frames, shots, retention):
             sample = retention[
                 (retention.method == method) & (retention.lag == lag)
             ].ratio
-            tracked = pd.to_numeric(sample.replace("", np.nan), errors="raise").dropna()
+            tracked = pd.to_numeric(sample[sample.ne("")], errors="raise").dropna()
             metrics["valid" + str(lag)] = len(tracked)
             metrics["ratio" + str(lag)] = tracked.median()
         out.append(metrics)
