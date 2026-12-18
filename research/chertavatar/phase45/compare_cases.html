@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>ChertAvatar · Matched frames</title>
+<style>
+:root{color-scheme:dark;--mint:#95e2c8;--ink:#f2f6f5;--soft:#b3bec2;--line:#364044}
+*{box-sizing:border-box}
+body{margin:0;background:#101315;color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{width:min(900px,94%);margin:0 auto;padding:22px 0 32px}
+header,.bar,.foot,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+h1{margin:0;font-size:clamp(25px,3.6vw,42px);line-height:1.15;letter-spacing:-.04em}
+strong{font-size:21px;letter-spacing:-.04em}
+a{color:var(--mint);text-underline-offset:4px}p{max-width:82ch;color:var(--soft);margin:.7em 0 1.1em}
+.bar{justify-content:start;gap:7px}
+small,output,button,select,.line{font-size:14px}
+button,select{min-height:40px;border:1px solid #465257;color:var(--ink);font-family:inherit;background:#1b2023;border-radius:8px;padding:6px 12px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#2d3639}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#11251f}
+.line{margin:18px 0 11px;border-top:1px solid var(--line);padding-top:14px}
+#marks{color:var(--soft)}output{font:600 17px ui-monospace,Consolas,monospace}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px auto;max-width:clamp(650px,calc((100vh - 460px) * 1.333),100%)}
+figure{margin:0}canvas{width:100%;height:auto;display:block;aspect-ratio:4/3;border-radius:8px;background:#08090a}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;padding:6px 0 0}
+b{font-size:15px;font-weight:600}figure small{font-size:13px}figure:last-child:nth-child(4) b{color:var(--mint)}
+small{color:var(--soft);font-variant-numeric:tabular-nums}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+footer p{font-size:14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:690px){#grid{gap:14px 6px}b{font-size:14px}figure small{font-size:12px}button,select{padding:6px 9px}.bar{gap:5px}header{margin-bottom:17px}}
+</style>
+<main>
+<header><strong>ChertAvatar</strong><a href="index.html">30-minute review ↗</a></header>
+<div class="foot"><h1>Same moment, different renders</h1><select aria-label="Study" id="study"><option>Renderer comparison</option><option>Camera instruction</option></select></div>
+<p>Look at the eyes, clothing, lighting and how much of the body stays in view. A frame can pass the brightness check even after the face has changed.</p>
+<div class="bar">
+<button id="prev" aria-label="Previous case">←</button>
+<select id="case" aria-label="Choose case"></select>
+<button id="next" aria-label="Next case">→</button>
+<span id="duration"></span>
+</div>
+<div class="line"><output id="readout" aria-live="polite"></output><span id="marks"></span><a id="sheet" href="#">Full sheet ↗</a></div>
+<div class="bar" id="times" aria-label="Matched samples"></div>
+<div id="grid"></div>
+<footer>
+<div class="foot"><span id="hint"></span><a href="proof/external_cases.csv">Case measurements ↓</a></div>
+<p>These stills come from the StreamEval development set. We drove the renderer with the supplied audio offline. This is a diagnostic comparison. It has no official benchmark score. Each sampled minimum uses the same sparse time grid. The two counts under each frame cover all generated ticks in the case below 50% and 10% of that render’s opening brightness. Near-black ticks also count as dark.</p>
+<small>Source images and speech by <a href="https://huggingface.co/datasets/StreamEval/StreamEval">StreamEval contributors</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Generated frames resized for comparison.</small>
+</footer>
+</main>
+<script>
+const sets=/*CASE_DATA*/;
+const $=id=>document.getElementById(id);
+const display={whole:"4 steps · whole",split:"4 steps · split",few:"2 steps · split",guard:"4 steps · split + correction",fixed:"Fixed camera",waist:"Waist up"};
+const header={whole:"whole",split:"split",few:"two steps",guard:"correction",fixed:"fixed camera",waist:"waist up"};
+let image, set, c, index;
+function selectTime(pos){
+  index=pos;
+  const event=c.markers[index];
+  $('readout').textContent=(event.t*.04).toFixed(2)+" s";
+  $('marks').textContent=event.marks.map(x=>x.startsWith("min ")?"Darkest sampled "+header[x.slice(4)]:{first:"First",middle:"Middle",last:"Last sample"}[x]).join(" · ");
+  [...$('times').children].forEach((b,i)=>b.setAttribute("aria-pressed", String(i===index)));
+  if(!image.complete || !image.naturalWidth) return;
+  $('grid').replaceChildren();
+  set.arms.forEach((arm,i)=>{
+    const f=document.createElement('figure'),canvas=document.createElement('canvas');
+    canvas.width=320; canvas.height=240;
+    canvas.getContext("2d").drawImage(image,3+326*index,70+271*i,320,240,0,0,320,240);
+    const cap=document.createElement('figcaption'), title=document.createElement('b'), stats=document.createElement('small');
+    title.textContent=set.src==="camstills" && arm==="whole"?"Upper body":display[arm];
+    const [dark,black]=c.counts[arm];
+    stats.textContent=dark.toLocaleString("en-US")+" dark · "+black.toLocaleString("en-US")+" near black";
+    canvas.setAttribute("aria-label",title.textContent+" at "+$('readout').textContent);
+    cap.append(title,stats); f.append(canvas,cap); $('grid').append(f);
+  });
+}
+function refresh(){
+  set=sets[$('study').selectedIndex]; c=set.cases[$('case').selectedIndex];
+  const filename=set.src+'/'+c.key+'.jpg';
+  $('sheet').href=filename;
+  $('duration').textContent=(c.counts.whole[2]/25)+" s sequence";
+  $('hint').textContent=set.src==="camstills"?"Four steps, whole blocks. Only the text changes.":"Whole blocks span 32 ticks. Split packets span 16.";
+  $('times').replaceChildren();$('grid').replaceChildren();
+  c.markers.forEach((m,k)=>{
+    const b=document.createElement('button');
+    b.textContent=(m.t*.04).toFixed(2)+"s";b.onclick=()=>selectTime(k);$('times').append(b);
+  });
+  image=new Image();
+  image.onload=()=>selectTime(index);
+  image.onerror=()=>{$('grid').textContent='Missing sheet for '+c.key;};
+  image.src=filename;
+  selectTime(c.markers.length-1);
+}
+sets[0].cases.forEach(c=>$('case').add(new Option("Case "+c.key,c.key)));
+$('study').hidden=sets.length===1;
+$('case').value="067";
+$('prev').onclick=()=>{$('case').selectedIndex=($('case').selectedIndex+19)%20; refresh()};
+$('next').onclick=()=>{$('case').selectedIndex=($('case').selectedIndex+1)%20; refresh()};
+$('case').onchange=$('study').onchange=refresh;
+refresh();
+</script>
+</html>

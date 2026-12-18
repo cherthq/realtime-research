@@ -3,9 +3,22 @@ import unittest
 import numpy as np
 
 from phase45.public_color import channels, compare
+from phase45.public_region import properties
 
 
 class ExposureSensitivity(unittest.TestCase):
+    def test_opposing_casts_cancel_in_global_but_not_spatial_spread(self):
+        uniform = np.full((256, 3), 100, dtype=np.uint8)
+        mixed = uniform.copy()
+        mixed[::2] = [140, 80, 80]
+        mixed[1::2] = [60, 120, 120]
+        first, second = properties(uniform), properties(mixed)
+        self.assertEqual(first[0], second[0])
+        self.assertEqual(first[4:], second[4:])
+        self.assertEqual(first[3], 0)
+        self.assertGreater(second[3], 25)
+        self.assertEqual(properties(np.full_like(uniform, 230))[1], 1)
+
     def test_washout_clipping_and_cast_are_separate(self):
         def rgb(*vals):
             return channels(
