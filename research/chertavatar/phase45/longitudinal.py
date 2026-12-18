@@ -11,10 +11,10 @@ from .posture import LAGS, pairs
 from .tables import lines
 
 
-def arms(raw, names):
+def arms(raw, names, seconds=1800):
     marks = {
         (t, k)
-        for t, _, edges in pairs((i, i) for i in range(2, count(1800) * 32, 8))
+        for t, _, edges in pairs((i, i) for i in range(2, count(seconds) * 32, 8))
         for k in edges
     }
     out = {}

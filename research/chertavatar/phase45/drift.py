@@ -18,7 +18,10 @@ def validate(src):
     blocks = [json.loads(r) for r in (src / "blocks.jsonl").read_text().splitlines()]
     if config["blocks"] != n or summary["samples"] != n or len(blocks) != n:
         raise ValueError("Incomplete time series")
-    if hashlib.sha256(audio(n).tobytes()).hexdigest() != config["pcm"]:
+    if (
+        hashlib.sha256(audio(n, config.get("mixture", False)).tobytes()).hexdigest()
+        != config["pcm"]
+    ):
         raise ValueError("Unmatched sound")
     if sum(len(sample(i, n)) for i in range(n)) != summary["selected"]:
         raise ValueError("Invalid sample count")

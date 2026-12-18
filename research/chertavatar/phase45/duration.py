@@ -33,6 +33,7 @@ def main():
         help="Retain private pre-block generator states for the offline risk test",
     )
     p.add_argument("--match")
+    p.add_argument("--mixture", action="store_true")
     p.add_argument("--guard", choices=[*RULES, *EXTRA], default="plain")
     p.add_argument("--cool", type=float, default=0.23)
     a = p.parse_args()
@@ -44,7 +45,19 @@ def main():
         raise ValueError("Capture an unstyled run")
     expected = None
     n = count(a.seconds)
-    x = audio(n)
+    if a.mixture and (
+        a.seconds != 900
+        or a.mode != "fast"
+        or a.steps != 4
+        or a.style
+        or a.lowmem
+        or not a.record_rng
+        or a.guard not in ("plain", "weak")
+        or a.match
+        or a.boundaries
+    ):
+        raise ValueError("Only the paired mixed challenge uses this soundtrack")
+    x = audio(n, a.mixture)
     if a.match:
         import json
 
@@ -79,6 +92,10 @@ def main():
         measure(b, h, x, 0, a.mode, g, trim=a.style)
         state, initial, style = pose(b, a.portrait, a.seed, a.style)
         np.save(f.ROOT / "start.npy", initial, allow_pickle=False)
+        if a.mixture:
+            from .baseline import digest
+
+            f.write("initial.json", dict(rgb=f.hasharr(initial), state=digest(state)))
         first = state
         guard = None
         if a.guard != "plain":

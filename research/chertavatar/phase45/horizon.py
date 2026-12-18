@@ -22,10 +22,23 @@ def sample(i, n):
     return np.arange(32) if full else np.arange(2, 32, 8)
 
 
-def audio(n):
+def repeat_mix(x):
+    from .sequence import FS
+
+    if x.shape != ((24 * TICKS + 7) * FS,) or x.dtype != np.int16:
+        raise ValueError("Expected the exact four-source track")
+    return np.pad(x[: 24 * TICKS * FS], (0, TICKS * FS))
+
+
+def audio(n, mixture=False):
     from phase3.waveform import FS, waveform
 
-    period = waveform(CYCLE)[: CYCLE * TICKS * FS]
+    if mixture:
+        from .sequence import signal
+
+        period = repeat_mix(signal(24, True))
+    else:
+        period = waveform(CYCLE)[: CYCLE * TICKS * FS]
     # Keep extra lookahead at the end. The waveform repeats, the AR state
     # and random number stream do not.
     return np.tile(period, n // CYCLE + 2)[: (TICKS * n + 7) * FS]

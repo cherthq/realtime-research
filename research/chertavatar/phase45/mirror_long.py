@@ -21,8 +21,8 @@ def process(job):
     cv2.setNumThreads(1)
     src = ROOT.parent / job
     spec, done, blocks = validate(src)
-    if spec["seconds"] != 1800:
-        raise ValueError("Half-hour sessions only")
+    if spec["seconds"] != (900 if spec.get("mixture", False) else 1800):
+        raise ValueError("Wrong length for this session")
     recorded = 0
     with (
         mp.solutions.face_mesh.FaceMesh(

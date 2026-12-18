@@ -66,7 +66,7 @@ def collect(job):
 
     src = ROOT.parent / job
     cfg, _, rows = validate(src)
-    raw = audio(len(rows))[: len(rows) * 32 * 1920]
+    raw = audio(len(rows), cfg.get("mixture", False))[: len(rows) * 32 * 1920]
     results = measure(job, cfg["portrait"], raw, source(src, rows))
     write(ROOT / (job + ".csv"), results)
     return len(results)

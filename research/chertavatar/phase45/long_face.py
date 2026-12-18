@@ -51,8 +51,13 @@ def duration(clock, values):
     )
 
 
-def index(raw, variant, visible):
-    origin = raw[UNIFORM & (TICK < 800)]
+def index(raw, variant, visible, tick=TICK, core=CORE):
+    if len(tick) != len(core) or len(tick) != len(raw) or len(tick) != len(variant):
+        raise ValueError("Unmatched face observations")
+    dense = np.bincount(tick // 32)[tick // 32] == 32
+    cycles = (tick[-1] + 1) // 800
+    uniform = (tick % 8 == 2) & (tick < 800 * cycles)
+    origin = raw[uniform & (tick < 800)]
     if np.isfinite(origin).all(axis=1).sum() < 80:
         raise ValueError("Low first-cycle coverage")
     scales = np.nanpercentile(origin[:, :2], 90, axis=0)
@@ -63,13 +68,13 @@ def index(raw, variant, visible):
         lid = np.mean(v[:, :2] / scales, axis=1)
         ok = np.isfinite(v).all(axis=1)
         for segment, m in [
-            ("all", UNIFORM),
-            ("first", UNIFORM & (TICK < 4 * 800)),
-            ("last", UNIFORM & (TICK >= 52 * 800)),
-            ("dense", DENSE),
+            ("all", uniform),
+            ("first", uniform & (tick < 4 * 800)),
+            ("last", uniform & (tick >= (cycles - 4) * 800)),
+            ("dense", dense),
         ]:
             q = use & m
-            quiet = q & CORE
+            quiet = q & core
             if not q.any():
                 raise ValueError("No matched samples")
             row = dict(
@@ -87,7 +92,7 @@ def index(raw, variant, visible):
                 else np.nan,
             )
             if segment == "dense":
-                row.update(duration(TICK[q], lid[q]))
+                row.update(duration(tick[q], lid[q]))
             yield row
 
 
