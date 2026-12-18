@@ -20,9 +20,9 @@ def tail(t, ms):
     return len(gap), len(valid), np.ptp(valid) if len(valid) >= 3 else np.nan
 
 
-def follow(s, ref, ok):
-    y = s[16:26, 0]
-    a, b = s[15], s[16]
+def follow(s, ref, ok, offset=16):
+    y = s[offset : offset + 10, 0]
+    a, b = s[offset - 1], s[offset]
     return dict(
         coverage=float(ok.mean()),
         mae=np.mean(abs(y[ok] - ref[ok])) if ok.any() else np.nan,

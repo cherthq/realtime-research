@@ -48,7 +48,7 @@ def entry(source, method, ms, x, encode):
     return (*source[:3], repaired[: 32 * FS].copy(), source[4], (v, a), source[6])
 
 
-def projection(b, prev, pcm):
+def projection(b, prev, pcm, *, front=False):
     import history
     import torch
 
@@ -63,7 +63,8 @@ def projection(b, prev, pcm):
             .repeat(1, 2, 1)
         )
         z = w.encode_audio(w.Audio(wave, w.SAMPLE_RATE), b.modules.audio_encoder)
-        return z[:, :, 55:71].contiguous()
+        begin = 39 if front else 55
+        return z[:, :, begin : begin + 16].contiguous()
 
 
 def render(b, g, h, clips):
