@@ -182,6 +182,8 @@ def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None):
             )
         if look not in (0, 3, 7):
             raise ValueError(look)
+        if mode == "fast" and getattr(g, "rgb_buffer", None) is not None:
+            r.readback = g.rgb_buffer
         r.look = look
         one = r.render(x[pos * f.FS : (pos + 16 + look) * f.FS], 2, None)
         t1 = time.perf_counter()
@@ -315,6 +317,19 @@ def main(a):
             flush=True,
         )
         qualified = None
+        if getattr(a, "stage_rgb", False):
+            from phase4.download import Readback
+
+            if (
+                (f.WIDTH, f.HEIGHT) != (640, 480)
+                or not a.warm_extents
+                or a.motion
+                or a.calibrated
+            ):
+                raise ValueError("Use a single owner and warmed 640 layout")
+            started = time.perf_counter()
+            g.rgb_buffer = Readback(f.WIDTH, locked=True, partial=False)
+            buffer_ms = 1000 * (time.perf_counter() - started)
         if getattr(a, "warm_extents", False):
             if not a.packed or not a.preflight or not a.host_cues:
                 raise ValueError("Warm both captured packed extents only")
@@ -412,6 +427,23 @@ def main(a):
         thermal.verify(before, thermal.sample())
         if qualified is not None and g.pixels.summary()["shapes"] != qualified:
             raise ValueError("New pixel shape on a timed call")
+        stats = g.stats() if g else {}
+        if getattr(a, "stage_rgb", False):
+            rgb = g.rgb_buffer
+            count = 2 * (samples + 3)
+            if (
+                not rgb.free
+                or sum(rgb.count) != count
+                or rgb.transferred != count * rgb.resident
+            ):
+                raise ValueError("Incomplete pinned RGB replay")
+            stats.update(
+                pinned_bytes=stats["pinned_bytes"] + rgb.resident,
+                rgb_bytes=rgb.resident,
+                rgb_count=rgb.count,
+                rgb_transferred=rgb.transferred,
+                rgb_setup_ms=buffer_ms,
+            )
         f.write(
             "complete.json",
             {
@@ -422,7 +454,7 @@ def main(a):
                 "reserved": torch.cuda.max_memory_reserved(),
                 "replay": g.replays if g else 0,
                 "eager": g.eager if g else 0,
-                "stats": g.stats() if g else {},
+                "stats": stats,
                 "thermal": thermal.sample(),
             },
         )
@@ -460,6 +492,7 @@ def arguments():
     p.add_argument("--defer", action="store_true")
     p.add_argument("--packed", action="store_true")
     p.add_argument("--warm-extents", action="store_true")
+    p.add_argument("--stage-rgb", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--calibrated", action="store_true")
     p.add_argument("--motion")
