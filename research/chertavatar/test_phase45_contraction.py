@@ -26,7 +26,7 @@ class ScaleCheck(unittest.TestCase):
                 dict(
                     mode=mode,
                     boundary=b,
-                    blocks=l,
+                    blocks=length,
                     arm=name,
                     dark_ticks=0,
                     black_ticks=0,
@@ -34,7 +34,7 @@ class ScaleCheck(unittest.TestCase):
                     jump_ticks=1,
                 )
                 for mode in ("fast", "whole")
-                for b, l in ((1110, 15), (1144, 12), (1188, 17))
+                for b, length in ((1110, 15), (1144, 12), (1188, 17))
                 for name in ("plain", "weak", "contract")
             ]
         )
