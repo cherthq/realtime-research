@@ -66,6 +66,11 @@ def main():
     p.add_argument("--method", default="fast")
     p.add_argument("--portraits", default="call02,call07")
     p.add_argument("--cool", type=float, default=0.25)
+    p.add_argument(
+        "--mouth",
+        action="store_true",
+        help="Recover the exact archived lip-band diagnostic",
+    )
     a = p.parse_args()
     src = f.ROOT.parent / a.source
     cfg = json.loads((src / "protocol.json").read_text())
@@ -92,7 +97,8 @@ def main():
         for who in a.portraits.split(","):
             seed = cfg["seed"] + int(who[-2:]) - 1
             state, _, _ = pose(b, who, seed)
-            boxes[who] = checked_box(eye_region(who), lip_region(who))
+            spots = lip_region(who)
+            boxes[who] = spots if a.mouth else checked_box(eye_region(who), spots)
             observer = Observer(boxes[who])
             with b.modules.video_decoder.conv_norm_out.register_forward_hook(
                 observer.capture
@@ -128,7 +134,12 @@ def main():
         thermal.verify(thermal0, thermal.sample())
     f.write(
         "complete.json",
-        dict(**vars(a), matched=total, blocks=cfg["blocks"], eye_boxes=boxes),
+        dict(
+            **vars(a),
+            matched=total,
+            blocks=cfg["blocks"],
+            **{"lip_boxes" if a.mouth else "eye_boxes": boxes},
+        ),
     )
 
 
