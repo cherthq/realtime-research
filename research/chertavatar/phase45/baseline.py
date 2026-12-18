@@ -155,11 +155,19 @@ def byte_count(prefix):
     return sum(z.numel() * z.element_size() for pair in prefix.values() for z in pair)
 
 
-def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None):
+def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None, due=None):
     f.put(b, state)
     torch.cuda.synchronize()
     front_stages = {}
-    t = time.perf_counter()
+    extra = {}
+    if due is not None:
+        from .metronome import PERIOD, wait_for
+
+        if mode != "fast":
+            raise ValueError("Pace individual packets only")
+        t = wait_for(due)
+    else:
+        t = time.perf_counter()
     if mode == "native":
         y = f.gen(b, feed(x, pos)).frames
         t1 = time.perf_counter()
@@ -186,16 +194,23 @@ def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None):
             r.readback = g.rgb_buffer
         r.look = look
         one = r.render(x[pos * f.FS : (pos + 16 + look) * f.FS], 2, None)
+        if due is not None:
+            torch.cuda.synchronize()
         t1 = time.perf_counter()
         front_stages = b.last_stage_ms
         if mode == "fast" and getattr(g, "defer_prefix", False):
             kv = byte_count(g.branches[0].out)
         else:
             kv = r.retained_bytes()
+        if due is not None:
+            t2 = wait_for(due + PERIOD)
+            extra["wakeup"] = [(t - due) * 1000, (t2 - (due + PERIOD)) * 1000]
         two = r.render(x[(pos + 16) * f.FS : (pos + 32 + look) * f.FS], 2, None)
         y = np.concatenate([one, two])
     torch.cuda.synchronize()
     end = time.perf_counter()
+    if due is not None:
+        end -= t2 - t1
     return (
         f.take(b),
         y,
@@ -206,6 +221,7 @@ def measure(b, state, x, pos, mode, g, *, trim=False, look=7, style=None):
             "prefix_bytes": kv,
             "stages": b.last_stage_ms,
             "front_stages": front_stages,
+            **extra,
         },
     )
 
@@ -239,6 +255,11 @@ def main(a):
         raise ValueError("Invalid sample definition")
     if set(modes) & {"native", "whole"} and a.look != 7:
         raise ValueError("Lookahead change requires split rendering")
+    paced = getattr(a, "metronome", False)
+    if paced and (a.cool or a.save or modes != ["fast"] or a.look != 7 or not a.mixed):
+        raise ValueError(
+            "Use the recorded half-packet replay without cooling or intermediate output"
+        )
     if a.motion and (
         a.trim or modes != ["fast"] or a.steps != 4 or f.WIDTH != 512 or f.HEIGHT != 384
     ):
@@ -373,6 +394,11 @@ def main(a):
             if a.save:
                 np.save(f.ROOT / (who + ".npy"), initial, allow_pickle=False)
             parents = dict.fromkeys(modes, h)
+            if paced:
+                from .metronome import PERIOD
+
+                torch.cuda.synchronize()
+                origin = time.perf_counter() + 0.050
             for i in range(a.blocks):
                 order = modes.copy()
                 shuf.shuffle(order)
@@ -388,6 +414,7 @@ def main(a):
                         trim=a.trim,
                         look=a.look,
                         style=style,
+                        due=origin + 2 * i * PERIOD if paced else None,
                     )
                     if b.position != (f.START + (i + 1) * 32) * f.FS or not f.exact(
                         b.sink, h[4]
@@ -493,6 +520,7 @@ def arguments():
     p.add_argument("--packed", action="store_true")
     p.add_argument("--warm-extents", action="store_true")
     p.add_argument("--stage-rgb", action="store_true")
+    p.add_argument("--metronome", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--calibrated", action="store_true")
     p.add_argument("--motion")
