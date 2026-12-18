@@ -37,6 +37,17 @@ def replace(block, source, name):
     return y.reshape(1, 2, 12, 16, 128).permute(0, 4, 1, 2, 3)
 
 
+def commit(current, sl, proposal):
+    """Convert the decoder's 4-history + 4-current indices to the current record."""
+    if (
+        tuple(current.shape) != (1, 128, 4, 12, 16)
+        or tuple(proposal.shape) != (1, 128, 2, 12, 16)
+        or sl not in (slice(4, 6), slice(6, 8))
+    ):
+        raise ValueError("Out-of-bounds correction")
+    current[:, :, sl.start - 4 : sl.stop - 4].copy_(proposal)
+
+
 class Inspect:
     """Single stream research hook on the raw serial split, with no persistent cache."""
 
@@ -85,7 +96,7 @@ class Inspect:
                 raise AssertionError("Missed or repeated preview")
             if self.pending is not None:
                 sl, proposal = self.pending
-                b.previous[0][:, :, sl].copy_(proposal)
+                commit(b.previous[0], sl, proposal)
                 self.pending = None
             return result
 

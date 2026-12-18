@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from phase45.preview import score, prefer, replace
+from phase45.preview import score, prefer, replace, commit
 
 
 class DecoderPreviewTest(unittest.TestCase):
@@ -24,6 +24,16 @@ class DecoderPreviewTest(unittest.TestCase):
             import torch
         except ImportError:
             self.skipTest("Requires worker PyTorch")
+        raw = torch.zeros(1, 128, 4, 12, 16)
+        edited = torch.ones(1, 128, 2, 12, 16)
+        commit(raw, slice(6, 8), edited)
+        self.assertFalse(raw[:, :, :2].any())
+        self.assertTrue(torch.equal(raw[:, :, 2:], edited))
+        commit(raw, slice(4, 6), edited * 2)
+        self.assertTrue(torch.equal(raw[:, :, :2], edited * 2))
+        self.assertTrue(torch.equal(raw[:, :, 2:], edited))
+        with self.assertRaises(ValueError):
+            commit(raw, slice(2, 4), edited)
         base = torch.zeros(1, 1, 128)
         x = torch.zeros(1, 128, 2, 12, 16)
         x[:, 0, 0] = 12
