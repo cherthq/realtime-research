@@ -18,6 +18,7 @@ from .exposure import RULES
 from .horizon import CYCLE
 from .illumination import EXTRA, construct, setup
 from .initialization import INTERVENTIONS, Start
+from .preview import Inspect, PREVIEW
 
 
 def sections(items, n):
@@ -104,7 +105,7 @@ def main():
     p.add_argument(
         "--arms",
         nargs="+",
-        choices=[*RULES, *EXTRA, *INTERVENTIONS],
+        choices=[*RULES, *EXTRA, *INTERVENTIONS, *PREVIEW],
         default=list(RULES),
     )
     p.add_argument("--cool", type=float, default=0.32)
@@ -134,6 +135,11 @@ def main():
         projection = setup(b, cfg["portrait"], a.arms)
         g, base = tools(b, cfg, x)
         anchor = order(base[5][0])
+        opening = (
+            np.load(source / "start.npy", allow_pickle=False)
+            if set(a.arms).intersection(PREVIEW)
+            else None
+        )
         before = thermal.sample()
         rng = random.Random(20261217)
         for start, last in ranges:
@@ -144,11 +150,12 @@ def main():
             variants = list(a.arms)
             rng.shuffle(variants)
             for name in variants:
-                guard = (
-                    Start(name)
-                    if name in INTERVENTIONS
-                    else construct(anchor, name, projection)
-                )
+                if name in PREVIEW:
+                    guard = Inspect(anchor, opening, name)
+                elif name in INTERVENTIONS:
+                    guard = Start(name)
+                else:
+                    guard = construct(anchor, name, projection)
                 edited = 0
                 state = states[start]
                 last_rgb = None
@@ -156,7 +163,7 @@ def main():
                     guard.reset(order(state[5][0]))
                     ctx = (
                         guard.during(mid)
-                        if name in INTERVENTIONS
+                        if name in INTERVENTIONS or name in PREVIEW
                         else observe(mid, guard)
                     )
                     with ctx:
