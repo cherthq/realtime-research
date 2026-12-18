@@ -31,3 +31,30 @@ class Contrast(unittest.TestCase):
         b = torch.tensor([2, float("nan"), 2], dtype=torch.bfloat16)
         c = rest.blend(a, b, torch.tensor([0.5, 0.0, -0.5]))
         self.assertEqual(c.tolist(), [1.5, 1.0, 0.5])
+
+    @unittest.skipIf(torch is None, "need torch")
+    def test_swap_keeps_auxiliary_read(self):
+        from types import SimpleNamespace as Item
+
+        probe = rest.reader("cpu")
+        active = list(torch.arange(48 * 4 * 4).unbind())
+        bank = Item(active=active, switches=0, profile="speaking", source={"quiet": []})
+        model = Item(
+            transformer_blocks=[
+                Item(attn2=Item(k_norm=torch.nn.Identity(), attention_function=None))
+                for _ in range(48)
+            ]
+        )
+        with probe.install(model, bank, 1):
+            self.assertTrue(
+                callable(model.transformer_blocks[28].attn2.attention_function)
+            )
+        bank.switches, bank.profile = 1, "quiet"
+        for tensor in active:
+            tensor.zero_()
+        with probe.install(model, bank, 1):
+            k, v = probe.bound_rows[1, 28]
+            self.assertEqual((int(k), int(v)), (449, 453))
+        with self.assertRaises(ValueError):
+            with probe.install(model, bank, 2):
+                pass

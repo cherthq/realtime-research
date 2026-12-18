@@ -75,9 +75,15 @@ class LocalRead(RegionCue):
                     if bank.switches:
                         raise ValueError("Late extra projection")
                     off = i * 4 * self.steps + step
+                    # Swap-backed banks omit the currently resident profile
+                    # from source. These must be clones before the first swap.
+                    rows = (
+                        bank.active
+                        if bank.profile == self.comparison
+                        else bank.source[self.comparison]
+                    )
                     self.bound_rows[key] = tuple(
-                        bank.source[self.comparison][off + j].clone()
-                        for j in [0, self.steps]
+                        rows[off + j].clone() for j in [0, self.steps]
                     )
                 k, v = self.bound_rows[key]
                 stack.enter_context(

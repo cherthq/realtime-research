@@ -11,7 +11,7 @@ from .rest import POLICIES
 from .tables import lines, save
 
 
-def audit(root, job="rest01", reference="rawfour01"):
+def audit(root, job="rest02", reference="rawfour01"):
     src = root / job
     control = root / reference
     cfg = json.loads((src / "protocol.json").read_text())
