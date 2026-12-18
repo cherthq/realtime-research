@@ -80,7 +80,7 @@ def main():
     ap.add_argument("global_job")
     ap.add_argument("regions")
     ap.add_argument(
-        "--study", choices=["external", "band", "camera"], default="external"
+        "--study", choices=["external", "band", "camera", "joint"], default="external"
     )
     a = ap.parse_args()
     comparisons = {
@@ -94,6 +94,7 @@ def main():
             ("sesplit", "selayout"),
             ("seoffset", "selayout"),
         ],
+        "joint": [("sesplit", "seguardlag"), ("seguard", "seguardlag")],
         "camera": [("sewhole", "sefixed"), ("sewaist", "sefixed")],
     }[a.study]
     jobs = {s for pair in comparisons for s in pair}

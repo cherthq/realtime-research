@@ -18,6 +18,7 @@ METHODS = {
     "split": (4, "fast"),
     "few": (2, "fast"),
     "guard": (4, "fast"),
+    "guardlag": (4, "fast"),
     "layout": (4, "fast"),
     "offset": (4, "fast"),
     "fixed": (4, "whole"),
@@ -104,7 +105,11 @@ def render(b, g, item, src, method, mode, cool):
 
         guard = Layout(order(state[5][0]), method)
     else:
-        guard = Guard(order(state[5][0]), "weak") if method == "guard" else None
+        guard = (
+            Guard(order(state[5][0]), "weak")
+            if method in ("guard", "guardlag")
+            else None
+        )
     previous = None
     light = []
     frozen = 0
@@ -127,9 +132,16 @@ def render(b, g, item, src, method, mode, cool):
         else:
             t = time.perf_counter()
             guard.reset(order(state[5][0]))
-            with observe(True, guard):
-                state, y, timing = measure(b, state, data, pos, mode, g)
-            intervention = guard.info()
+            if method == "guardlag":
+                from .timing import shift_packet_inputs
+
+                with shift_packet_inputs(g, 1), observe(True, guard):
+                    state, y, timing = measure(b, state, data, pos, mode, g)
+                intervention = dict(**guard.info(), shift=1)
+            else:
+                with observe(True, guard):
+                    state, y, timing = measure(b, state, data, pos, mode, g)
+                intervention = guard.info()
             total = 1000 * (time.perf_counter() - t)
             timing["front"] += total - timing["ms"]
             timing["ms"] = total
