@@ -1,0 +1,7 @@
+# Which GPU kernels still cost time at 4:3?
+
+The 640 × 480 split path can be faster than real time on an average block while routinely missing the 640 ms deadline for its first half. Repeat six blocks of the fixed geometry screen on call02 at both 4:3 resolutions. Profile both halves of blocks 2 and 5 using PyTorch's CUDA activity collector. Verify the raw images and outgoing state against uninstrumented data for all six. Hold the four evaluations, full 16+7 acoustic range and decoder trim constant.
+
+Take the full bank for both sizes when it fits. If 640 × 480 does not fit or fails validation, use the calibrated single-bank control for the larger measurement. Do not combine prompt rebuilds with steady-state effects. Each profile stays instrumented. Use the original uninstrumented clocks for all throughput claims. Summing kernel names measures work, including instrumentation, and can count overlap. Coarse kernel groups are estimates because a name may omit its mathematical operator. No rank or wall time claim from this instrument.
+
+Only consider changes with a plausible route to improve the actual active first-packet deadline. Keep exact outputs, four solver evaluations, matching state and equal speech. A new decoder shape is evaluated separately. Do not change GPU clocks, uncap playback, postpone audio, change model precision, prefetch unavailable speech or compare against thermal throttling.
