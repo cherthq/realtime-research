@@ -21,16 +21,17 @@ from phase4.deferred import install
 from phase4.harmonic import mask
 
 from .baseline import digest, engine, pose, solver
-from .motion import RULES, vary, opening
+from .motion import RULES, opening
 from .sequence import signal
+from .sway import METHODS, DisplayMemory
 
 
-class Single(Renderer):
+class Single(DisplayMemory, Renderer):
     """Time one selected rule, with histories and audio left alone."""
 
     def __init__(self, b, g, portrait, name):
         super().__init__(b, engine=g, trim=False)
-        if name not in RULES:
+        if name not in RULES and name not in METHODS:
             raise ValueError("Unknown motion rule")
         self.mask = torch.as_tensor(mask(location(portrait))[..., 0], device=b.device)
         self.name = name
@@ -39,15 +40,19 @@ class Single(Renderer):
     def decode_window(self, decoder, z, start, end, *args, **kw):
         if (start, end) not in ((0, 16), (0, 32), (16, 32)):
             raise ValueError("Wrong clock")
-        if RULES[self.name][0] in ("anchor", "swing") and self.initial is None:
+        if (
+            self.name in RULES
+            and RULES[self.name][0] in ("anchor", "swing")
+            and self.initial is None
+        ):
             if start != 0:
                 raise ValueError("Expected a cold opening")
             self.initial = opening(z)
-        revised = vary(z, start, self.mask, self.name, self.initial)
+        revised = self.filter(z, start, self.name)
         return super().decode_window(decoder, revised, start, end, *args, **kw)
 
 
-class Tap(Renderer):
+class Tap(DisplayMemory, Renderer):
     def decode_window(self, decoder, z, start, end, *args, **kw):
         if (
             self.trim
@@ -68,7 +73,7 @@ class Tap(Renderer):
             self.initial = opening(z)
         native = super().decode_window
         for arm in [*self.order, "plain"]:
-            y = vary(z, start, self.mask, arm, self.initial)
+            y = self.filter(z, start, arm)
             (image,) = native(decoder, y, start, end, *args, **kw)
             if (
                 image.shape[0] < 32
@@ -95,7 +100,7 @@ def main():
     parser.add_argument("--blocks", type=int, default=24)
     parser.add_argument("--cool", type=float, default=0.49, help="Between packets")
     parser.add_argument(
-        "--arms", nargs="+", choices=list(RULES), default=list(RULES)[1:10]
+        "--arms", nargs="+", choices=[*RULES, *METHODS], default=list(RULES)[1:10]
     )
     a = parser.parse_args()
     people = a.portraits.split(",")

@@ -79,7 +79,7 @@ def main():
                     lag=lag,
                     scheduled=len(group),
                     tracked=int(group.px.count()),
-                    median_px=group.px.median(),
+                    median_px=group.px.median() if group.px.notna().any() else np.nan,
                 )
             )
     result = summary(frames, shots)
