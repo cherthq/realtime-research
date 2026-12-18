@@ -138,6 +138,27 @@ class ExternalStudy(unittest.TestCase):
         self.assertEqual(scale(face, face)["span_ratio"], 1)
         self.assertEqual(scale([dict(ok=0)] * 13, face)["span_ratio"], "")
 
+    def test_silent_window_is_matched(self):
+        from phase45.quiet_control import compare, shifts
+
+        item = dict(
+            key="test",
+            frames=1200,
+            spans=[[100 * 1920, 160 * 1920], [400 * 1920, 460 * 1920]],
+        )
+        times = np.array([i for i in range(0, 1200, 4) if (i + 89) % 25 != 24])
+        gape = np.zeros(1200)
+        active = np.zeros(1200, bool)
+        for (a, b, _, _), d in shifts(item):
+            self.assertTrue(d and d % 100 == 0)
+            active[a:b] = True
+            gape[a:b] = 0.32
+        events = list(compare(item, times, gape, active))
+        self.assertEqual([(e["real"], e["silent"]) for e in events], [(1, 0), (1, 0)])
+        active[100 + events[0]["d"]] = True
+        with self.assertRaisesRegex(ValueError, "Speech in silent"):
+            list(compare(item, times, gape, active))
+
     def test_schedule(self):
         x = np.full(960, np.int16(9), np.int16)
         a, s = place(100, [(0, x), (80, x)])

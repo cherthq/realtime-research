@@ -147,6 +147,7 @@ def main():
     parser.add_argument("jobs", nargs="+")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--framing", action="store_true")
+    parser.add_argument("--silent", action="store_true")
     a = parser.parse_args()
     frames = audit(a.root, a.jobs, a.pilot)
     d = pd.concat(frames.values())
@@ -161,6 +162,15 @@ def main():
     print(out.median().round(3).to_string())
     if not a.pilot:
         a.dest.mkdir(exist_ok=True, parents=True)
+        if a.silent:
+            from .quiet_control import audit as quiet
+
+            detail, totals = quiet(a.root, dict(zip(frames, a.jobs, strict=True)))
+            for part, result in [("speech_events", detail), ("silence", totals)]:
+                result.to_csv(
+                    a.dest / f"external_{part}.csv", index=False, lineterminator="\n"
+                )
+            print(totals.to_string(index=False))
         if a.framing:
             from .framing import framing
 
