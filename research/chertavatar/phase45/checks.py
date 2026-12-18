@@ -152,7 +152,30 @@ def duration(root, transfer=True):
     )
     if transfer:
         ids = {f"long{tag}{i:02}" for i in range(1, 11) for tag in "cx"}
-        require(ids <= set(x.name), "Missing long confirmation")
+        ids.remove("longx01")
+        ids.add("longx01r")
+        require(
+            ids <= set(x.name) and "longx01" not in set(x.name),
+            "Missing long confirmation or invalid pre-action baseline",
+        )
+        trace = pd.read_csv(root / "allocator.csv").set_index("name")
+        require(
+            trace.index.is_unique
+            and set(trace.index)
+            == {"longc01", "longx01", "allocbase", "allocopen", "longx01r"},
+            "Incomplete allocator controls",
+        )
+        require(
+            trace.opening.eq(25).all()
+            and trace.loc["allocopen", "same_origin"] == 25
+            and trace.loc["allocopen", "decoder"] < 90
+            and trace.loc["longx01", "common_prefix"]
+            < trace.loc["longx01", "before_action"]
+            and trace.loc["longx01r", "common_prefix"]
+            >= trace.loc["longx01r", "before_action"]
+            > 0,
+            "Invalid rerun eligibility",
+        )
     for left, right in [
         ("dark_ticks", "dark_s"),
         ("black_ticks", "almost_black_s"),

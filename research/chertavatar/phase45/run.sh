@@ -17,6 +17,14 @@ case "$kind" in
 gpu)
   py=${CHERT_GPU_PY:?}
   export CUDA_VISIBLE_DEVICES=0
+  # A different allocator changed the VAE output and its clock on H100.
+  # Never inherit an undocumented override from another research job.
+  unset PYTORCH_ALLOC_CONF PYTORCH_CUDA_ALLOC_CONF
+  case "${CHERT_ALLOCATION:-expandable}" in
+    expandable) export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True ;;
+    default) ;;
+    *) echo 'Expected CHERT_ALLOCATION=expandable or default' >&2; exit 64 ;;
+  esac
   exec 9>"$HOME/.chertavatar-gpu0.lock"
   flock -n 9 || exit 75
   jobs=$(nvidia-smi -i 0 --query-compute-apps=pid --format=csv,noheader)
@@ -29,6 +37,9 @@ torch) py=${CHERT_GPU_PY:?};export CUDA_VISIBLE_DEVICES='' ;;
 esac
 mkdir -p "$CHERT_OUTPUT"
 mkdir "$CHERT_OUTPUT/$job"
+if [[ $kind == gpu ]]; then
+  printf '%s\n' "${CHERT_ALLOCATION:-expandable}" >"$CHERT_OUTPUT/$job/allocator.txt"
+fi
 trap 'echo $? > "$CHERT_OUTPUT/$job.exit"' EXIT
 timeout -k 10s "${CHERT_LIMIT:-600}" "$py" -c '
 import os, runpy, sys
