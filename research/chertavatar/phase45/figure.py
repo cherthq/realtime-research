@@ -407,10 +407,13 @@ def cuts(root):
         text(40, 176, "A. Mean error over time", 21, weight=700),
         text(659, 176, "B. First 400 ms of listening", 21, weight=700),
     ]
+
     def x(i):
         return 90 + 500 * (i + 16) / 32
+
     def y(v):
         return 477 - v * 1800
+
     svg += [
         '<rect x="90" y="230" width="250" height="247" fill="#f2f4f7"/>',
         text(215, 211, "Published speech packet", 15, SUB, "middle"),
@@ -438,8 +441,10 @@ def cuts(root):
         svg.append(
             f'<rect x="{xx - 3.5}" y="{yy - 3.5}" width="7" height="7" fill="white" stroke="{NOTE}" stroke-width="2"/>'
         )
+
     def z(v):
         return 738 + 300 * v / 0.16
+
     for v in [0, 0.04, 0.08, 0.12, 0.16]:
         svg += [
             line(z(v), 222, z(v), 477),
@@ -486,10 +491,117 @@ def cuts(root):
     return end(svg)
 
 
+def display_budget(folder):
+    rows = pd.read_csv(folder / "external_spread.csv")
+    all_rows = rows[(rows.comparison == "split") & (rows.order == "all")]
+    table = all_rows.set_index(["method", "side"])
+    if not table.index.is_unique or len(table) != 6 or not table.samples.eq(1648).all():
+        raise ValueError("Incomplete spread of tested packets")
+    title = "Can the renderer finish 16 frames within 640 ms?"
+    parts = page(
+        title,
+        "Range, median and slowest observed packet times on 20 public development cases. The vertical line marks a single packet budget.",
+        "CHERTAVATAR   /   STREAMEVAL DEVELOPMENT INPUTS   ·   FOUR STEPS   ·   512 × 384",
+        606,
+    )
+    parts += [
+        text(
+            40,
+            124,
+            "1,648 matched blocks. The first and second packets each cover 640 ms of generated speech or silence.",
+            18,
+            SUB,
+        ),
+        text(40, 176, "Packet", 16, SUB, weight=700),
+        text(222, 176, "Render time in ms", 16, SUB, weight=700),
+    ]
+    for x, caption in zip(
+        [828, 907, 992, 1080], ["Median", "P95", "Max", "Late"], strict=True
+    ):
+        parts.append(text(x, 176, caption, 16, SUB, "end", 700))
+
+    def loc(t):
+        return 222 + t * 520 / 1200
+
+    for tick in (0, 200, 400, 640, 800, 1000, 1200):
+        color = NOTE if tick == 640 else "#dae2ea"
+        parts += [
+            line(loc(tick), 206, loc(tick), 469, color, 2 if tick == 640 else 1),
+            text(
+                loc(tick),
+                494,
+                str(tick),
+                15,
+                NOTE if tick == 640 else SUB,
+                "middle",
+                700 if tick == 640 else 400,
+            ),
+        ]
+    parts += [
+        text(loc(640), 199, "Deadline", 15, NOTE, "middle", 700),
+        line(40, 337, 1080, 337),
+    ]
+    for j, (side, desc, method, label) in enumerate(
+        [
+            ("front", "First", "split", "eager"),
+            ("front", "First", "fast", "optimized"),
+            ("back", "Second", "split", "eager"),
+            ("back", "Second", "fast", "optimized"),
+        ]
+    ):
+        t = table.loc[(method, side)]
+        y = 230 + j * 66 + (14 if j >= 2 else 0)
+        color = B if method == "fast" else A
+        median = t["median"]
+        parts += [
+            text(40, y + 6, f"{desc} · {label}", 16, color, weight=700),
+            line(loc(t.fastest), y, loc(t.slowest), y, color, 2),
+            line(loc(median), y, loc(t.p95), y, color, 9),
+            f'<circle cx="{loc(median)}" cy="{y}" r="6" stroke="white" stroke-width="2" fill="{color}"/>',
+        ]
+        for q in [t.fastest, t.slowest]:
+            parts.append(line(loc(q), y - 6, loc(q), y + 6, color, 2))
+        for x, k in zip(
+            [828, 907, 992, 1080], ["median", "p95", "slowest", "late"], strict=True
+        ):
+            parts.append(
+                text(
+                    x,
+                    y + 6,
+                    f"{t[k]:,.0f}",
+                    17,
+                    color if k == "late" else INK,
+                    "end",
+                    700,
+                )
+            )
+    parts += [
+        text(
+            40,
+            538,
+            "Thin lines span all measured times. Thick lines run from the median to the 95th percentile.",
+            17,
+            SUB,
+        ),
+        text(
+            40,
+            571,
+            "Includes GPU readback. Excludes cold start, cooling breaks, encoding, the network and playback on a phone.",
+            17,
+            SUB,
+        ),
+    ]
+    return end(parts)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", nargs="?", type=Path, default=HERE)
     a = p.parse_args()
+    if (a.root / "external_spread.csv").exists():
+        (a.root / "deadlines.svg").write_text(
+            display_budget(a.root), encoding="utf-8", newline="\n"
+        )
     if (a.root / "unheard_time.csv").exists():
         (a.root / "cuts.svg").write_text(cuts(a.root), encoding="utf-8", newline="\n")
     if (a.root / "durability.csv").exists():

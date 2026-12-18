@@ -149,6 +149,39 @@ def summary(df, arm, a, b):
     return result, per
 
 
+def spread(df, arm, a, b):
+    # Cached and graph timings come from separate processes for this comparison.
+    rows = []
+    for method in (a, b):
+        parts = ("ms", "front", "back") if arm == "split" else ("ms",)
+        masks = [("all", np.ones(len(df), dtype=bool))]
+        if arm != "cached":
+            masks.extend(
+                [("first", df["first"] == method), ("second", df["first"] != method)]
+            )
+        for side in parts:
+            limit = 1280 if side == "ms" else 640
+            for order, valid in masks:
+                z = df.loc[valid, method + "_" + side]
+                rows.append(
+                    dict(
+                        comparison=arm,
+                        method=method if arm != "cached" or method == b else "cached",
+                        side=side,
+                        order=order,
+                        samples=len(z),
+                        late=(z > limit).sum(),
+                        budget=limit,
+                        fastest=rnd(z.min()),
+                        median=rnd(z.median()),
+                        p95=rnd(z.quantile(0.95)),
+                        p99=rnd(z.quantile(0.99)),
+                        slowest=rnd(z.max()),
+                    )
+                )
+    return rows
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
@@ -160,6 +193,7 @@ def main():
     p.add_argument("--pilot", action="store_true")
     a = p.parse_args()
     matched, rows, overall, whole = {}, [], [], None
+    timing = []
     for j, arm in enumerate(MODES):
         job = getattr(a, arm)
         if job is None:
@@ -174,6 +208,10 @@ def main():
             for k in ("ms", "front", "back"):
                 df["whole_" + k] = whole["whole_" + k]
         item, part = summary(df, arm, *MODES["split" if arm == "split" else "whole"])
+        if not a.pilot:
+            timing.extend(
+                spread(df, arm, *MODES["split" if arm == "split" else "whole"])
+            )
         item["peak_gib"] = rnd(status["peak"] / 2**30)
         item["reserved_gib"] = rnd(status["reserved"] / 2**30)
         item["matches_prior"] = len(df) if prior else ""
@@ -184,7 +222,7 @@ def main():
     print(pd.DataFrame(overall).round(3).to_string(index=False))
     if not a.pilot:
         a.dest.mkdir(exist_ok=True, parents=True)
-        for name, data in [("speed", overall), ("rates", rows)]:
+        for name, data in [("speed", overall), ("rates", rows), ("spread", timing)]:
             pd.DataFrame(data).to_csv(
                 a.dest / f"external_{name}.csv", index=False, lineterminator="\n"
             )
