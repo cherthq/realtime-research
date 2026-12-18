@@ -421,7 +421,19 @@ def arguments():
     p.add_argument("--save", action="store_true")
     p.add_argument("--preflight", action="store_true")
     p.add_argument("--resident", action="store_true")
-    p.add_argument("--host-cues", choices=("warm", "cold", "serial", "late1", "late2"))
+    p.add_argument(
+        "--host-cues",
+        choices=(
+            "warm",
+            "cold",
+            "serial",
+            "late1",
+            "late2",
+            "overlap1",
+            "overlap2",
+            "overlap3",
+        ),
+    )
     p.add_argument("--serial", action="store_true")
     p.add_argument("--stock-cache", action="store_true")
     p.add_argument("--defer", action="store_true")

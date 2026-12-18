@@ -13,7 +13,8 @@ import torch
 
 from .resident import same, size
 
-MODES = ("warm", "cold", "serial", "late2", "late1")
+SPLITS = {"overlap1": 1, "overlap2": 2, "overlap3": 3}
+MODES = ("warm", "cold", "serial", "late2", "late1", *SPLITS)
 
 
 def reserve(count):
@@ -54,7 +55,10 @@ class Pipeline:
         if mode not in MODES:
             raise ValueError("Unknown staging mode")
         self.mode = mode
-        self.first = {"cold": 0, "late2": 2, "late1": 3}.get(mode, 1)
+        self.first = {"cold": 0, "late2": 2, "late1": 3, **SPLITS}.get(mode, 1)
+        self.armed = False
+        self.request = None
+        self.submitted = 0
         self.profile = "speaking"
         self.switches = 0
         self.checks = 0
@@ -126,6 +130,20 @@ class Pipeline:
         before, self.profile = self.profile, None
         if before is None or (profile, self.first) not in self.stash:
             raise RuntimeError("Invalid or incomplete cue")
+        if self.armed:
+            # The worker synchronizes the device between selecting the cue
+            # and entering the first solver level. Hold only the name here.
+            self.request = profile
+        else:
+            self.submit(profile)
+        if self.first:
+            other = self.alts.pop(profile)
+            self.flip(self.head, other)
+            self.alts[before] = other
+        self.profile = profile
+        self.switches += 1
+
+    def submit(self, profile):
         origin = torch.cuda.current_stream()
         tx = self.stream if self.mode != "serial" else origin
         # If an earlier packet stopped after any solver call, this stream
@@ -136,16 +154,16 @@ class Pipeline:
             for step, dst in self.slots.items():
                 dst.copy_(self.stash[profile, step], non_blocking=True)
                 self.pending[step] = tx.record_event()
-        if self.first:
-            other = self.alts.pop(profile)
-            self.flip(self.head, other)
-            self.alts[before] = other
-        self.profile = profile
-        self.switches += 1
+        self.submitted += 1
 
     def ready(self, step):
         if self.profile is None:
             raise RuntimeError("Interrupted cue")
+        if self.request is not None:
+            if step != 0 or self.profile != self.request:
+                raise RuntimeError("Solver bypassed a requested cue")
+            self.submit(self.request)
+            self.request = None
         event = self.pending.pop(step, None)
         if event is not None:
             torch.cuda.current_stream().wait_event(event)
@@ -159,6 +177,7 @@ def prime(g, b, mode):
     pipeline = Pipeline(mode)
     with patch.object(graphs, "CueSlots", pipeline.allocate):
         g.prime(b, reclaim=True)
+    pipeline.armed = mode in SPLITS
     old = g.stats
     execute = g.execute
 
@@ -174,6 +193,8 @@ def prime(g, b, mode):
             pinned_bytes=pipeline.pinned,
             checked=pipeline.checks,
             transfer_policy=pipeline.mode,
+            submissions=pipeline.submitted,
+            armed=pipeline.armed,
         )
 
     g.execute = await_level
