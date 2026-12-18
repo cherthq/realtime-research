@@ -114,6 +114,18 @@ def packets(root, job, ref, selected):
     path = root / job
     cfg = json.loads((path / "protocol.json").read_text())
     base = json.loads((root / ref / "protocol.json").read_text())
+    # The original unpaced screen predates the optional metronome flag.
+    # Treat an omitted flag as False only on traces with no release times.
+    for setting, folder in [(cfg, path), (base, root / ref)]:
+        if "metronome" not in setting:
+            require(
+                ref == "rgb640"
+                and not any(
+                    "wakeup" in row for row in tables.lines(folder / "blocks.jsonl")
+                ),
+                "Missing clock mode on paced data",
+            )
+            setting["metronome"] = False
     require(cfg == base, "Mismatched input")
     if job != ref:
         used = json.loads((path / "rowpack.json").read_text())

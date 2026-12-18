@@ -115,7 +115,7 @@ def quality(cases, motion):
         for k in LAGS:
             m = motion[(motion.method == name) & (motion.lag == k)]
             require(len(m) == 20 and set(m.key) == set(base.index), "Missing motion")
-            ratio = pd.to_numeric(m.ratio.replace("", np.nan)).dropna()
+            ratio = pd.to_numeric(m.ratio[m.ratio.ne("")]).dropna()
             d[f"count{k}"] = len(ratio)
             d[f"ratio{k}"] = ratio.median()
         yield d
