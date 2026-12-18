@@ -259,11 +259,12 @@ def main():
     core(args.root)
     if not args.partial:
         from .checks import audit
-        from . import extended_checks
+        from . import extended_checks, service_checks
 
         replay(args.root)
         audit(args.root)
         extended_checks.audit(args.root)
+        service_checks.audit(args.root)
         completed = ledger(args.root)
         need(
             set(pd.read_csv(args.root / "timings.csv").job) <= completed,

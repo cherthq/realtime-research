@@ -5,9 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import playback
 from .sequence import FS
-from .tables import save
 
 
 def receipt(requests, events):
@@ -128,6 +126,9 @@ def handoff(r):
 
 
 def main():
+    from . import playback
+    from .tables import save
+
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
