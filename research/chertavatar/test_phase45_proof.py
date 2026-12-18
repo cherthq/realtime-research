@@ -18,6 +18,53 @@ class Revision(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("pandas"), "evidence environment needs pandas")
 class Proof(unittest.TestCase):
+    def test_lit_periods_use_only_original_threshold(self):
+        import numpy as np
+        from phase45.durability import periods
+
+        baseline = np.full(45024, 120.0)
+        variant = np.full(45024, 190.0)
+        variant[799] = 60
+        baseline[800] = 59
+        variant[44799] = 59
+        variant[44800:] = 0
+        self.assertEqual(list(np.nonzero(~periods(baseline, variant))[0]), [1, 55])
+        with self.assertRaises(ValueError):
+            periods(baseline[:-1], variant)
+
+    def test_one_dominant_failure(self):
+        import pandas as pd
+        from phase45.durability import breakdown
+
+        data = []
+        for g, a, b in (("dev", 150, 3), ("shared", 40, 0), ("new", 0, 1)):
+            data.append(
+                dict(
+                    group=g,
+                    seed=1,
+                    dark_a=a,
+                    dark_b=b,
+                    dark_saved=a - b,
+                    jumps_saved=1,
+                    black_a=0,
+                    black_b=0,
+                    actions=7,
+                    blocks=100,
+                    more_late=0,
+                    more_frozen=0,
+                    more_black_events=0,
+                    in_range=True,
+                    movement_8=1,
+                    movement_32=1,
+                    movement_64=1,
+                )
+            )
+        transfer = list(breakdown(pd.DataFrame(data)))[-1]
+        self.assertEqual(transfer["n"], 2)
+        self.assertEqual(transfer["min_saved_excluding_one"], -1)
+        self.assertEqual(transfer["new_dark"], 1)
+        self.assertEqual(transfer["seeds"], 1)
+
     def test_modified_outcome(self):
         import pandas as pd
         from phase45.evidence import verify_speed
