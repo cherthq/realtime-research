@@ -1,11 +1,12 @@
 """Subtract only a portrait-calibrated direction from the final clean estimate."""
 
+from .contraction import FILTERS, Filtered
 from .exposure import Guard, RULES, scale
 from .photometry import directions
 from .trigger import HOLDS, Timed
 
 LIGHT = ("luma", "tint", "luma_if", "tint_if", "turned")
-EXTRA = (*LIGHT, *HOLDS)
+EXTRA = (*LIGHT, *HOLDS, *FILTERS)
 ARMS = ("plain", "weak", *LIGHT)
 
 
@@ -67,6 +68,8 @@ class Calibrated(Guard):
 def construct(anchor, name, means):
     if name in RULES:
         return Guard(anchor, name)
+    if name in FILTERS:
+        return Filtered(anchor, name)
     if name in HOLDS:
         return Timed(anchor, name)
     return Calibrated(anchor, name, means)
