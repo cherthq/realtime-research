@@ -273,6 +273,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("side", choices=TRIALS)
     p.add_argument("--pilot", action="store_true")
+    p.add_argument("--resident", action="store_true")
     p.add_argument("--cool", type=float, default=0.23)
     a = p.parse_args()
     sources = cases()[::2]
@@ -302,7 +303,7 @@ def main():
     n = 0
     with torch.inference_mode(), solver(b, 4):
         warm, _, _ = pose(b, "call02", SEED)
-        g = engine(b, serial=True)
+        g = engine(b, serial=True, preflight=a.resident, resident=a.resident)
         y = np.zeros(23 * FS, np.int16)
         render(b, g, warm, (y, y))
         render(b, g, warm, (sounds[0][: 23 * FS], sounds[0][16 * FS :]))
