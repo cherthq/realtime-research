@@ -64,7 +64,7 @@ def speed(d):
             raise ValueError("Invalid or non-identical pairing")
         xlim = 1370 if limit == 1280 else 1130
 
-        def x(value):
+        def x(value, xlim=xlim):
             return 270 + value * 705 / xlim
 
         if group != "back":
@@ -157,10 +157,137 @@ def speed(d):
     return end(svg)
 
 
+def timing(root, names):
+    """Plot observed windows only. Break the line at measurements without speech."""
+    svg = page(
+        "Audio boundaries and lip timing over 80 seconds",
+        "Absolute clock position is preserved across every ten-second window. "
+        "Positive signed offsets mean the corresponding mouth movement was later than the sound.",
+        "CHERTAVATAR   /   OFFLINE CONTROL   ·   AVATAR-FOREVER   ·   768 × 512",
+        638,
+    )
+    svg.extend(
+        [
+            text(
+                40,
+                119,
+                "Same recorded sound, reference and noise within each pair. Positive offsets mean the mouth moved later.",
+                18,
+                SUB,
+            ),
+            line(42, 159, 82, 159, A, 3.5),
+            text(96, 165, "Original proportional allocation", 18, A, weight=700),
+            line(413, 159, 453, 159, B, 3.5),
+            text(466, 165, "Fixed seven-tick lead", 18, B, weight=700),
+            text(1076, 165, "SyncNet offset · 40 ms grid", 17, SUB, "end"),
+        ]
+    )
+    if not 0 < len(names) <= 2:
+        raise ValueError("Expected one or two comparisons")
+    for index, (tag, caption) in enumerate(names):
+        panel = pd.read_csv(root / (tag + ".csv")).set_index("rule")
+        lag = pd.read_csv(root / (tag + "_lag.csv"))
+        p = lag[lag.injected.eq(0)].pivot(index="at", columns="job", values="lag_ms")
+        if p.index.tolist() != list(range(0, 2000, 250)):
+            raise ValueError("Missing timing window")
+        left = 110 + index * 534
+        width = 417 if len(names) == 2 else 943
+
+        def y(v):
+            return 352 - v * 0.52
+
+        def xpos(j, left=left, width=width):
+            return left + width * j / 7
+
+        svg.append(text(left - 69, 205, caption, 20, weight=700))
+        for value in (-240, -160, -80, 0, 80, 160, 240):
+            top = y(value)
+            svg.append(
+                line(
+                    left - 7,
+                    top,
+                    left + width + 7,
+                    top,
+                    SUB if value == 0 else "#dbe3eb",
+                    1.2,
+                )
+            )
+            tick = "0" if not value else f"{value:+d}".replace("-", "−")
+            svg.append(text(left - 18, top + 5, tick, 16, SUB, "end"))
+        for j in range(8):
+            svg.append(text(xpos(j), 506, j * 10, 16, SUB, "middle"))
+        svg.append(
+            text(
+                left + width / 2,
+                536,
+                "Start of 10-second section (s)",
+                17,
+                SUB,
+                "middle",
+            )
+        )
+        traces = [("stock", A), ("seven", B)]
+        for rule, c in traces:
+            current = p[panel.at[rule, "job"]]
+            prev = None
+            for j, lag_ms in enumerate(current):
+                if pd.isna(lag_ms):
+                    prev = None
+                    continue
+                x = xpos(j)
+                z = y(float(lag_ms))
+                if prev is not None:
+                    svg.append(line(*prev, x, z, c, 3.3))
+                prev = (x, z)
+        for j in range(8):
+            for rule, c in traces:
+                v = p[panel.at[rule, "job"]].iloc[j]
+                if pd.isna(v):
+                    continue
+                x = xpos(j)
+                z = y(v)
+                if rule == "stock":
+                    svg.append(
+                        f'<circle cx="{x}" cy="{z}" r="6.4" fill="white" stroke="{c}" stroke-width="3"/>'
+                    )
+                else:
+                    svg.append(
+                        f'<rect x="{x - 4.2}" y="{z - 4.2}" width="8.4" height="8.4" fill="{c}"/>'
+                    )
+    svg.extend(
+        [
+            line(40, 558, 1080, 558),
+            text(
+                40,
+                589,
+                "Each point uses one decoded video section. Gaps mean no reliable estimate. Units on the left are milliseconds.",
+                17,
+                SUB,
+            ),
+            text(
+                40,
+                615,
+                "The fixed rule preserves a constant lead until the final partial block. This test excludes network and phone playback.",
+                17,
+                SUB,
+            ),
+        ]
+    )
+    return end(svg)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", nargs="?", type=Path, default=HERE)
     a = p.parse_args()
+    if (a.root / "anchor.csv").exists():
+        names = [("anchor", "A. Initial portrait and seed")]
+        if (a.root / "second.csv").exists():
+            names.append(("second", "B. Other portrait and seed"))
+        (a.root / "alignment.svg").write_text(
+            timing(a.root, names), encoding="utf-8", newline="\n"
+        )
+
     (a.root / "speed.svg").write_text(
         speed(pd.read_csv(a.root / "timings.csv")), encoding="utf-8", newline="\n"
     )

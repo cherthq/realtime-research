@@ -28,7 +28,7 @@ def snapshot(sequence, i, j):
 
 
 def nearest(tick, n):
-    i, j = divmod(int(tick), TICKS)
+    i = int(tick) // TICKS
     if not 0 <= i < n:
         raise ValueError(tick)
     choices = np.concatenate(

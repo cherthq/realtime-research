@@ -24,7 +24,7 @@ def calibration(data):
             active = x > (0.27 if key == "radius" else 0.15)
             event = d.dark > 0
 
-            def onset(selector):
+            def onset(selector, idx=idx):
                 return (
                     int(idx[(idx >= 416) & selector].min())
                     if (selector & (idx >= 416)).any()

@@ -45,11 +45,15 @@ def service(doc, data):
             raise ValueError("Invalid clock")
         if i > 0 and v["until_pipe"] < data[i - 1]["until_pipe"]:
             raise ValueError("Clock goes backwards")
-        if i >= 3 and split:
-            if min(v["front"], v["back"]) <= 0 or not math.isclose(
-                v["front"] + v["back"], v["ms"], abs_tol=0.005
-            ):
-                raise ValueError("Inconsistent service interval")
+        if (
+            i >= 3
+            and split
+            and (
+                min(v["front"], v["back"]) <= 0
+                or not math.isclose(v["front"] + v["back"], v["ms"], abs_tol=0.005)
+            )
+        ):
+            raise ValueError("Inconsistent service interval")
     cost = np.asarray([d["ms"] for d in data])
     block = cost[3:]
     wanted = {

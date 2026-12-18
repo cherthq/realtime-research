@@ -60,7 +60,7 @@ def states(root, specs):
             if ref[k]["state"][:4] != r["state"][:4]:
                 raise ValueError("Clock, audio or random state changed")
 
-        def count(match):
+        def count(match, ref=ref, values=values):
             return sum(match(r, ref[k]) for k, r in values.items())
 
         times = np.array([r["ms"] for r in seq])

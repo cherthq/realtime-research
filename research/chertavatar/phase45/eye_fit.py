@@ -75,7 +75,7 @@ def scores(y, estimate):
     result["mae"] = np.mean(abs(y[good] - estimate[good]))
     for name, width in [("", 1), ("sustained_", 10)]:
 
-        def positions(x):
+        def positions(x, width=width):
             out = np.zeros(len(good), bool)
             for a, b in spans((x < 0.65) & good):
                 if b - a >= width:

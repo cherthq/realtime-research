@@ -118,7 +118,7 @@ class Projection(unittest.TestCase):
             (0.375, 44.5),
         ]:
 
-            def selected(weight):
+            def selected(weight, arm=arm):
                 return visibility.attend(
                     mean, q, k, k, 1, None, 1536, torch.tensor(arm), weight
                 )
