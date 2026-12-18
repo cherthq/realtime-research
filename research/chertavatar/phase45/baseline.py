@@ -291,6 +291,14 @@ def main(a):
             if {"fast", "whole"}.intersection(modes)
             else None
         )
+        if getattr(a, "packed", False):
+            from phase4 import border
+
+            if modes != ["fast"] or not a.trim or not a.serial or a.steps != 4:
+                raise ValueError("Use packed decoding with the ordered four-step split")
+            g.pixels = border.Borders(
+                b.modules.video_decoder, border.launch(), channel=True
+            )
         if a.defer:
             from phase4.deferred import install
 
@@ -417,6 +425,7 @@ def arguments():
     p.add_argument("--serial", action="store_true")
     p.add_argument("--stock-cache", action="store_true")
     p.add_argument("--defer", action="store_true")
+    p.add_argument("--packed", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--calibrated", action="store_true")
     p.add_argument("--motion")
