@@ -20,11 +20,15 @@ from .field import EYE, POSTURE
 from .gate import POLICIES
 from .impulse import ARMS as IMPULSE
 from .rest import POLICIES as REST
-from .revision import ARMS as REVISION
+from .revision import ARMS as RENEW
+from .trajectory import POLICIES as TRACKS
 from .route import LocalRead
 from .sequence import signal
 from .timing import TIMING
 from .visibility import ARMS as VISIBLE
+
+
+REVISION = RENEW + TRACKS
 
 
 def packets(r, cp, g, x, i, arm):

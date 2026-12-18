@@ -10,10 +10,10 @@ from . import contrast, tables
 from .revision import ARMS, decisions
 
 
-def qualify(frames):
+def qualify(frames, arms=ARMS):
     """A block starts with the identical causal prefix on identical state."""
     reference = {}
-    by_arm = {a: [] for a in ARMS}
+    by_arm = {a: [] for a in arms}
     for frame in frames:
         person, i, arm = frame["portrait"], frame["i"], frame["method"]
         _, changed = decisions(arm)

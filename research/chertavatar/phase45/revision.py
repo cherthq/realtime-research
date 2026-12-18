@@ -1,17 +1,21 @@
 """Rethink hidden features with new audio while keeping the first packet."""
 
+from contextlib import nullcontext
 from dataclasses import replace
 from unittest.mock import patch
 
 import numpy as np
 
 from .sequence import FS
+from .trajectory import POLICIES, Path
 
 
 ARMS = ("plain", "recount", "renew", "combined")
 
 
 def decisions(arm):
+    if arm in POLICIES:
+        return True, False
     if arm not in ARMS:
         raise ValueError("Unknown revision")
     return arm in ("renew", "combined"), arm in ("recount", "combined")
@@ -34,6 +38,7 @@ def pair(r, start, x, i, arm):
     r.restore(start)
     if r.step != 16 or r.look != 7 or len(start.pcm) or start.kv:
         raise ValueError("A new block must start from a committed boundary")
+    route = Path(arm) if arm in POLICIES else None
     control = r.b.listening
     attend, choose = r.attention, control.preview
     seen = []
@@ -76,6 +81,7 @@ def pair(r, start, x, i, arm):
             return cue
 
         with (
+            route.sampling(side, r.cursor) if route is not None else nullcontext(),
             patch.object(control, "preview", preview),
             patch.object(r, "attention", refresh if side and renew else attend),
         ):
@@ -102,5 +108,7 @@ def pair(r, start, x, i, arm):
     for z, prefix in zip(r.cursor.state[5], frozen, strict=True):
         if not torch.equal(z[:, :, : prefix.shape[2]], prefix):
             raise ValueError("Changed committed latent")
+    if route is not None:
+        seen[1].update(constrained=route.proof())
     seen[0].update(frame=front, protected=True)
     return np.concatenate((images, tail)), one, two, seen
