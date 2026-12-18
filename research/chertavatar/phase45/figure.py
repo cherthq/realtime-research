@@ -276,10 +276,117 @@ def timing(root, names):
     return end(svg)
 
 
+def exposures(d):
+    """Show each paired rollout, especially failures hidden by aggregate numbers."""
+    from .validation import COHORT
+
+    rows = d[d.group != "dev"].sort_values(["group", "key"], ascending=[False, True])
+    if len(rows) != 8 or set(zip(rows.key, rows.seed, rows.group, strict=True)) != {
+        x for x in COHORT if x[2] != "dev"
+    }:
+        raise ValueError("Need all eight transfer pairs")
+    svg = page(
+        "Brightness recovery and motion vary by portrait",
+        "Seconds below half light with and without correction, fraction of blocks touched, and remaining shoulder displacement relative to the unmodified split renderer.",
+        "CHERTAVATAR   /   LONG SESSIONS   ·   EIGHT PAIRS   ·   30 MINUTES PER RUN",
+        736,
+    )
+    svg.extend(
+        [
+            text(
+                40,
+                122,
+                "Same four-step renderer, speech loop and random draws within each pair. No restarts during a run.",
+                18,
+                SUB,
+            ),
+            text(40, 170, "Portrait", 18, weight=700),
+            text(255, 170, "Seconds below half light", 18, anchor="middle", weight=700),
+            text(512, 170, "Blocks treated", 18, anchor="middle", weight=700),
+            text(885, 170, "Shoulder motion retained", 18, anchor="middle", weight=700),
+            text(40, 198, "Seed", 16, SUB),
+            text(231, 198, "Original", 16, A, "end"),
+            text(361, 198, "Guarded", 16, B, "end"),
+            text(512, 198, "% of 1,407", 16, SUB, "middle"),
+            line(40, 214, 1080, 214),
+        ]
+    )
+    lags = [(744, 8, "320 ms"), (883, 32, "1.28 s"), (1022, 64, "2.56 s")]
+    for x, _, label in lags:
+        svg.append(text(x, 198, label, 16, SUB, "middle"))
+    for i, r in enumerate(rows.itertuples()):
+        y = 248 + i * 46 + (16 if i >= 4 else 0)
+        if i == 4:
+            svg.append(line(40, y - 36, 1080, y - 36))
+        fraction = r.actions / r.blocks
+        svg.extend(
+            [
+                text(40, y, r.key[-2:], 19, weight=700),
+                text(80, y, "shared" if i < 4 else "new", 15, SUB),
+                text(231, y, f"{r.dark_a:.2f}", 19, A, "end"),
+                text(361, y, f"{r.dark_b:.2f}", 19, B, "end", 700),
+                line(418, y - 6, 547, y - 6, "#e3ebef", 9),
+                line(418, y - 6, 418 + 129 * fraction, y - 6, A, 9),
+                text(633, y, f"{fraction:.1%}", 17, INK, "end"),
+            ]
+        )
+        for x, lag, _ in lags:
+            amount = getattr(r, "movement_" + str(lag))
+            ok = 0.95 <= amount <= 1.15
+            if not ok:
+                svg.append(
+                    f'<rect x="{x - 48}" y="{y - 24}" width="96" height="34" rx="6" fill="#fae4d8"/>'
+                )
+            svg.append(
+                text(
+                    x,
+                    y,
+                    f"{amount:.1%}",
+                    18,
+                    INK if ok else NOTE,
+                    "middle",
+                    400 if ok else 700,
+                )
+            )
+    svg.extend(
+        [
+            line(40, 625, 1080, 625),
+            text(
+                40,
+                658,
+                "Half light means 50% of the original run’s opening median. A treated block had at least one correction.",
+                17,
+                SUB,
+            ),
+            text(
+                40,
+                686,
+                "Shaded values fall outside the 95–115% target for median net displacement on mutually lit stretches.",
+                17,
+                SUB,
+            ),
+            text(
+                40,
+                714,
+                "Four portraits share the discovery seed. Each of the other four uses a different seed.",
+                17,
+                SUB,
+            ),
+        ]
+    )
+    return end(svg)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", nargs="?", type=Path, default=HERE)
     a = p.parse_args()
+    if (a.root / "durability.csv").exists():
+        (a.root / "recovery.svg").write_text(
+            exposures(pd.read_csv(a.root / "durability.csv")),
+            encoding="utf-8",
+            newline="\n",
+        )
     if (a.root / "anchor.csv").exists():
         names = [("anchor", "A. Initial portrait and seed")]
         if (a.root / "second.csv").exists():
