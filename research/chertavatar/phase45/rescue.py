@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 
 from .exposure import RULES
-from .illumination import EXTRA, construct, setup
 from .horizon import CYCLE
+from .illumination import EXTRA, construct, setup
+from .initialization import INTERVENTIONS, Start
 
 
 def sections(items, n):
@@ -100,7 +101,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("source")
     p.add_argument("--slices", nargs="+", default=["4:10", "56:67", "104:116"])
-    p.add_argument("--arms", nargs="+", choices=[*RULES, *EXTRA], default=list(RULES))
+    p.add_argument(
+        "--arms",
+        nargs="+",
+        choices=[*RULES, *EXTRA, *INTERVENTIONS],
+        default=list(RULES),
+    )
     p.add_argument("--cool", type=float, default=0.32)
     p.add_argument("--save", action="store_true")
     a = p.parse_args()
@@ -138,13 +144,22 @@ def main():
             variants = list(a.arms)
             rng.shuffle(variants)
             for name in variants:
-                guard = construct(anchor, name, projection)
+                guard = (
+                    Start(name)
+                    if name in INTERVENTIONS
+                    else construct(anchor, name, projection)
+                )
                 edited = 0
                 state = states[start]
                 last_rgb = None
                 for i in range(start, last):
                     guard.reset(order(state[5][0]))
-                    with observe(mid, guard):
+                    ctx = (
+                        guard.during(mid)
+                        if name in INTERVENTIONS
+                        else observe(mid, guard)
+                    )
+                    with ctx:
                         state, y, obs = measure(b, state, x, i * 32, cfg["mode"], g)
                     arm = guard.info()
                     edited += arm["actions"]
