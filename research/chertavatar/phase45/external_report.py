@@ -132,11 +132,21 @@ def audit(root, jobs, pilot=False):
         views[method] = traces
     if not pilot and "whole" not in frames:
         raise ValueError("No full-resolution temporal reference")
-    if "guard" in frames and "split" in frames:
-        for key, item in frames["guard"].iterrows():
-            n = item["start_block"]
-            if views["guard"][key][:n] != views["split"][key][:n]:
-                raise ValueError("Divergence before first action")
+    if "split" in frames:
+        for label in ("guard", "layout", "offset"):
+            if label not in frames:
+                continue
+            for key, item in frames[label].iterrows():
+                n = item["start_block"]
+                if views[label][key][:n] != views["split"][key][:n]:
+                    raise ValueError("Divergence before first action")
+                if "guard" in frames and frames["guard"].loc[key, "start_block"] != n:
+                    raise ValueError("Wrong initial trigger")
+                if any(
+                    a[1][:4] != b[1][:4]
+                    for a, b in zip(views[label][key], views["split"][key], strict=True)
+                ):
+                    raise ValueError("Unmatched audio or RNG clock")
     return {k: v.drop(columns=["image", "pcm"]) for k, v in frames.items()}
 
 

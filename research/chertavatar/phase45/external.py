@@ -16,6 +16,8 @@ METHODS = {
     "split": (4, "fast"),
     "few": (2, "fast"),
     "guard": (4, "fast"),
+    "layout": (4, "fast"),
+    "offset": (4, "fast"),
     "fixed": (4, "whole"),
     "waist": (4, "whole"),
 }
@@ -95,7 +97,12 @@ def render(b, g, item, src, method, mode, cool):
 
     key, seed, data, keep, n, first = opening(b, item, src)
     state = first
-    guard = Guard(order(state[5][0]), "weak") if method == "guard" else None
+    if method in ("layout", "offset"):
+        from .bands import Layout
+
+        guard = Layout(order(state[5][0]), method)
+    else:
+        guard = Guard(order(state[5][0]), "weak") if method == "guard" else None
     previous = None
     light = []
     frozen = 0

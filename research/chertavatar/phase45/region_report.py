@@ -14,7 +14,7 @@ from .tables import save
 FIELDS = ["light", "pale", "hot", "spread"]
 
 
-def pairs(t, profile):
+def pairs(t, profile, comparisons):
     if t.duplicated(["job", "key", "t"]).any() or not t.ok.isin([1, 0]).all():
         raise ValueError("Invalid face readings")
     expected = {int(item["key"]): item["frames"] for item in profile["roster"]}
@@ -33,11 +33,7 @@ def pairs(t, profile):
                 or rows[~ok][FIELDS].notna().any().any()
             ):
                 raise ValueError("Incomplete regional values")
-        for u, v in (
-            ("sesplit", "seguard"),
-            ("sewhole", "sesplit"),
-            ("sesplit", "sefew"),
-        ):
+        for u, v in comparisons:
             a, b = (g[g.job == j].set_index("t") for j in (u, v))
             valid = a.ok.eq(1) & b.ok.eq(1)
             d = dict(
@@ -83,7 +79,24 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("global_job")
     ap.add_argument("regions")
+    ap.add_argument(
+        "--study", choices=["external", "band", "camera"], default="external"
+    )
     a = ap.parse_args()
+    comparisons = {
+        "external": [
+            ("sesplit", "seguard"),
+            ("sewhole", "sesplit"),
+            ("sesplit", "sefew"),
+        ],
+        "band": [
+            ("seguard", "selayout"),
+            ("sesplit", "selayout"),
+            ("seoffset", "selayout"),
+        ],
+        "camera": [("sewhole", "sefixed"), ("sewaist", "sefixed")],
+    }[a.study]
+    jobs = {s for pair in comparisons for s in pair}
     src = a.root / a.regions
     meta = json.loads((src / "complete.json").read_text())
     t = pd.read_csv(src / "regions.csv")
@@ -92,12 +105,10 @@ def main():
     roster = json.loads((a.root / "sesplit" / "protocol.json").read_text())
     if not (
         len(t) == meta["n"]
-        and set(meta["jobs"])
-        == set(t.job)
-        == {"sewhole", "sesplit", "sefew", "seguard"}
+        and set(meta["jobs"]) == set(t.job) == jobs
         and len(global_areas)
         == json.loads((src_global / "complete.json").read_text())["rows"]
-        == 80
+        == 20 * len(jobs)
     ):
         raise ValueError("Mismatched inputs")
     sizes = t.groupby(["job", "key"]).size()
@@ -107,11 +118,11 @@ def main():
         .equals(sizes.sort_index())
     ):
         raise ValueError("Mismatched global observer")
-    tab = pd.DataFrame(pairs(t, roster))
+    tab = pd.DataFrame(pairs(t, roster, comparisons))
     diff = pd.DataFrame(aggregate(tab))
-    save(a.out / "external_color.csv", global_areas)
-    save(a.out / "external_face.csv", tab)
-    save(a.out / "external_highlights.csv", diff)
+    save(a.out / f"{a.study}_color.csv", global_areas)
+    save(a.out / f"{a.study}_face.csv", tab)
+    save(a.out / f"{a.study}_highlights.csv", diff)
     print(diff.round(4).to_string(index=False))
 
 
