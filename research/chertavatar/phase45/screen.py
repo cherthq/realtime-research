@@ -18,6 +18,7 @@ from .baseline import digest, engine, pose, solver
 from .cadence import ALL as CADENCE
 from .field import EYE, POSTURE
 from .gate import POLICIES
+from .impulse import ARMS as IMPULSE
 from .route import LocalRead
 from .sequence import signal
 from .timing import TIMING
@@ -59,6 +60,7 @@ def main():
             "context",
             "timing",
             "visibility",
+            "impulse",
             "cadence",
         ),
         default="mouth",
@@ -78,6 +80,7 @@ def main():
                     + POSTURE
                     + tuple(CONTEXTS)
                     + tuple(TIMING)
+                    + tuple(IMPULSE)
                     + tuple(VISIBLE)
                     + CADENCE
                 )
@@ -111,7 +114,16 @@ def main():
         or "plain" not in args.arms
     ):
         raise ValueError("Expected paired four-step cue study")
-    if args.kind in ("mouth", "context", "timing", "visibility", "cadence"):
+    if args.kind == "impulse" and (
+        args.steps != 4
+        or args.style
+        or not set(args.arms) <= set(IMPULSE)
+        or "plain" not in args.arms
+    ):
+        raise ValueError(
+            "Expected unstyled four-step intervention with a plain control"
+        )
+    if args.kind in ("mouth", "context", "timing", "visibility", "cadence", "impulse"):
         context = None
         b = f.start()
     else:
@@ -127,7 +139,11 @@ def main():
     with torch.inference_mode(), solver(b, args.steps):
         open_portrait(b, "call02", args.seed)
         visibility = None
-        if args.kind == "cadence":
+        if args.kind == "impulse":
+            from .impulse import Pulse
+
+            cue = None
+        elif args.kind == "cadence":
             from .cadence import pair
 
             cue = None
@@ -168,6 +184,8 @@ def main():
         for who in people:
             seed = args.seed + int(who[-2:]) - 1
             _, initial, style = pose(b, who, seed, args.style)
+            if args.kind == "impulse":
+                pair = Pulse(who, b.device).pair
             if cue:
                 cue.reset(who)
             r = Renderer(b, engine=g, trim=args.style, **(style or {}))
