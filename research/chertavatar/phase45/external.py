@@ -16,6 +16,8 @@ METHODS = {
     "split": (4, "fast"),
     "few": (2, "fast"),
     "guard": (4, "fast"),
+    "fixed": (4, "whole"),
+    "waist": (4, "whole"),
 }
 
 
@@ -58,15 +60,9 @@ def pcm(src, item):
     return x
 
 
-def render(b, g, item, src, method, mode, cool):
+def opening(b, item, src):
     import fixed as f
     from PIL import Image
-    from phase3 import thermal
-
-    from .baseline import digest, measure
-    from .exposure import Guard
-    from .probe import observe, order
-    from .stability import deviations
 
     key = item["key"]
     image = src / (key + ".png")
@@ -82,9 +78,23 @@ def render(b, g, item, src, method, mode, cool):
     silent = np.zeros((f.START + 7) * FS, np.int16)
     for _ in range(3):
         f.gen(b, f.audio(b, silent))
-    state = first = f.take(b)
+    state = f.take(b)
     if state[0] != f.START * FS:
         raise ValueError("Incorrect prefix")
+    return key, seed, data, keep, n, state
+
+
+def render(b, g, item, src, method, mode, cool):
+    import fixed as f
+    from phase3 import thermal
+
+    from .baseline import digest, measure
+    from .exposure import Guard
+    from .probe import observe, order
+    from .stability import deviations
+
+    key, seed, data, keep, n, first = opening(b, item, src)
+    state = first
     guard = Guard(order(state[5][0]), "weak") if method == "guard" else None
     previous = None
     light = []
@@ -159,6 +169,32 @@ def render(b, g, item, src, method, mode, cool):
     return n
 
 
+def prompts(speaking, quiet, variant):
+    """Keep the articulation cues and every other word unchanged."""
+    phrase = {"fixed": "fixed-camera", "waist": "waist-up"}[variant]
+    if (
+        speaking.count(" an upper-body video call") != 1
+        or quiet.count(" upper-body video call") != 1
+    ):
+        raise ValueError("The source prompts have changed")
+    return (
+        speaking.replace(" an upper-body video call", f" a {phrase} video call"),
+        quiet.replace(" upper-body video call", f" {phrase} video call"),
+    )
+
+
+def backend(method, steps):
+    import fixed as f
+    from realtime.gpu import avatarforever as worker
+    from unittest.mock import patch
+
+    if method not in ("fixed", "waist"):
+        return f.start(teacher_only=steps == 4)
+    speaking, listening = prompts(worker.PROMPT, worker.QUIET_PROMPT, method)
+    with patch.multiple(worker, PROMPT=speaking, QUIET_PROMPT=listening):
+        return f.start(teacher_only=True)
+
+
 def main():
     import fixed as f
     import torch
@@ -179,7 +215,7 @@ def main():
     steps, mode = METHODS[args.method]
     split = mode == "fast"
     f.write("protocol.json", {**vars(args), "roster": roster})
-    b = f.start()
+    b = backend(args.method, steps)
     with torch.inference_mode(), solver(b, steps):
         h, _, _ = pose(b, "call02", 313743)
         g = engine(b, (), 16 if split else 32, serial=split and steps == 4)

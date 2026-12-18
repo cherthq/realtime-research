@@ -146,6 +146,7 @@ def main():
     parser.add_argument("dest", type=Path)
     parser.add_argument("jobs", nargs="+")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--framing", action="store_true")
     a = parser.parse_args()
     frames = audit(a.root, a.jobs, a.pilot)
     d = pd.concat(frames.values())
@@ -160,6 +161,16 @@ def main():
     print(out.median().round(3).to_string())
     if not a.pilot:
         a.dest.mkdir(exist_ok=True, parents=True)
+        if a.framing:
+            from .framing import framing
+
+            shots = [
+                framing(a.root, job, method, frames[method].index)
+                for job, method in zip(a.jobs, frames, strict=True)
+            ]
+            pd.concat(shots).round(7).to_csv(
+                a.dest / "external_framing.csv", index=False, lineterminator="\n"
+            )
         d.round(7).to_csv(a.dest / "external_cases.csv", lineterminator="\n")
         pd.DataFrame(paired(frames)).to_csv(
             a.dest / "external_pairs.csv", index=False, lineterminator="\n"
