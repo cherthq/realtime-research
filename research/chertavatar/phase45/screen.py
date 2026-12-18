@@ -19,6 +19,7 @@ from .cadence import ALL as CADENCE
 from .field import EYE, POSTURE
 from .gate import POLICIES
 from .impulse import ARMS as IMPULSE
+from .rest import POLICIES as REST
 from .route import LocalRead
 from .sequence import signal
 from .timing import TIMING
@@ -61,6 +62,7 @@ def main():
             "timing",
             "visibility",
             "impulse",
+            "rest",
             "cadence",
         ),
         default="mouth",
@@ -80,6 +82,7 @@ def main():
                     + POSTURE
                     + tuple(CONTEXTS)
                     + tuple(TIMING)
+                    + tuple(REST)
                     + tuple(IMPULSE)
                     + tuple(VISIBLE)
                     + CADENCE
@@ -123,7 +126,23 @@ def main():
         raise ValueError(
             "Expected unstyled four-step intervention with a plain control"
         )
-    if args.kind in ("mouth", "context", "timing", "visibility", "cadence", "impulse"):
+    if args.kind == "rest" and (
+        args.steps != 4
+        or args.layer != 28
+        or args.style
+        or not set(args.arms) <= set(REST)
+        or "plain" not in args.arms
+    ):
+        raise ValueError("Require four-step matched rest screen at layers 28-31")
+    if args.kind in (
+        "mouth",
+        "context",
+        "timing",
+        "visibility",
+        "cadence",
+        "impulse",
+        "rest",
+    ):
         context = None
         b = f.start()
     else:
@@ -139,7 +158,11 @@ def main():
     with torch.inference_mode(), solver(b, args.steps):
         open_portrait(b, "call02", args.seed)
         visibility = None
-        if args.kind == "impulse":
+        if args.kind == "rest":
+            from .rest import reader
+
+            cue = reader(b.device)
+        elif args.kind == "impulse":
             from .impulse import Pulse
 
             cue = None
@@ -203,6 +226,10 @@ def main():
                     reads = None
                     if cue:
                         y, one, two = packets(r, owners[arm], g, x, i, arm)
+                        if args.kind == "rest":
+                            reads, cue.changes = cue.changes, []
+                            if len(reads) != 2:
+                                raise ValueError("Missing contrast decision")
                     else:
                         y, one, two, reads = pair(r, owners[arm], x, i, arm)
                     owners[arm] = r.cursor

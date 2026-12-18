@@ -13,6 +13,8 @@ from .gate import mask
 
 
 class LocalRead(RegionCue):
+    comparison = "quiet"
+
     def __init__(self, device, steps, lo=28):
         super().__init__(device)
         self.steps = steps
@@ -67,14 +69,15 @@ class LocalRead(RegionCue):
                 if not isinstance(text.k_norm, torch.nn.Identity):
                     raise TypeError("Need pre-normalized keys")
                 # A profile swap moves contents between addresses. Snapshot
-                # each quiet pair before the first swap, ahead of capture.
+                # each comparison pair before the first swap, ahead of capture.
                 key = (step, i)
                 if key not in self.bound_rows:
                     if bank.switches:
-                        raise ValueError("Late quiet projection")
+                        raise ValueError("Late extra projection")
                     off = i * 4 * self.steps + step
                     self.bound_rows[key] = tuple(
-                        bank.source["quiet"][off + j].clone() for j in [0, self.steps]
+                        bank.source[self.comparison][off + j].clone()
+                        for j in [0, self.steps]
                     )
                 k, v = self.bound_rows[key]
                 stack.enter_context(
