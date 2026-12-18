@@ -377,10 +377,121 @@ def exposures(d):
     return end(svg)
 
 
+def cuts(root):
+    d = pd.read_csv(root / "unheard_details.csv")
+    d = d[(d.cohort == "transfer") & (d.mirror == 0)]
+    by = d.pivot_table(index="portrait", columns="mode", values="mae")
+    t = pd.read_csv(root / "unheard_time.csv")
+    time = t[t.mirror == 0].pivot_table(index="tick", columns="method", values="error")
+    if not (
+        len(d) == 8 * 8 * 3 * 5
+        and len(time) == 32
+        and len(by) == 8
+        and np.isfinite(time).all().all()
+    ):
+        raise ValueError("Missing cut measurements")
+    svg = page(
+        "After a cut, speech history still shapes the mouth",
+        "A previously published picture cannot be changed. Re-encoding only the last packet of audio reduces mouth-gap error after the boundary on seven of eight portraits.",
+        "CHERTAVATAR   /   CANCELLATION   ·   192 MATCHED CUTS   ·   FOUR RECORDINGS",
+        640,
+    )
+    svg += [
+        text(
+            40,
+            122,
+            "Error is the absolute difference in lip opening, expressed as a percentage of mouth width.",
+            18,
+            SUB,
+        ),
+        text(40, 176, "A. Mean error over time", 21, weight=700),
+        text(659, 176, "B. First 400 ms of listening", 21, weight=700),
+    ]
+    def x(i):
+        return 90 + 500 * (i + 16) / 32
+    def y(v):
+        return 477 - v * 1800
+    svg += [
+        '<rect x="90" y="230" width="250" height="247" fill="#f2f4f7"/>',
+        text(215, 211, "Published speech packet", 15, SUB, "middle"),
+        text(465, 211, "New listening packet", 15, SUB, "middle"),
+    ]
+    for v in [0, 0.04, 0.08, 0.12]:
+        svg.extend(
+            [line(90, y(v), 590, y(v)), text(78, y(v) + 5, f"{v:.0%}", 15, SUB, "end")]
+        )
+    svg.append(line(340, 228, 340, 477, SUB, 1.25))
+    for i in [-16, -8, 0, 8, 16]:
+        svg.append(text(x(i), 500, str(i * 40), 15, SUB, "middle"))
+    svg.append(text(340, 528, "Time from first new packet (ms)", 16, SUB, "middle"))
+    for kind, color in [("full", A), ("recode", B)]:
+        points = " ".join(
+            f"{x(i - 15.5):.2f},{y(v):.2f}" for i, v in enumerate(time[kind])
+        )
+        svg.append(
+            f'<polyline points="{points}" stroke="{color}" stroke-width="3.2" stroke-linejoin="round" fill="none" />'
+        )
+    # The PCM-only control overlaps the unmodified trajectory.
+    for i in range(16, 32, 2):
+        xx = x(i - 15.5)
+        yy = y(time.pcm.iloc[i])
+        svg.append(
+            f'<rect x="{xx - 3.5}" y="{yy - 3.5}" width="7" height="7" fill="white" stroke="{NOTE}" stroke-width="2"/>'
+        )
+    def z(v):
+        return 738 + 300 * v / 0.16
+    for v in [0, 0.04, 0.08, 0.12, 0.16]:
+        svg += [
+            line(z(v), 222, z(v), 477),
+            text(z(v), 500, f"{v:.0%}", 15, SUB, "middle"),
+        ]
+    for i, (name, row) in enumerate(by.iterrows()):
+        yy = 238 + i * 32
+        svg.extend(
+            [
+                text(698, yy + 5, name[-2:], 16, SUB, "middle"),
+                line(z(row.full), yy, z(row.recode), yy, "#9eb0c1", 3),
+            ]
+        )
+        for kind, color, r in [("full", A, 6), ("recode", B, 4.7)]:
+            svg.append(
+                f'<circle cx="{z(row[kind])}" cy="{yy}" r="{r}" fill="{color}" stroke="white" stroke-width="1.4" />'
+            )
+    svg += [
+        text(700, 211, "ID", 15, SUB, "middle"),
+        text(888, 528, "Per-portrait mean error", 16, SUB, "middle"),
+        line(40, 548, 1080, 548),
+    ]
+    for xx, name, color in [
+        (40, "Original audio history", A),
+        (339, "Replace waveform only", NOTE),
+        (657, "Replace waveform and encoded history", B),
+    ]:
+        if color == NOTE:
+            svg.append(
+                f'<rect x="{xx}" y="567" width="10" height="10" stroke="{NOTE}" stroke-width="2" fill="white"/>'
+            )
+        else:
+            svg.append(line(xx, 572, xx + 19, 572, color, 4))
+        svg.append(text(xx + 29, 578, name, 17, color, weight=700))
+    svg.append(
+        text(
+            40,
+            614,
+            "Reference frames use the audible portion only. Their mouth movements are model predictions, not human labels.",
+            17,
+            SUB,
+        )
+    )
+    return end(svg)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", nargs="?", type=Path, default=HERE)
     a = p.parse_args()
+    if (a.root / "unheard_time.csv").exists():
+        (a.root / "cuts.svg").write_text(cuts(a.root), encoding="utf-8", newline="\n")
     if (a.root / "durability.csv").exists():
         (a.root / "recovery.svg").write_text(
             exposures(pd.read_csv(a.root / "durability.csv")),

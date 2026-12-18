@@ -141,6 +141,38 @@ def comparison(data):
                 )
 
 
+def trajectory(t):
+    """Framewise means include only the verified 8 x 8 x 3 matched cases."""
+    cols = ["id", "mirror", "tick"]
+    x = t.pivot(index=cols, columns=["method", "cut"], values="gape")
+    if (
+        len(x) != 64 * 2 * 32
+        or x.index.get_level_values(0).nunique() != 64
+        or set(x.index.get_level_values("mirror")) != {0, 1}
+        or set(x.index.get_level_values("tick")) != set(range(32))
+    ):
+        raise ValueError("Incomplete transfer inputs")
+    rows = []
+    for method in ("full", "pcm", "recode"):
+        for cut in CUTS:
+            q = x[method, 0 if method == "full" else cut]
+            if not np.isfinite(q).all() or not np.isfinite(x["heard", cut]).all():
+                raise ValueError("Missing position observation")
+            if not q.loc[(slice(None), slice(None), slice(0, 15))].equals(
+                x["full", 0].loc[(slice(None), slice(None), slice(0, 15))]
+            ):
+                raise ValueError("Altered previous picture")
+            y = (
+                (q - x["heard", cut])
+                .abs()
+                .groupby(["mirror", "tick"])
+                .mean()
+                .rename("error")
+            )
+            rows.append(y.reset_index().assign(method=method, cut=cut))
+    return pd.concat(rows, ignore_index=True)
+
+
 def decision(score):
     results = {}
     for name, df in score.groupby("trial"):
@@ -183,7 +215,12 @@ def main():
         print(cohort, decision(score))
         print(cover)
         print(score[score.metric.eq("mae")].round(5).to_string(index=False))
+        if cohort == "transfer":
+            t = trajectory(pd.read_csv(a.root / reader / "tracks.csv"))
+            save(a.dest / "unheard_time.csv", t)
         if cohort != "pilot":
+            for key in ("low", "high"):
+                score[key] = pd.to_numeric(score[key]).astype(float)
             scores.append(score.assign(cohort=cohort))
             records.append(data.assign(cohort=cohort))
             rates.append(cover.reset_index().assign(cohort=cohort))
