@@ -314,6 +314,25 @@ def main(a):
             torch.cuda.memory_reserved(),
             flush=True,
         )
+        qualified = None
+        if getattr(a, "warm_extents", False):
+            if not a.packed or not a.preflight or not a.host_cues:
+                raise ValueError("Warm both captured packed extents only")
+            # Cold-start cost, recorded separately. Use no evaluation audio.
+            torch.cuda.synchronize()
+            started = time.perf_counter()
+            shaped = []
+            for level in (1024, 0):
+                synthetic = np.full(39 * f.FS, level, dtype=np.int16)
+                measure(b, warm, synthetic, 0, "fast", g, trim=True)
+                shaped.append(g.pixels.summary())
+            torch.cuda.synchronize()
+            elapsed = 1000 * (time.perf_counter() - started)
+            qualified = shaped[-1]["verified"]
+            f.write("layouts.json", dict(verified=shaped, ms=elapsed))
+            if qualified != shaped[-1]["shapes"] or not qualified:
+                raise ValueError("Border check failed")
+            torch.cuda.empty_cache()
         for m in modes:
             measure(b, warm, x, 0, m, g, trim=a.trim, look=a.look)
             torch.cuda.empty_cache()
@@ -391,6 +410,8 @@ def main(a):
                 if i % 8 == 0:
                     thermal.verify(before, thermal.sample())
         thermal.verify(before, thermal.sample())
+        if qualified is not None and g.pixels.summary()["shapes"] != qualified:
+            raise ValueError("New pixel shape on a timed call")
         f.write(
             "complete.json",
             {
@@ -438,6 +459,7 @@ def arguments():
     p.add_argument("--stock-cache", action="store_true")
     p.add_argument("--defer", action="store_true")
     p.add_argument("--packed", action="store_true")
+    p.add_argument("--warm-extents", action="store_true")
     p.add_argument("--trim", action="store_true")
     p.add_argument("--calibrated", action="store_true")
     p.add_argument("--motion")

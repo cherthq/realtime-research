@@ -1,0 +1,9 @@
+# Prepare both decoder extents before the first conversation
+
+The 640 × 480 packed-border discovery comparisons showed one unusual decoder cost. In trimpack1 the first quiet front took 135 ms in decode. Subsequent quiet fronts cost about 87 ms. The baseline exercised only the first 39 ticks of its test clip during startup. In the edge-fused decoder, a quiet front pair has a different receptive field from a front with speech. Each new memory layout incurs a once-only comparison to the reference. This discovery also applies in reverse to the mixed transfer track starting on silence.
+
+Check this separately from [changing the copy launch site](OVERLAP.md). If the packed candidate fails at the original first quiet front but is close to budget elsewhere, exercise a synthetic active and quiet prefix before opening any user portrait. Use the same four steps, decoder, queue, clock and thermal guards for every actual block. Report extra startup time and the number of checked shapes before and after startup. A missed shape counts as a failure. No caching of generated frames or prediction on evaluation audio.
+
+Use the packed policy with the fewest late fronts in the overlap comparison, breaking ties by p95 of the slower half then smaller allocated memory. Stop if over a quarter of either arm's packets remain late beyond first occurrences. If an unmodified overlap mode has already met the original rule, take the passing arm through transfer with no new warm-up instead. Do not relax the 640 ms maximum.
+
+Check both setup portraits and every block on four recorded clips in the eight transfer portraits when eligible. Compare to **original** trimmed, uncached RGB and state. Keep all starts, including late first switches. Both panels must have zero deadline misses and zero mismatches. Even a pass is confined to ordered, serialized research renders and one device.
