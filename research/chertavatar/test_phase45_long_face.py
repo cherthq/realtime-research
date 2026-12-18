@@ -4,6 +4,24 @@ from importlib.util import find_spec
 import numpy as np
 
 
+class Windows(unittest.TestCase):
+    def test_excerpts_retain_source_timing(self):
+        from phase45.review_video import windows
+        from phase45.horizon import count, sample
+
+        seen = set()
+        for t, first, last, audible, indices in windows():
+            seen.add(t)
+            self.assertEqual(len(audible), len(indices))
+            self.assertEqual(indices[0], audible[0])
+            self.assertTrue(np.all((89 + indices) % 25 != 24))
+            self.assertTrue(np.all((indices <= audible) & (audible <= indices + 1)))
+            self.assertEqual(audible[-1] + 1, last * 32)
+            for i in range(first, last):
+                self.assertEqual(len(sample(i, count(1800))), 32)
+        self.assertEqual(seen, {0, 30, 60, 300, 600, 1800})
+
+
 @unittest.skipUnless(find_spec("pandas"), "need pandas for profile reports")
 class Silent(unittest.TestCase):
     def test_sparse_endpoints_cannot_validate_closure(self):

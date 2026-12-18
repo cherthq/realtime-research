@@ -74,7 +74,7 @@ def number_series(root, name):
     return p, (rows, src)
 
 
-def pair(root, names, out):
+def pair(root, names, out, *, clips=False):
     from PIL import Image
 
     (p, a), (q, b) = (number_series(root, name) for name in names)
@@ -103,7 +103,20 @@ def pair(root, names, out):
         raise ValueError("Invalid baseline")
     level = value / reference
     slides = []
-    for tick, labels in markers(level, n):
+    times = dict(markers(level, n))
+    changed = [i for i, row in enumerate(b[0]) if row.get("actions", 0)]
+    if changed:
+        at = changed[0] * TICKS
+        times.setdefault(nearest(at, n), []).append("First correction")
+        for seconds in [-3, -1, 1, 3, 8, 15, 30]:
+            if 0 <= at + seconds * FPS < n * TICKS:
+                times.setdefault(nearest(at + seconds * FPS, n), [])
+    videos = []
+    if clips:
+        from .review_video import movies
+
+        videos = list(movies(a, b, p, out))
+    for tick, labels in sorted(times.items()):
         i, j = divmod(tick, TICKS)
         pics = [snapshot(seq, i, j) for seq in (a, b)]
         name = f"{names[0]}-{tick}.jpg"
@@ -124,6 +137,8 @@ def pair(root, names, out):
         seed=p["seed"],
         mode=p["mode"],
         slides=slides,
+        clips=videos,
+        interventions=len(changed),
         trace=np.rint(level.reshape(2, n, TICKS).min(axis=-1) * 100)
         .astype(int)
         .tolist(),
@@ -134,11 +149,12 @@ def pair(root, names, out):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--clips", action="store_true")
     parser.add_argument("pairs", nargs="+")
     args = parser.parse_args()
     root = Path(os.environ["CHERT_OUTPUT"])
     out = root / os.environ["CHERT_JOB"]
-    data = [pair(root, s.split(":"), out) for s in args.pairs]
+    data = [pair(root, s.split(":"), out, clips=args.clips) for s in args.pairs]
     if len({d["names"][0] for d in data}) != len(data):
         raise ValueError("Duplicate timecourse")
     chart = json.dumps(data, allow_nan=False, separators=(",", ":"))

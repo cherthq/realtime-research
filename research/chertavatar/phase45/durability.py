@@ -146,6 +146,56 @@ def breakdown(rows):
         }
 
 
+def follow_through(root, rows, moves):
+    """A descriptive follow-up for rare updates on otherwise lit trajectories.
+
+    An observation starts at the correction, ends just before the next one
+    and uses only tracks with both endpoints strictly within its window.
+    """
+    from .longitudinal import arms
+    from .tables import lines
+
+    for row in rows.itertuples():
+        if row.dark_a or row.dark_b or not 1 <= row.actions <= 10:
+            continue
+        name = row.key[-2:]
+        ref = "longc" + name
+        trial = "longx" + name + ("r" if name == "01" else "")
+        t = arms(root, ["movev" + name])
+        starts = [
+            i
+            for i, v in enumerate(lines(root / trial / "blocks.jsonl"))
+            if v["actions"]
+        ]
+        if len(starts) != row.actions:
+            raise ValueError("Intervention count mismatch")
+        a, b = t[ref], t[trial]
+        for i, j in zip([0, *starts], [*starts, row.blocks], strict=True):
+            if j - i < 4:
+                continue
+            for lag in LAGS:
+                m = a.xs(lag, level="lag").px
+                n = b.xs(lag, level="lag").px
+                ok = (
+                    (m.index >= 32 * i)
+                    & (m.index + lag < 32 * j)
+                    & m.notna()
+                    & n.notna()
+                )
+                if not ok.any():
+                    continue
+                moves.append(
+                    dict(
+                        key=row.key,
+                        first=i,
+                        end=j,
+                        lag=lag,
+                        n=int(ok.sum()),
+                        ratio=n[ok].median() / max(1e-6, m[ok].median()),
+                    )
+                )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
@@ -153,6 +203,10 @@ def main():
     args = parser.parse_args()
     detail = pd.DataFrame(effects(args.root, args.proof))
     summary = pd.DataFrame(breakdown(detail))
+    subset = []
+    follow_through(args.root, detail, subset)
+    if subset:
+        save(args.proof / "rare_updates.csv", subset)
     save(args.proof / "durability.csv", detail)
     save(args.proof / "cohorts.csv", summary)
     print(summary.round(3).to_string(index=False))

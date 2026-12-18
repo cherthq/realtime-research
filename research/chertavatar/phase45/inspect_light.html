@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'">
 <title>ChertAvatar / 30-minute exposure check</title>
 <style>
 :root{color-scheme:dark;--ink:#f2f5f4;--soft:#b7c1c5;--a:#ffb68d;--b:#91dfc2;--line:#333a3c}
@@ -25,7 +25,7 @@ button:disabled{opacity:.4;cursor:default}button:enabled:hover,select:hover{back
 .marks{display:grid;grid-template-columns:1fr 1fr;text-align:center}.marks>div{padding:8px 5px}
 .marks div+div{border-left:1px solid #464e51}.marks em{font-style:normal;font-weight:600;font-size:14px}
 .marks>div:first-child{color:var(--a)}.marks>div:nth-child(2){color:var(--b)}.marks small{display:block;font-size:13px;color:var(--soft)}
-img{display:block;width:100%;height:auto}.comparison img{aspect-ratio:8/3;object-fit:contain;background:#08090a}
+img,video{display:block;width:100%;height:auto}.comparison video,.comparison img{aspect-ratio:8/3;object-fit:contain;background:#08090a}
 .timebar{padding:9px 1px;gap:6px}.tick,.controls{color:var(--soft)}time{font-size:16px}#flag{font-size:14px;font-weight:500}
 canvas{width:100%;height:126px;display:block;touch-action:pan-y;cursor:crosshair}
 .scale{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;padding-top:2px}
@@ -42,7 +42,7 @@ details{margin:18px 0 22px}summary{cursor:pointer;color:var(--soft);font-size:14
 <nav><a href="review03/index.html">Blind motion review ↗</a><a href="#render">Render timing ↓</a></nav></div>
 <p>The same portrait, speech and random seed run for 30 minutes. The right side nudges large lighting shifts back toward the opening shot. Watch for shifts in color and posture as well as dark frames.</p>
 <div class="row"><select id="chooser" aria-label="Portrait, rendering mode and random seed"></select>
-<div class="tools"><button id="min">Darkest original</button><button id="bad">Darkest guard</button><button id="jump">Largest guard jump</button></div></div>
+<div class="tools"><button id="min">Darkest original</button><button id="bad">Darkest guard</button><button id="jump">Largest guard jump</button><button id="edit">First correction</button></div></div>
 <div class="row timebar"><div class="tools"><button id="prev" aria-label="Previous sample">←</button><time id="clock"></time><button id="next" aria-label="Next sample">→</button><span class="tick" id="idx"></span></div><span id="flag" aria-live="polite"></span></div>
 <div class="comparison">
 <div class="marks"><div><em>Original</em><small id="left"></small></div><div><em>With guard</em><small id="right"></small></div></div>
@@ -59,6 +59,20 @@ details{margin:18px 0 22px}summary{cursor:pointer;color:var(--soft);font-size:14
 <p>The plot shows the minimum across the 32 model ticks in each block, relative to the original’s first 32-second median. The dotted line marks 50%. Counts use all 45,024 source ticks per run. The same 32 seconds of audio repeat without resetting the video history. A shorter dark interval alone does not establish a better face.</p>
 <p>Choose the plot or use the arrows to inspect synchronized stills every minute and around each run’s darkest moment and largest adjacent change. The selected image can be up to four ticks (160 ms) from an extreme because the study retained sparse samples. Click either image to see the pair at full size.</p>
 </details></section>
+<section class="section" id="play" hidden>
+<div class="row"><h2>Motion and speech</h2><select id="part" aria-label="Playback window"></select></div>
+<p id="sampleClock"></p>
+<div class="comparison">
+<div class="marks"><div><em>Original</em></div><div><em>With guard</em></div></div>
+<video id="motion" width="1024" height="384" playsinline controls preload="metadata" aria-label="Same speech, original at left and guard at right"></video>
+</div>
+<p>Both sides share the same recording. Each second of video holds one frame for an extra tick to match the 24 FPS display rule. Only the six fully recorded windows can be played back.</p>
+</section>
+<section class="section" id="motionSummary" hidden>
+<h2>Does the correction preserve movement?</h2>
+<p>The shaded values show where a portrait moved outside the target range. The table excludes development runs.</p>
+<a href="proof/recovery.svg"><img loading="lazy" src="proof/recovery.svg" alt="Brightness, treatment and motion relative to the original renderer on eight portraits"></a>
+</section>
 <section class="section" id="render"><h2>How fast can we render the same frames?</h2>
 <p>Each comparison holds all four steps fixed and checks every output and ending state. The clocks here end at RGB readback on one H100. They exclude speech, transport and phone playback.</p>
 <a href="proof/speed.svg"><img src="proof/speed.svg" loading="lazy" alt="Matched whole and split rendering times at 512 by 384"></a>
@@ -99,20 +113,34 @@ function show(k){
  trace()
 }
 function extreme(reason){show(run.slides.findIndex(s=>s.reason.includes(reason)))}
+function clip(){
+ const item=run.clips[+el('part').value],v=el('motion');
+ v.pause(); v.src='light_gallery/'+item.file;
+ el('sampleClock').textContent='Portrait '+run.person.slice(-2)+' · '+stamp(item.begin-1)+' to '+stamp(item.end-1)+' · '+item.unique+' display frames';
+}
+el('part').onchange=clip;
 function select(){
  run=cases[+sel.value];
+ el('edit').disabled=!run.interventions;
+ el('play').hidden=!run.clips?.length;
+ el('motionSummary').hidden=cases.length!==12;
+ if(run.clips?.length){
+  const p=el('part'),index=p.selectedIndex;
+  p.replaceChildren(...run.clips.map((m,i)=>new Option(m.mark===0?'Opening':(m.mark<60?m.mark+' seconds':m.mark/60+' min'),i)));
+  p.selectedIndex=index<0?p.options.length-1:index;clip();
+ }
  ['base','guard'].forEach((id,k)=>el(id).textContent=(k?'With guard  ':'Original  ')+run.dark[k].toFixed(2)+' s');
- el('stats').textContent='Below 10% brightness for '+run.black[0].toFixed(2)+' s originally and '+run.black[1].toFixed(2)+' s with the guard. The dotted line marks half brightness.';
+ el('stats').textContent='Below 10% brightness for '+run.black[0].toFixed(2)+' s originally and '+run.black[1].toFixed(2)+' s with the guard. '+run.interventions+' of 1,407 blocks had a correction. The dotted line marks half brightness.';
  extreme('Original minimum')
 }
 const seek=t=>show(run.slides.reduce((a,m,i,v)=>Math.abs(m.tick-t)<Math.abs(v[a].tick-t)?i:a,0));
-sel.onchange=select;
+sel.onchange=select;el('edit').onclick=()=>extreme('First correction');
 el('prev').onclick=()=>show(cursor-1);el('next').onclick=()=>show(cursor+1);
 el('min').onclick=()=>extreme('Original minimum');el('bad').onclick=()=>extreme('Guard minimum');el('jump').onclick=()=>extreme('Guard jump');
 el('when').oninput=e=>seek(+e.target.value);
 el('graph').onclick=e=>seek(e.offsetX/e.currentTarget.clientWidth*45024);
 document.addEventListener('keydown',e=>{
- if(e.target===sel||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ if(['VIDEO','SELECT','INPUT'].includes(e.target.tagName)||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();show(cursor+(e.key==='ArrowRight'?1:-1))
 });
 window.addEventListener('resize',trace); select()
