@@ -13,6 +13,7 @@ from phase4.deferred import install
 
 from .baseline import engine, measure, pose, solver
 from .exposure import RULES
+from .preview import Inspect, LIMITS
 from .illumination import EXTRA, construct, setup
 from .horizon import CYCLE, audio, count, sample
 
@@ -33,7 +34,7 @@ def main():
         help="Retain private pre-block generator states for the offline risk test",
     )
     p.add_argument("--match")
-    p.add_argument("--guard", choices=[*RULES, *EXTRA], default="plain")
+    p.add_argument("--guard", choices=[*RULES, *EXTRA, *LIMITS], default="plain")
     p.add_argument("--cool", type=float, default=0.23)
     a = p.parse_args()
     if a.guard != "plain" and (a.steps != 4 or a.style or a.match):
@@ -42,6 +43,8 @@ def main():
         raise ValueError("Style requires split")
     if a.style and a.boundaries:
         raise ValueError("Capture an unstyled run")
+    if a.guard in LIMITS and (a.mode != "fast" or a.lowmem):
+        raise ValueError("Preview requires a raw split with serial graphs")
     expected = None
     n = count(a.seconds)
     x = audio(n)
@@ -84,7 +87,12 @@ def main():
         if a.guard != "plain":
             from .probe import observe, order
 
-            guard = construct(order(state[5][0]), a.guard, projection)
+            source = order(state[5][0])
+            guard = (
+                Inspect(source, initial, a.guard)
+                if a.guard in LIMITS
+                else construct(source, a.guard, projection)
+            )
         if a.style:
             style = Renderer(b, engine=g, trim=True, **style)
         torch.cuda.empty_cache()
@@ -109,7 +117,12 @@ def main():
                 # first packet. This upper-bounds the instrumented overhead.
                 start = time.perf_counter()
                 guard.reset(order(state[5][0]))
-                with observe(split, guard):
+                ctx = (
+                    guard.during(split)
+                    if isinstance(guard, Inspect)
+                    else observe(split, guard)
+                )
+                with ctx:
                     state, y, r = measure(b, state, x, i * 32, a.mode, g)
                 extra.update(guard.info())
                 total = (time.perf_counter() - start) * 1e3
