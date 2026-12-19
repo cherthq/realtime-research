@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 
-from . import boundary, tables
+from . import boundary
 from .chroma import stack, visible, write
 from .horizon import count, sample
 
@@ -84,8 +84,12 @@ def main():
     ref = ROOT.parent / "longc04"
     cfg = json.loads((src / "protocol.json").read_text())
     raw = json.loads((ref / "protocol.json").read_text())
-    rows = tables.lines(src / "blocks.jsonl")
-    original = tables.lines(ref / "blocks.jsonl")
+
+    def records(d):
+        return [json.loads(r) for r in (d / "blocks.jsonl").read_text().splitlines()]
+
+    rows = records(src)
+    original = records(ref)
     n = count(1800)
     if (
         len(rows) != len(original)

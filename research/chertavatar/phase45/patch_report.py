@@ -25,6 +25,10 @@ def summarize(data):
         and data["shift"].between(0, data[["positive", "events"]].min(axis=1)).all(),
         "Invalid contingency counts",
     )
+    yield from aggregate(data)
+
+
+def aggregate(data):
     for group, x in (
         ("early", data[data.i.between(25, 324)]),
         ("late", data[data.i >= 325]),
@@ -51,6 +55,24 @@ def summarize(data):
                 and correct / total > 0.4
                 and fpr <= 0.01,
             )
+
+
+def compact(data):
+    n = count(1800) - 1
+    cycles = (n + 24) // 25
+    require(
+        len(data) == cycles * len(STATS)
+        and set(zip(data.name, data.cycle))
+        == {(s, k) for s in STATS for k in range(cycles)}
+        and data.groupby("cycle").events.nunique().eq(1).all()
+        and data.groupby("name").threshold.nunique().eq(1).all()
+        and data.positive.between(0, data.n).all()
+        and data.events.between(0, data.n).all()
+        and data.overlap.between(0, data[["positive", "events"]].min(axis=1)).all()
+        and data["shift"].between(0, data[["positive", "events"]].min(axis=1)).all(),
+        "Invalid cycle counts",
+    )
+    yield from aggregate(data.assign(i=data.cycle * 25))
 
 
 def main():

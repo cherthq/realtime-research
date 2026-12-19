@@ -6,12 +6,14 @@ from unittest.mock import patch
 import numpy as np
 
 from .exposure import Rule, compute, norm
+from .gamut import LOCAL
 
 PREVIEW = {"double": 0, "inspect80": 0.8, "inspect68": 0.68, "rotated80": 0.8}
 
 
 LIMITS = {"limit_mean": "mean", "limit_spread": "spread", "limit_shift": "rotate"}
-METHODS = (*PREVIEW, *LIMITS)
+
+METHODS = (*PREVIEW, *LIMITS, *LOCAL)
 
 
 def retry(name, risk, outside):
@@ -73,6 +75,11 @@ class Inspect:
         self.name = name
         if name not in METHODS:
             raise ValueError("Invalid preview method")
+        self.selective = None
+        if name in LOCAL:
+            from .gamut import Local
+
+            self.selective = Local(opening, frames, name)
         self.reset(None)
 
     def reset(self, _):
@@ -133,7 +140,12 @@ class Inspect:
             if current.shape != (16, 384, 512, 3) or frames.dtype != torch.uint8:
                 raise ValueError("Wrong pixels")
             first = exposure(current, self.level)
-            tried = retry(self.name, first[0], first[2])
+            mask = None
+            if self.selective is None:
+                tried = retry(self.name, first[0], first[2])
+            else:
+                mask = self.selective.detect(current)
+                tried = mask is not None
             row = dict(
                 start=start,
                 risk=first[0],
@@ -146,7 +158,9 @@ class Inspect:
                 # This branch can only read the decoder inputs already used.
                 candidate = z.clone()
                 sl = slice(4 + pos * 2, 6 + pos * 2)
-                if self.name != "double":
+                if self.selective is not None:
+                    candidate[:, :, sl].copy_(self.selective.change(z[:, :, sl], mask))
+                elif self.name != "double":
                     candidate[:, :, sl].copy_(
                         replace(z[:, :, sl], self.source, self.name)
                     )
@@ -165,10 +179,12 @@ class Inspect:
                     region = alt[-32:][start : start + 16]
                     second = exposure(region, self.level)
                     row["new"] = second[0]
-                    if (
-                        prefer(first, second)
-                        and not (region[:-1] == region[1:]).all(dim=(1, 2, 3)).any()
-                    ):
+                    ok = (
+                        self.selective.accept(current, region, mask, first, second, row)
+                        if self.selective is not None
+                        else prefer(first, second)
+                    )
+                    if ok and not (region[:-1] == region[1:]).all(dim=(1, 2, 3)).any():
                         row["accepted"] = 1
                         self.pending = sl, candidate[:, :, sl].clone()
                         frames = alt
