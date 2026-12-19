@@ -72,6 +72,7 @@ def check_wire(path, data, screen, expected):
 
 
 def main():
+    from contextlib import ExitStack
     import numpy as np
     import fixed as f
     import torch
@@ -83,7 +84,9 @@ def main():
 
     p = argparse.ArgumentParser()
     p.add_argument("--reference", required=True)
-    ref = p.parse_args().reference
+    p.add_argument("--heap", choices=("observe", "freeze"))
+    args = p.parse_args()
+    ref = args.reference
     who, seed, seconds = schedule(ref)
     x, expected, recorded = inputs(f.ROOT, ref)
     n = len(expected)
@@ -96,18 +99,24 @@ def main():
             blocks=n,
             seed=seed,
             steps=4,
+            heap=args.heap,
             look=7,
             full_pcm=f.hasharr(x),
             period_ms=640,
         ),
     )
     b = f.start()
-    with torch.inference_mode(), baseline.solver(b, 4):
+    with torch.inference_mode(), baseline.solver(b, 4), ExitStack() as shutdown:
         h, _, _ = baseline.pose(b, "call02", seed)
         engine = baseline.engine(b, (), 16, serial=True)
         install(engine)
         engine.defer_prefix = True
         baseline.measure(b, h, x, 0, "fast", engine)
+        observer = None
+        if args.heap:
+            from .heap_observer import capture
+
+            observer = shutdown.enter_context(capture(args.heap, f.append))
         state, initial, _ = baseline.pose(b, who, seed)
         if seconds == 300:
             check = read(f.ROOT.parent / ref / "initial.json")
@@ -120,6 +129,11 @@ def main():
         screen, rng = hashlib.sha256(), hashlib.sha256()
         rows = []
         with pc.channel(f.ROOT, 2 * n) as (sock, origin):
+            if observer:
+                from .heap_observer import resident
+
+                rss = resident()
+                observer.open(0, origin / 1e9)
             for i, wanted in enumerate(expected):
                 f.put(b, state)
                 rng.update(state[2].detach().cpu().numpy().tobytes())
@@ -175,6 +189,9 @@ def main():
                         round(rows[-1]["compute"], 2),
                     )
                     thermal.verify(before, thermal.sample())
+        if observer:
+            observer.close(torch.cuda.memory_allocated())
+            f.write("process.json", dict(rss=rss))
         thermal.verify(before, thermal.sample())
         if seconds == 1800 and recorded != rng.hexdigest():
             raise ValueError("Different random stream")

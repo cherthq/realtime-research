@@ -7,6 +7,12 @@ from pathlib import Path
 import time
 
 
+def resident():
+    return int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf(
+        "SC_PAGE_SIZE"
+    )
+
+
 class Observer:
     def __init__(self, policy, sink):
         if policy not in ("observe", "sweep", "freeze"):
@@ -49,9 +55,7 @@ class Observer:
         self.index = None
         if index is None or self.start is not None or self.incomplete:
             raise RuntimeError("Partial collection record")
-        rss = int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf(
-            "SC_PAGE_SIZE"
-        )
+        rss = resident()
         self.sink(
             "observer.jsonl",
             dict(
