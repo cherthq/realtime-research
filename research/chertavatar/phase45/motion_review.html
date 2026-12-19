@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Opening and closing motion · ChertAvatar</title>
+<style>
+:root{color-scheme:dark;background:#101315;color:#f2f5f4;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--ink:#f2f5f4;--low:#b7c1c5;--link:#91dfc2;--edge:#374144;--n:3}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1190px;margin:auto;padding:16px 28px 38px}
+header,nav,.settings,.play{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:13px}
+header strong{font-size:21px;letter-spacing:-.6px}
+nav,a{font-size:14px;color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,3.2vw,35px);line-height:1.15;margin:21px 0 7px;letter-spacing:-1px}
+p{color:var(--low);margin:0 0 16px;max-width:95ch}
+button,select{min-height:40px;border:1px solid #495557;border-radius:8px;padding:6px 11px;background:#1a2022;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button:hover,select:hover{background:#262d30}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:4px}
+.settings{margin-bottom:10px;gap:8px}
+.settings select{max-width:100%}
+#topic{font-weight:600;color:var(--link)}
+#titles{display:grid;grid-template-columns:repeat(var(--n),1fr);text-align:center;align-items:end;font-weight:600;gap:0;font-size:15px;margin:12px 0 6px}
+#titles small{display:block;color:var(--low);font-size:13px;font-weight:400}
+section{width:100%;max-width:100%;position:relative;overflow:hidden;line-height:0;margin:auto;background:#1a1f20;border-radius:6px;aspect-ratio:2/1}
+video{width:100%;display:block;max-width:none;transform-origin:0 0}
+.stamp{position:absolute;left:9px;background:#091113dc;color:white;line-height:1.3;border-radius:4px;font-size:13px;padding:4px 8px;letter-spacing:.1px;font-variant-numeric:tabular-nums;pointer-events:none}
+#first{top:8px}
+#last{top:calc(50% + 8px)}
+section::after{content:"";position:absolute;top:50%;height:1px;background:#ececec99;left:0;right:0;pointer-events:none}
+.focus{max-width:490px}
+#grid{max-width:1090px;margin:auto}
+.play{margin:12px 0;gap:8px}
+#play{background:var(--link);color:#102b20;border-color:var(--link);font-weight:700;min-width:75px}
+.play input{flex:1 1 130px;min-width:66px;accent-color:var(--link);height:27px;cursor:pointer}
+output{color:var(--low);font-size:14px;font-variant-numeric:tabular-nums;min-width:73px}
+.description{font-size:14px;max-width:100%;border-top:1px solid var(--edge);margin-top:22px;padding-top:16px}
+#err{color:#ffb68d}
+@media(max-width:650px){main{padding:15px 13px 28px}p{font-size:14px}#titles{font-size:13px}#titles small{font-size:11px}nav{gap:14px}.settings{display:grid;grid-template-columns:1fr 1fr}#focus{grid-column:span 2}.play input{order:-1;flex:1 1 100%}#previous,#next{min-width:38px}.play{gap:6px}button,select{padding:7px 9px}#play{min-width:60px}output{font-size:13px;min-width:60px}.stamp{font-size:11px;top:4px;padding:2px 4px;left:5px}#first{top:4px}#last{top:calc(50% + 4px)}}
+@media(max-width:440px){.play{display:grid;grid-template-columns:auto auto auto 1fr auto auto;gap:5px}.play input{grid-column:1/-1;width:100%;margin:0}.play button,.play select{padding:5px 7px;font-size:13px;min-width:0}#previous,#next{min-width:30px}#play{min-width:49px}output{min-width:0;text-align:center;font-size:12px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>ChertAvatar</strong><nav><a href="index.html">Exposure</a><a href="cuts.html">Interruptions</a><a href="cases.html">Public cases</a><a href="review03/index.html">Blind review</a></nav></header>
+<h1>Motion over time</h1>
+<p>Watch the same line near the start and end of each run. Compare the eyes and mouth first, then look for lost shoulder movement or a sudden change in the shot.</p>
+<div class="settings">
+<select id="topic" aria-label="Study"><option value="long">30 min · motion</option><option value="mix">15 min · exposure</option></select>
+<select id="person" aria-label="Portrait"></select>
+<select id="focus" aria-label="Show all or focus on one method"></select>
+</div>
+<div id="grid">
+<div id="titles"></div>
+<section id="clip">
+<video id="movie" preload="auto" playsinline muted loop aria-label="One synchronized clip of the opening above the end of the same render"></video>
+<span class="stamp" id="first"></span><span class="stamp" id="last"></span>
+</section>
+<div class="play">
+<button id="play">Play</button><button id="previous" aria-label="Back one source tick">−1</button><button id="next" aria-label="Forward one source tick">+1</button>
+<input id="bar" type="range" step="1" min="0" max="63" value="0" aria-label="Source tick">
+<output id="tick"></output>
+<button id="audio">Unmute</button><select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+</div>
+<p id="err" role="alert"></p>
+<p id="guide"></p>
+</div>
+<p class="description">Private excerpts from saved frames on one H100. Each comparison uses a single video clock, the original 24 FPS display mask and one copy of the repeated input audio. The two rows come from different points in one continuous run, matched by the audio loop. Step through 40 ms source ticks with −1 and +1. The display occasionally holds a frame. The short excerpts cannot establish viewer preference, full-session stability or call latency.</p>
+</main>
+<script>
+const el=s=>document.getElementById(s)
+const v=el('movie'), person=el('person'), focusMenu=el('focus'), topic=el('topic'), bar=el('bar')
+const labels={
+ long:[['Whole','4 steps'],['Split','4 steps'],['Split','2 + adapter']],
+ mix:[['Split · 4 steps','Original'],['Split · 4 steps','Weak correction']]
+}
+const people=['01','03','04','05','06','08','09','10']
+people.forEach(n=>person.add(new Option('Portrait '+n,n)))
+function focus(){
+ const list=labels[topic.value], k=Number(focusMenu.value),single=k>=0
+ const shown=single?[list[k]]:list
+ document.documentElement.style.setProperty('--n',shown.length)
+ el('titles').replaceChildren(...shown.map(pair=>{
+   const holder=document.createElement('div'),small=document.createElement('small')
+   small.textContent=pair[1];holder.append(pair[0],small);return holder
+ }))
+ el('clip').classList.toggle('focus',single)
+ el('clip').style.aspectRatio=(shown.length*2)+'/3'
+ v.style.width=(single?list.length*100:100)+'%'
+ v.style.transform='translateX('+(single?-100*k/list.length:0)+'%)'
+}
+function panel(){
+ const list=labels[topic.value]
+ focusMenu.replaceChildren(new Option("Compare all columns","-1"))
+ list.forEach((pair,i)=>focusMenu.add(new Option(pair.join(' · '),String(i))))
+ if(innerWidth<560)focusMenu.value=String(topic.value==='long'?1:0)
+ focus()
+ openClip()
+}
+function openClip(){
+ v.pause()
+ const mixed=topic.value==='mix'
+ el('err').textContent=''
+ bar.max=mixed?99:63
+ el('first').textContent=mixed?'Start · 0:00':'Start · 0:02.56'
+ el('last').textContent=mixed?'End · 14:56':'End · 29:54.56'
+ el('guide').textContent=mixed?'Both columns use four steps and a new four-recording loop. Check whether an exposure correction changes skin tone, pose or expression.':'The intact block has access to more sound. Each split method can replace its unsent second half. Compare movement at the same instant in each column.'
+ v.src='motion_'+topic.value+'/'+person.value+'.mp4';v.load();draw()
+}
+function draw(){
+ const t=Math.max(0,Math.min(+bar.max,Math.floor(v.currentTime*25+1e-4)))
+ bar.value=t
+ el('tick').textContent=(t+1)+' / '+(+bar.max+1)
+}
+function seek(t){v.pause();bar.value=t;v.currentTime=(+bar.value+.25)/25;draw()}
+el('play').onclick=async()=>{if(v.paused){try{await v.play()}catch(e){el('err').textContent='Unable to play this local clip.'}}else v.pause()}
+el('previous').onclick=()=>seek(+bar.value-1)
+el('next').onclick=()=>seek(+bar.value+1)
+el('rate').onchange=()=>v.playbackRate=+el('rate').value
+el('audio').onclick=()=>{v.muted=!v.muted;el('audio').textContent=v.muted?'Unmute':'Mute'}
+bar.oninput=()=>seek(+bar.value)
+let running=null
+function animate(){draw();if(!v.paused)running=requestAnimationFrame(animate)}
+v.onplay=()=>{el('play').textContent='Pause';cancelAnimationFrame(running);animate()}
+v.onpause=()=>{el('play').textContent='Play';cancelAnimationFrame(running);draw()}
+v.onloadedmetadata=()=>{v.playbackRate=+el('rate').value;draw()}
+v.onseeked=draw
+v.onerror=()=>el('err').textContent='The saved comparison is unavailable in this browser.'
+person.onchange=openClip
+topic.onchange=panel
+focusMenu.onchange=focus
+panel()
+</script>
+</body>
+</html>

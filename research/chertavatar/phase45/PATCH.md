@@ -1,0 +1,16 @@
+# Where do the color artifacts begin?
+
+On the fixed 320 ms observation grid, the first sustained excess green in the center of four-step split portrait 04 began near block 289. The first whole-image threshold crossing was in block 303. The longest cluster began much later. The 04 scene contained a printed reaction symbol, the 09 scene had a related subject, and 10 had a monitor that legitimately changed color. The green indicator alone must never trigger a production fix. We use it here for error localization only. Treat all results as development evidence.
+
+## Protocol
+
+1. Repeat the 1,407 four-step blocks of 04 from the same opening and require a byte-identical image stream, preserved inputs and random states. Save the state at the beginning of every block. Compare each estimate's token grid with the corresponding sparse RGB at offset 2 in each 8-tick group, a fixed convention on a temporally extended VAE. Read the **committed** visual latent from the following boundary. Do not touch the earlier long series for either selecting a correction or timing.
+2. Use four feature distances in the native 12 × 16 × 128 latent grid. Start with simple magnitude, distance to the same space in the opening, norm of a spatial high-pass residual, and distance after whitening against all 768 opening tokens. Add 10% of the average diagonal to the covariance before inversion. Standardize each score by its median on that opening grid. Each can be evaluated for a single code without future images, recorded failure times or a learned model. Compute an independent second orientation of the comparison by displacing scores by half the image width. It preserves the histogram, but no longer follows the same region.
+3. Inspect block indices 0–324 only when choosing a statistic. Define a green event at one token if over 10% of the 64 sampled pixels have G ≥ 192 and G−R ≥ 96. The proxy is chosen after the failure was seen. Measure detection rate at each statistic's fixed 99.9th percentile among the first 25 blocks. Threshold selection uses no later data. Use the first four codes of each opening for normalization. Require at least a 20 percentage point localization gain over the displaced result, detection over 40% and no more than 1% of unflagged cells hit. If none qualifies, keep the negative result. Report all four, including absolute counts, and repeat without tuning on the remaining portion of the movie. The same recording is repeated in those later intervals and color hits are correlated.
+4. A selected score only motivates an intervention if it also meets the same requirements later. At most one short branch family, with a displaced-location control, may be tested before considering a new free trajectory. Keep the same number of solver steps, visible history, random inputs, and real audio. Reject stalled motion, a new color defect, new dark frames, jumps or late packets. Numeric presence of a bright patch cannot by itself justify suppressing a real light, display or gesture.
+
+```bash
+CHERT_LIMIT=2575 bash phase45/run.sh gpu gridtape04 duration --mode fast --steps 4 --portrait call04 --seed 127135 --cool .27 --seconds 1800 --record-rng --match longc04 --boundaries
+CHERT_LIMIT=800 bash phase45/run.sh torch patch04 patch_probe gridtape04
+python -m phase45.patch_report "$CHERT_OUTPUT" "$OUT" patch04
+```

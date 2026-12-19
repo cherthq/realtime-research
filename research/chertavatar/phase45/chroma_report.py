@@ -1,0 +1,79 @@
+"""Summarize post-hoc chromatic measurements with known missing-time limits."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .checks import require
+from .design import TRANSFER
+from .horizon import count
+from .intervals import write
+
+
+def combine(d):
+    key = ["trial", "arm", "key", "band", "area", "pp", "period"]
+    require(
+        not d.duplicated(key).any() and set(d.trial) == {"long", "mix"},
+        "Duplicate or missing set",
+    )
+    for label, case in d.groupby("trial"):
+        a = "wcd" if label == "long" else "cx"
+        require(
+            set(case.arm) == set(a)
+            and set(case.key) == set(TRANSFER)
+            and set(case.band) == {"green", "red", "blue"}
+            and set(case.period) == {"early", "later", "end"}
+            and set(case.area) == {"all", "central"}
+            and set(case.pp) == {0.25, 0.5, 1.0}
+            and len(case) == len(a) * 8 * 3 * 3 * 2 * 3,
+            "Missing arm or threshold",
+        )
+        valid = np.arange(802, 32 * count(1800 if label == "long" else 900), 8)
+        valid = valid[(valid + 89) % 25 != 24]
+        require(
+            case.at.isin(valid).all()
+            and case.hits.between(0, case.n).all()
+            and np.allclose(case.fraction, case.hits / case.n, atol=1e-6)
+            and (
+                (case.peak - case.start > 0.01 * case.pp + 1e-9) | (case.hits == 0)
+            ).all(),
+            "Invalid peak event",
+        )
+        slots = {
+            "later": len(valid),
+            "early": sum(valid < 8300),
+            "end": sum(valid >= valid[-1] + 1 - 7500),
+        }
+        require(case.n.eq(case.period.map(slots)).all(), "Missing timeline")
+    for key, s in d.groupby(["trial", "arm", "band", "area", "period", "pp"]):
+        yield dict(
+            zip(["trial", "arm", "band", "area", "period", "pp"], key, strict=True),
+            scans=int(s.n.sum()),
+            hits=int(s.hits.sum()),
+            cases=int(s.hits.gt(0).sum()),
+            most=int(s.hits.max()),
+            max_area=float(s.peak.max()),
+            fraction=float(s.hits.sum() / s.n.sum()),
+        )
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("root", type=Path)
+    p.add_argument("out", type=Path)
+    a = p.parse_args()
+    d = pd.concat(
+        pd.read_csv(a.root / ("chroma" + t) / "areas.csv") for t in ("long", "mix")
+    )
+    s = pd.DataFrame(list(combine(d)))
+    # Keep exact fractions because the grid and the ceiling are both small.
+    for name, data in [("areas", d), ("costs", s)]:
+        write(a.out / ("chroma_" + name + ".csv"), data.to_dict("records"))
+    q = s[(s.pp == 0.5) & s.area.eq("all") & s.period.eq("later")]
+    print(q.round(5).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
