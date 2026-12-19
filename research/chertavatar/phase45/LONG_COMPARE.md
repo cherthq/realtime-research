@@ -24,3 +24,19 @@ done
 # After the eight pairs and their original reference measurements
 python -m phase45.long_compare "$CHERT_OUTPUT" "$OUT"
 ```
+
+## Private clips
+
+Before clearing temporary RGB and after the [mixed runs](MIXED_LONG.md) have completed, generate short movies showing the same sound over the start and end of each run. The original 24 FPS display schedule is held over the 25 Hz source grid. The command verifies that all inputs match their own traces. Keep exports private.
+
+```bash
+umask 077
+people="01 03 04 05 06 08 09 10"
+CHERT_LIMIT=450 bash phase45/run.sh cpu motionlong review_long --people $people
+CHERT_LIMIT=450 bash phase45/run.sh cpu motionmix review_long --mixed --people $people
+mkdir -p "$PRIVATE/motion_long" "$PRIVATE/motion_mix"
+cp "$CHERT_OUTPUT"/motionlong/*.mp4 "$PRIVATE/motion_long/"
+cp "$CHERT_OUTPUT"/motionmix/*.mp4 "$PRIVATE/motion_mix/"
+```
+
+Run the [color audit](CHROMA.md) to generate and stage the corresponding contact sheets. Use the review option there to reconstruct the time labels and open the resulting local HTML file. This viewer labels methods. For human preference work, use a separate randomized, blinded comparison.

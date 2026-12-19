@@ -11,3 +11,7 @@ CHERT_LIMIT=1800 bash phase45/run.sh cpu chromalong chroma --reference "$CHERT_O
 CHERT_LIMIT=1500 bash phase45/run.sh cpu chromamix chroma --mixed
 python -m phase45.chroma_report "$CHERT_OUTPUT" "$OUT"
 ```
+
+## Recreate the private review page
+
+After running both color studies and the [paired excerpts](LONG_COMPARE.md), keep the unmodified JPEG comparisons as `chromalong/callNN.jpg` and `chromamix/callNN.jpg` next to the private `motion.html`. The order of methods and rows is whole, split, two steps for the original run and plain, weak for the four-voice test. The highest measured area after the first 32 seconds selects each row's display time. Even a healthy clip has a peak. To add times to the viewer, run `python -m phase45.chroma_report "$CHERT_OUTPUT" "$OUT" --review "$PRIVATE"` after staging both sets of contact sheets below that directory. Keep the private directory out of version control.

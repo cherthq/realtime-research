@@ -1,6 +1,7 @@
 """Summarize post-hoc chromatic measurements with known missing-time limits."""
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -59,10 +60,45 @@ def combine(d):
         )
 
 
+def review(d, folder):
+    """Keep only fixed subject identifiers and integers in the embedded timings."""
+    lookup = {}
+    full = d[
+        (d.band == "green") & (d.area == "all") & (d.pp == 0.5) & (d.period == "later")
+    ]
+    for name, arms in [("long", "wcd"), ("mix", "cx")]:
+        ticks = full[full.trial == name].pivot(index="key", columns="arm", values="at")
+        lookup[name] = {}
+        for who in TRANSFER:
+            path = folder / ("chroma" + name) / (who + ".jpg")
+            target = folder / ("motion_" + name) / (who[-2:] + ".mp4")
+            require(
+                path.is_file() and target.is_file(), f"Stage {path} and {target} first"
+            )
+            lookup[name][who[-2:]] = [int(ticks.at[who, k]) for k in arms]
+    page = Path(__file__).with_name("motion_review.html").read_text(encoding="utf-8")
+    marker = "/*PEAKS*/{}"
+    require(page.count(marker) == 1, "Missing timing marker")
+    final = page.replace(marker, json.dumps(lookup))
+    dest = folder / "motion.html"
+    if dest.exists():
+        require(
+            dest.read_text(encoding="utf-8") in (final, page),
+            "Unexpected private viewer",
+        )
+    if not dest.exists() or dest.read_text(encoding="utf-8") != final:
+        dest.write_text(final, encoding="utf-8", newline="\n")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument(
+        "--review",
+        type=Path,
+        help="Existing folder of private clips and contact sheets",
+    )
     a = p.parse_args()
     d = pd.concat(
         pd.read_csv(a.root / ("chroma" + t) / "areas.csv") for t in ("long", "mix")
@@ -72,6 +108,8 @@ def main():
     for name, data in [("areas", d), ("costs", s)]:
         write(a.out / ("chroma_" + name + ".csv"), data.to_dict("records"))
     q = s[(s.pp == 0.5) & s.area.eq("all") & s.period.eq("later")]
+    if a.review:
+        review(d, a.review)
     print(q.round(5).to_string(index=False))
 
 
