@@ -15,6 +15,44 @@ class Revision(unittest.TestCase):
         self.assertEqual(identity(b"a\r\nb\r\n"), hashlib.sha256(b"a\nb\n").hexdigest())
         self.assertNotEqual(identity(b"a\r\nb"), identity(b"a b"))
 
+    def test_archive_covers_kernel_and_shared_renderer(self):
+        import json
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        from phase45 import provenance as p
+
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            ledger = root / "jobs.tsv"
+            archive = root / "study.zip"
+            ledger.write_text("job\trevision\ttask\nsample\taaaaaaa\trowpack\n")
+            files = {k: b"common" for k in p.SUPPORT}
+            files.update(
+                {"phase45/rowpack.py": b"code", "phase45/rowpack.cu": b"kernel"}
+            )
+            with (
+                ZipFile(archive, "x") as out,
+                patch.object(p, "revision", return_value=("a" * 40, files)),
+            ):
+                rows = list(p.manifest(root, ledger, out))
+            self.assertEqual(p.verify_archive(archive, rows), 3)
+            with ZipFile(archive) as f:
+                table = json.loads(f.read("index.json"))["a" * 40]
+            self.assertEqual(table["phase45/rowpack.cu"], identity(b"kernel"))
+            for f in ("phase45/rowpack.cu", "playground/renderer.py"):
+                self.assertNotEqual(
+                    p.tree_digest({**table, f: identity(b"changed")}),
+                    rows[0]["tree_sha256"],
+                )
+            with self.assertRaises(ValueError):
+                p.tree_digest({**table, "../private.py": identity(b"unexpected")})
+            with self.assertRaises(ValueError):
+                p.verify_archive(archive, [{**rows[0], "tree_sha256": "1" * 64}])
+            with ZipFile(archive, "a") as f:
+                f.writestr("other", "unexpected")
+            with self.assertRaises(ValueError):
+                p.verify_archive(archive, rows)
+
 
 @unittest.skipUnless(find_spec("pandas"), "evidence environment needs pandas")
 class Proof(unittest.TestCase):
