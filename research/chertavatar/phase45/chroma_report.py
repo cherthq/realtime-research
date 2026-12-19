@@ -33,7 +33,7 @@ def combine(d):
         valid = np.arange(802, 32 * count(1800 if label == "long" else 900), 8)
         valid = valid[(valid + 89) % 25 != 24]
         require(
-            case.at.isin(valid).all()
+            case["at"].isin(valid).all()
             and case.hits.between(0, case.n).all()
             and np.allclose(case.fraction, case.hits / case.n, atol=1e-6)
             and (

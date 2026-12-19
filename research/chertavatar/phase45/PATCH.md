@@ -11,6 +11,6 @@ On the fixed 320 ms observation grid, the first sustained excess green in the ce
 
 ```bash
 CHERT_LIMIT=2575 bash phase45/run.sh gpu gridtape04 duration --mode fast --steps 4 --portrait call04 --seed 127135 --cool .27 --seconds 1800 --record-rng --match longc04 --boundaries
-CHERT_LIMIT=800 bash phase45/run.sh torch patch04 patch_probe gridtape04
-python -m phase45.patch_report "$CHERT_OUTPUT" "$OUT" patch04
+CHERT_LIMIT=800 bash phase45/run.sh torch patch04b patch_probe gridtape04
+python -m phase45.patch_report "$CHERT_OUTPUT" "$OUT" patch04b
 ```

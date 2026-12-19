@@ -26,3 +26,26 @@ class GreenCheck(unittest.TestCase):
         self.assertEqual(g[0]["at"], t[-12])
         with self.assertRaises(ValueError):
             summarize(t[::-1], scores)
+
+
+class ColorReport(unittest.TestCase):
+    def test_viewable_slots_in_both_trials(self):
+        from phase45.chroma_report import combine
+        from phase45.chroma import count, visible, TRANSFER
+        import pandas as pd
+
+        rows = []
+        for name, length, methods in (("long", 1800, "wcd"), ("mix", 900, "cx")):
+            grid = np.array([i for i in range(2, 32 * count(length), 8) if visible(i)])
+            measures = summarize(grid, np.zeros((len(grid), 6)))
+            for method in methods:
+                for who in TRANSFER:
+                    rows.extend(
+                        dict(trial=name, arm=method, key=who, **x) for x in measures
+                    )
+        inputs = pd.DataFrame(rows)
+        out = list(combine(inputs))
+        self.assertEqual(len(out), 5 * 3 * 3 * 3 * 2)
+        inputs.at[0, "at"] = 79
+        with self.assertRaises(ValueError):
+            list(combine(inputs))
