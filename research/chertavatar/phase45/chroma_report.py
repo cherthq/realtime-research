@@ -106,7 +106,17 @@ def main():
     s = pd.DataFrame(list(combine(d)))
     # Keep exact fractions because the grid and the ceiling are both small.
     for name, data in [("areas", d), ("costs", s)]:
-        write(a.out / ("chroma_" + name + ".csv"), data.to_dict("records"))
+        dest = a.out / ("chroma_" + name + ".csv")
+        if dest.exists():
+            pd.testing.assert_frame_equal(
+                pd.read_csv(dest),
+                data.reset_index(drop=True),
+                check_dtype=False,
+                rtol=1e-10,
+                atol=1e-12,
+            )
+        else:
+            write(dest, data.to_dict("records"))
     q = s[(s.pp == 0.5) & s.area.eq("all") & s.period.eq("later")]
     if a.review:
         review(d, a.review)
