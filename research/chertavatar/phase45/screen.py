@@ -20,6 +20,7 @@ from .field import EYE, POSTURE
 from .gate import POLICIES
 from .impulse import ARMS as IMPULSE
 from .rest import POLICIES as REST
+from .prior import ARMS as PRIOR
 from .revision import ARMS as RENEW
 from .trajectory import POLICIES as TRACKS
 from .route import LocalRead
@@ -70,6 +71,7 @@ def main():
             "rest",
             "cadence",
             "revision",
+            "prior",
         ),
         default="mouth",
     )
@@ -92,6 +94,7 @@ def main():
                     + tuple(IMPULSE)
                     + tuple(VISIBLE)
                     + CADENCE
+                    + tuple(PRIOR)
                     + REVISION
                 )
             )
@@ -124,6 +127,14 @@ def main():
         or "plain" not in args.arms
     ):
         raise ValueError("Expected paired four-step cue study")
+    if args.kind == "prior" and (
+        args.steps != 4
+        or args.style
+        or not args.mixed
+        or not set(args.arms) <= set(PRIOR)
+        or "plain" not in args.arms
+    ):
+        raise ValueError("Expected paired, untrimmed four-step acoustic study")
     if args.kind == "revision" and (
         args.steps != 4
         or args.style
@@ -158,6 +169,7 @@ def main():
         "impulse",
         "rest",
         "revision",
+        "prior",
     ):
         context = None
         b = f.start()
@@ -180,6 +192,10 @@ def main():
             cue = reader(b.device)
         elif args.kind == "impulse":
             from .impulse import Pulse
+
+            cue = None
+        elif args.kind == "prior":
+            from .prior import pair
 
             cue = None
         elif args.kind == "revision":
