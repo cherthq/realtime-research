@@ -11,3 +11,19 @@ Use the [two development portraits](VISIBILITY.md), 24 blocks of four recorded u
 * Only a candidate meeting both requirements may continue to the eight transfer portraits, the original 95–115% envelope, other seeds and cancellation tests. Do not train on the transfer examples or count this development screen as evidence of natural gestures. If the sound error goes down without a visual benefit, reject the change and record the dissociation. No release changes.
 
 The front intervention runs only inside a private replay. The post-packet measurement and tensor hashing are outside the timer. Timing of the plain arm also includes the monitoring hook. The independent uninstrumented comparison remains the speed result.
+
+## Reproduce
+
+Prepare `timedev` and the usual private landmarks and masks first. Keep the same recording, image IDs and order as in the [timing controls](ALIGNMENT.md).
+
+```bash
+CHERT_LIMIT=921 bash phase45/run.sh gpu prior01 screen --kind prior --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain near fullmean earlier away --cool .36
+CHERT_LIMIT=2000 bash phase45/run.sh cpu face_prior landmarks --mirror --processes 5 --arms rplain:prior01:plain rnear:prior01:near rfullmean:prior01:fullmean rearlier:prior01:earlier raway:prior01:away --portraits call02 call07
+CHERT_LIMIT=2000 bash phase45/run.sh cpu motion_prior vectors --jobs 5 --arms rplain:prior01:plain rnear:prior01:near rfullmean:prior01:fullmean rearlier:prior01:earlier raway:prior01:away --portraits call02 call07
+CHERT_LIMIT=400 bash phase45/run.sh cpu events_prior events face_prior
+CHERT_LIMIT=400 bash phase45/run.sh cpu behavior_prior behavior face_prior
+CHERT_LIMIT=400 bash phase45/run.sh cpu face_report_prior face_report face_prior --blocks 24
+CHERT_LIMIT=400 bash phase45/run.sh cpu movement_prior movement motion_prior
+CHERT_LIMIT=400 bash phase45/run.sh cpu rhythmprior rhythm face_prior/motion_prior
+python -m phase45.prior_report "$CHERT_OUTPUT" "$OUT" prior01
+```

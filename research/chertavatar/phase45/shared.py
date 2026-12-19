@@ -49,7 +49,7 @@ def groups(case):
     raise ValueError(case)
 
 
-def reference(folder, track, n, digest):
+def reference(folder, track, n, digest, method="whole"):
     cfg = json.loads((folder / "protocol.json").read_text())
     if n == N:
         valid = (
@@ -58,7 +58,7 @@ def reference(folder, track, n, digest):
             and cfg["blocks"] == n
             and cfg["pcm"] == digest
             and cfg.get("mixed", False) == (track == "mixed")
-            and cfg["modes"].split(",")[-1] == "whole"
+            and cfg["modes"].split(",")[-1] == method
             and cfg["width"] == 512
             and cfg["height"] == 384
             and cfg["portraits"].split(",") == list(TRANSFER)
@@ -78,7 +78,7 @@ def reference(folder, track, n, digest):
     }
     rows = {}
     for r in map(json.loads, (folder / "blocks.jsonl").read_text().splitlines()):
-        if r["method"] != "whole":
+        if r["method"] != method:
             continue
         key = (r["portrait"], r["i"])
         if key in rows:
