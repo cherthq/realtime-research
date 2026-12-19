@@ -94,7 +94,7 @@ def main():
             ("sesplit", "selayout"),
             ("seoffset", "selayout"),
         ],
-        "joint": [("sesplit", "seguardlag"), ("seguard", "seguardlag")],
+        "joint": [("sesplit", "sejoint"), ("seguard", "sejoint")],
         "camera": [("sewhole", "sefixed"), ("sewaist", "sefixed")],
     }[a.study]
     jobs = {s for pair in comparisons for s in pair}

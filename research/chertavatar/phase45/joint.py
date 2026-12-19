@@ -11,13 +11,13 @@ from .checks import require
 from .posture import LAGS
 from .tables import lines, save
 
-NAMES = ("sesplit", "selagone", "seguard", "seguardlag")
+NAMES = ("sesplit", "selagone", "seguard", "sejoint")
 
 
 def controls(root):
     frames = external_report.audit(root, ["sewhole", *NAMES])
     base = lines(root / "selagone" / "blocks.jsonl")
-    rows = lines(root / "seguardlag" / "blocks.jsonl")
+    rows = lines(root / "sejoint" / "blocks.jsonl")
     counts = {}
     for a, b in zip(base, rows, strict=True):
         key = a["key"]
@@ -46,21 +46,21 @@ def speech(t):
     z = word_report.observations(t)
     for base, test in [
         ("sesplit", "selagone"),
-        ("sesplit", "seguardlag"),
-        ("seguard", "seguardlag"),
+        ("sesplit", "sejoint"),
+        ("seguard", "sejoint"),
     ]:
         yield from word_report.pair(z, NAMES, base, test, "joint")
     keys = word_report.KEYS
     support = word_report.roster(z).eq("ok").all(axis=1)
     for metric in ("abs_lag", "distance"):
         p = z.pivot(index=keys, columns="job", values=metric)[support]
-        r = (p.seguardlag - p.seguard) - (p.selagone - p.sesplit)
+        r = (p.sejoint - p.seguard) - (p.selagone - p.sesplit)
         d = r.groupby("key").median()
         m, low, h = (a[0] for a in intervals.bootstrap(d.to_numpy()[:, None]))
         yield dict(
             panel="interaction",
             base="selagone - sesplit",
-            test="seguardlag - seguard",
+            test="sejoint - seguard",
             clips=len(r),
             cases=len(d),
             metric=metric,
@@ -74,7 +74,7 @@ def speech(t):
 
 
 def decision(arms, q, paired, clock, face):
-    t = paired[(paired.test == "seguardlag") & (paired.panel == "joint")]
+    t = paired[(paired.test == "sejoint") & (paired.panel == "joint")]
     x = t[t.metric == "abs_lag"]
     y = t[t.metric == "distance"]
     k = clock.set_index("job")
@@ -84,7 +84,7 @@ def decision(arms, q, paired, clock, face):
         and x.upper.le(0).all()
         and y.estimate.le(0).all()
         and k.loc[list(NAMES), "calibrated"].all()
-        and k.loc["seguardlag", "scored"]
+        and k.loc["sejoint", "scored"]
         >= k.loc[["seguard", "sesplit"], "scored"].max()
     )
     b, a = [arms[arms.method == m].set_index("key") for m in ("guard", "guardlag")]
@@ -105,7 +105,7 @@ def decision(arms, q, paired, clock, face):
         movement = movement and len(ratio) >= 10 and 0.95 <= ratio.median() <= 1.15
     require(
         len(face) == 40
-        and face.test.eq("seguardlag").all()
+        and face.test.eq("sejoint").all()
         and set(face.control) == {"sesplit", "seguard"}
         and face.groupby("control").key.nunique().eq(20).all(),
         "Missing face areas",
