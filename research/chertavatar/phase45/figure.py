@@ -594,10 +594,153 @@ def display_budget(folder):
     return end(parts)
 
 
+def displacement(folder):
+    """Compare magnitudes within each instrument separately."""
+    seeds = pd.read_csv(folder / "seed_effects.csv")
+    long = pd.read_csv(folder / "long_ratios.csv")
+    rows = []
+    for lag in (8, 32, 64):
+        for method, key in (("split4", "c"), ("adaptsplit", "d")):
+            record = []
+            for clock in ["display", "raw"]:
+                selection = seeds[
+                    (seeds.base == "full4")
+                    & (seeds.test == method)
+                    & (seeds.metric == "net" + str(lag))
+                    & (seeds.track == clock)
+                ]
+                if (
+                    len(selection) != 1
+                    or selection.iloc[0].pairs != 32
+                    or selection.iloc[0].portraits != 8
+                ):
+                    raise ValueError("Incomplete short trial")
+                r = selection.iloc[0]
+                record.append([r.estimate, r.low, r.high])
+            span = long[(long.lag == lag) & (long.comparison == key + "_vs_w")]
+            if len(span) != 1 or span.iloc[0].n != 8:
+                raise ValueError("Incomplete long trial")
+            row = span.iloc[0]
+            record.append([row.ratio, row.low, row.high])
+            rows.append(record)
+
+    data = np.asarray(rows)
+    if not (
+        np.isfinite(data).all()
+        and (data[:, :, 1] > 0).all()
+        and (data[:, :, 0] >= data[:, :, 1]).all()
+        and (data[:, :, 0] <= data[:, :, 2]).all()
+    ):
+        raise ValueError("Invalid intervals")
+    top = max(1.2, np.ceil(data[:, :, 2].max() * 5) / 5)
+    bottom = min(0.4, np.floor(data[:, :, 1].min() * 5) / 5)
+    pieces = page(
+        "How much shoulder movement survives packet splitting?",
+        "Relative motion with four evaluations and two evaluations with an adapter, compared to intact four-step blocks. Separate short and long matched comparisons.",
+        "CHERTAVATAR   /   EIGHT PAIRED PORTRAITS   /   512 × 384",
+        678,
+    )
+    pieces.extend(
+        [
+            text(
+                40,
+                123,
+                "Each dot is a paired ratio to the four-step whole block. Whiskers show 95% intervals across portraits.",
+                18,
+                SUB,
+            ),
+            text(
+                40,
+                155,
+                "100% matches whole-block movement. Shading marks the 95–115% target.",
+                17,
+                SUB,
+            ),
+        ]
+    )
+    labels = [
+        ("Display intervals", "31 s   ·   four seeds"),
+        ("Source intervals", "31 s   ·   four seeds"),
+        ("Visible endpoints", "30 min   ·   looped audio"),
+    ]
+    for col, (title, sub) in enumerate(labels):
+        first = 202 + col * 302
+        size = 198
+
+        def x(t, first=first):
+            return first + (t - bottom) / (top - bottom) * size
+
+        pieces += [
+            text(first, 203, title, 19, weight=700),
+            text(first, 228, sub, 15, SUB),
+            f'<rect x="{x(0.95)}" y="249" width="{x(1.15) - x(0.95)}" height="298" fill="#e6f2ea"/>',
+        ]
+        for j in np.arange(bottom, top + 0.01, 0.2 if top - bottom < 1.4 else 0.4):
+            pieces.append(line(x(j), 249, x(j), 547))
+            pieces.append(text(x(j), 569, f"{j:.0%}", 13, SUB, "middle"))
+        pieces.append(line(x(1), 249, x(1), 547, INK, 1.2))
+        for k, (v, lower, upper) in enumerate(data[:, col]):
+            y = 276 + 105 * (k // 2) + 35 * (k % 2)
+            color = B if not k % 2 else NOTE
+            if col == 0:
+                pieces.append(
+                    text(
+                        40,
+                        y + 5,
+                        "Four steps" if not k % 2 else "Two + adapter",
+                        16,
+                        color,
+                        weight=700,
+                    )
+                )
+                if not k % 2:
+                    pieces.append(
+                        text(
+                            40,
+                            y - 21,
+                            ["8 intervals", "32 intervals", "64 intervals"][k // 2],
+                            15,
+                            SUB,
+                        )
+                    )
+            pieces.extend(
+                [
+                    line(x(lower), y, x(upper), y, color, 3),
+                    line(x(lower), y - 5, x(lower), y + 5, color, 1.4),
+                    line(x(upper), y - 5, x(upper), y + 5, color, 1.4),
+                    f'<circle cx="{x(v)}" cy="{y}" r="6" fill="{color}" stroke="white" stroke-width="1.2"/>',
+                    text(first + 265, y + 5, f"{v:.1%}", 17, color, "end", 700),
+                ]
+            )
+    pieces.extend(
+        [
+            line(40, 592, 1080, 592),
+            text(
+                40,
+                621,
+                "A display interval can span one or two 40 ms source ticks. Long runs compare visible, adequately lit endpoints.",
+                16,
+            ),
+            text(
+                40,
+                648,
+                "The tests differ in input and tracking. An increase in motion can also come from a jump or a change in framing.",
+                16,
+                SUB,
+            ),
+        ]
+    )
+    return end(pieces)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", nargs="?", type=Path, default=HERE)
     a = p.parse_args()
+    if (a.root / "long_ratios.csv").exists():
+        (a.root / "movement.svg").write_text(
+            displacement(a.root), encoding="utf-8", newline="\n"
+        )
     if (a.root / "external_spread.csv").exists():
         (a.root / "deadlines.svg").write_text(
             display_budget(a.root), encoding="utf-8", newline="\n"
