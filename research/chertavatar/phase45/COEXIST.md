@@ -15,3 +15,14 @@ CHERT_LIMIT=650 bash phase45/run.sh gpu workpairpilot coexist --pilot
 CHERT_LIMIT=1600 bash phase45/run.sh gpu workpair coexist
 python -m phase45.coexist_report "$CHERT_OUTPUT" "$OUT" workpairpilot workpair
 ```
+
+## Short-burst follow-up
+
+The sustained test stopped on the first pair. The hardware thermal counter advanced by 10,001 microseconds. Treat the whole attempt as invalid for timing, including the earlier portion. Keep the short pilot separate. Do not proceed to a five-minute load.
+
+On this host test a different workload, explicitly limited to six-block bursts like the pilot. The same two graph owners remain active, but there is **a 10,000 ms gap in the release schedule after every six blocks** within each trial. Use all 16 pairings, four 7.68-second bursts per pairing, 30 seconds of added pauses per 30.72 seconds of nominal generated content. That is 480 s of deliberate gaps across 491.52 s of nominal concurrent media, excluding setup and any completion tail. There is no reset, no frame substitution and no change to the clock within a burst. Charge queue delay from the scheduled release and keep the original deadlines. Check thermal counters at the end of every burst. Keep every observed miss and stop on a thermal increment. This exercise only checks short bursts, even if it succeeds. It cannot qualify two live calls, a longer test or uninterrupted capacity.
+
+```bash
+CHERT_LIMIT=2250 bash phase45/run.sh gpu workburst coexist --bursts
+python -m phase45.coexist_report "$CHERT_OUTPUT" "$OUT" workpairpilot workburst
+```

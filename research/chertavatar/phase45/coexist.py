@@ -7,7 +7,13 @@ from . import shared
 from .metronome import wait_for
 
 
-def plan(offset, blocks):
+BURST = 6
+REST = 10000
+
+
+def plan(offset, blocks, bursts=False):
+    if bursts and blocks != shared.N:
+        raise ValueError("Bursts are defined over the full panel")
     if offset not in (0, 640) or blocks <= 0:
         raise ValueError("Only the two matched release clocks")
     for i in range(blocks):
@@ -15,7 +21,8 @@ def plan(offset, blocks):
         for release, limit, part in sorted(
             ((0, 640, "front"), (offset, 1280, "whole"), (640, 640, "back"))
         ):
-            yield i, part, release + i * 1280, limit
+            delay = i // BURST * REST if bursts else 0
+            yield i, part, release + i * 1280 + delay, limit
 
 
 def trials(pilot):
@@ -34,7 +41,9 @@ def main():
     from .sequence import signal
 
     p = argparse.ArgumentParser()
-    p.add_argument("--pilot", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--pilot", action="store_true")
+    group.add_argument("--bursts", action="store_true")
     a = p.parse_args()
     if (f.WIDTH, f.HEIGHT) != (512, 384):
         raise ValueError("Use 512 × 384")
@@ -56,6 +65,8 @@ def main():
             steps=4,
             trials=trials(a.pilot),
             pilot=a.pilot,
+            rest_ms=REST if a.bursts else 0,
+            burst_blocks=BURST if a.bursts else 0,
         ),
     )
     b = f.start()
@@ -92,7 +103,7 @@ def main():
             time.sleep(5)
             start = time.perf_counter() + 0.05
             first = None
-            for i, part, when, limit in plan(offset, n):
+            for i, part, when, limit in plan(offset, n, a.bursts):
                 track = "quiet" if part == "whole" else "mixed"
                 due = start + when / 1000
                 dispatched = wait_for(due)
@@ -140,7 +151,9 @@ def main():
                 f.append("blocks.jsonl", rec)
                 count += 1
                 late += int(rec["late"])
-                if i % 8 == 7 and part == "back":
+                if i % (BURST if a.bursts else 8) == (
+                    BURST - 1 if a.bursts else 7
+                ) and part == ("back" if offset == 0 else "whole"):
                     thermal.verify(before, thermal.sample())
             thermal.verify(before, thermal.sample())
             print(k, offset, count, matched, late, flush=True)

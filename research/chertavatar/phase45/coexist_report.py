@@ -9,15 +9,15 @@ import pandas as pd
 
 from . import shared, tables
 from .checks import require
-from .coexist import plan, trials
+from .coexist import plan, trials, REST, BURST
 
 
-def order(pilot, count):
+def order(pilot, count, bursts=False):
     slots = trials(pilot)
     require(count == len(slots) or (pilot and count == 1), "Incomplete trial set")
     for k, (offset, streams) in enumerate(slots[:count]):
         owner = {track: p for p, track in streams}
-        for i, part, release, limit in plan(offset, 6 if pilot else shared.N):
+        for i, part, release, limit in plan(offset, 6 if pilot else shared.N, bursts):
             track = "quiet" if part == "whole" else "mixed"
             yield k, offset, i, part, owner[track], release, limit
 
@@ -27,6 +27,12 @@ def read(root, job):
     cfg = json.loads((path / "protocol.json").read_text())
     info = json.loads((path / "complete.json").read_text())
     small = cfg["pilot"]
+    bursts = cfg.get("rest_ms", 0) > 0
+    require(
+        (cfg.get("rest_ms", 0), cfg.get("burst_blocks", 0)) in [(0, 0), (REST, BURST)]
+        and not (small and bursts),
+        "Unexpected burst policy",
+    )
     cells = trials(small)
     require(
         cfg["seed"] == shared.SEED
@@ -70,7 +76,7 @@ def read(root, job):
                 "Output or state differs from isolated run",
             )
             matched += 1
-        r["test"] = "pilot" if small else "panel"
+        r["test"] = "pilot" if small else ("bursts" if bursts else "panel")
     require(
         len(packets) == info["samples"] == n * cfg["n"] * 3
         and matched == info["exact"] == n * cfg["n"] * 2
@@ -93,9 +99,9 @@ def summary(rows):
     for test, group in rows.groupby("test"):
         cols = ["trial", "offset", "i", "part", "portrait", "release", "limit"]
         require(
-            test in {"pilot", "panel"}
+            test in {"pilot", "panel", "bursts"}
             and list(group[cols].itertuples(index=False, name=None))
-            == list(order(test == "pilot", group.trial.nunique())),
+            == list(order(test == "pilot", group.trial.nunique(), test == "bursts")),
             "Incomplete or reordered release clocks",
         )
         cost = group.queue + group.service

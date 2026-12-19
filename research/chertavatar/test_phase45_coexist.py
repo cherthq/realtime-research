@@ -35,6 +35,19 @@ class ClockTests(unittest.TestCase):
             ),
         )
 
+    def test_include_cooling_in_the_actual_wall_clock(self):
+        for offset in [0, 640]:
+            normal = list(plan(offset, 24))
+            bursts = list(plan(offset, 24, True))
+            self.assertEqual(len(bursts), 72)
+            for (i, part, when, limit), (j, name, start, deadline) in zip(
+                normal, bursts, strict=True
+            ):
+                self.assertEqual((i, part, limit), (j, name, deadline))
+                self.assertEqual(start - when, (i // 6) * 10000)
+        with self.assertRaises(ValueError):
+            list(plan(0, 6, True))
+
     def test_stop(self):
         try:
             import pandas as pd
