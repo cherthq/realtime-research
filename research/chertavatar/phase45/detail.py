@@ -39,9 +39,13 @@ def scale(y, size):
     )
 
 
-def material(src, key):
+def material(src, key, width=None):
     if not (src / "complete.json").is_file():
         raise ValueError("Missing input")
+    if width is None:
+        width = 640 if src.name == "detail640" else 512
+    if width not in (512, 640):
+        raise ValueError("Unexpected source width")
     rows = [json.loads(x) for x in (src / "blocks.jsonl").read_text().splitlines()]
     entries = [r for r in rows if r["method"] == "fast" and r["portrait"] == key]
     if [e["i"] for e in entries] != list(range(24)):
@@ -50,8 +54,7 @@ def material(src, key):
         x = np.load(src / f"{key}-fast-{r['i']}.npy", allow_pickle=False)
         if (
             x.dtype != np.uint8
-            or x.shape
-            != (32, *((480, 640) if src.name == "detail640" else (384, 512)), 3)
+            or x.shape != (32, width * 3 // 4, width, 3)
             or hashlib.sha256(x.tobytes()).hexdigest() != r["sha"]
         ):
             raise ValueError("Wrong source frames")
