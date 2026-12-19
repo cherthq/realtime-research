@@ -30,6 +30,7 @@ def trials(pilot):
 
 
 def main():
+    from contextlib import ExitStack
     import numpy as np
     import torch
     import fixed as f
@@ -44,7 +45,10 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument("--pilot", action="store_true")
     group.add_argument("--bursts", action="store_true")
+    p.add_argument("--heap", choices=("observe", "sweep", "freeze"))
     a = p.parse_args()
+    if a.heap and not a.bursts:
+        p.error("The memory study applies to the six-block burst test only")
     if (f.WIDTH, f.HEIGHT) != (512, 384):
         raise ValueError("Use 512 × 384")
     n = 6 if a.pilot else shared.N
@@ -65,17 +69,23 @@ def main():
             steps=4,
             trials=trials(a.pilot),
             pilot=a.pilot,
+            heap=a.heap,
             rest_ms=REST if a.bursts else 0,
             burst_blocks=BURST if a.bursts else 0,
         ),
     )
     b = f.start()
-    with torch.inference_mode(), base.solver(b, 4):
+    with torch.inference_mode(), base.solver(b, 4), ExitStack() as shutdown:
         before = thermal.sample()
         base.open_portrait(b, "call02", shared.SEED)
         g = base.engine(b, serial=True)
         install(g)
         torch.cuda.empty_cache()
+        observer = None
+        if a.heap:
+            from .heap_observer import capture
+
+            observer = shutdown.enter_context(capture(a.heap, f.append))
         count = matched = late = 0
         for k, (offset, order) in enumerate(trials(a.pilot)):
             bank = {}
@@ -102,6 +112,8 @@ def main():
                 thermal.verify(before, thermal.sample())
             time.sleep(5)
             start = time.perf_counter() + 0.05
+            if observer:
+                observer.open(k, start)
             first = None
             for i, part, when, limit in plan(offset, n, a.bursts):
                 track = "quiet" if part == "whole" else "mixed"
@@ -156,6 +168,8 @@ def main():
                 ) and part == ("back" if offset == 0 else "whole"):
                     thermal.verify(before, thermal.sample())
             thermal.verify(before, thermal.sample())
+            if observer:
+                observer.close(torch.cuda.memory_allocated())
             print(k, offset, count, matched, late, flush=True)
             if a.pilot and late:
                 break
