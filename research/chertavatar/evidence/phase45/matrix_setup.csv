@@ -1,0 +1,9 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+full4,mixwhole:whole,192,4,192,192,192,192,437.9955,446.3691
+split4,mixsplit:fast,192,4,0,0,24,176,740.5546,796.7964
+adaptwhole,mixteacher2:whole,192,2,0,0,192,192,296.6937,300.2419
+adaptsplit,mixraw2:fast,192,2,0,0,24,176,488.8367,493.1695
+barewhole,mixbase2b:whole,192,2,0,0,192,192,293.9508,297.6054
+baresplit,mixbare2b:fast,192,2,0,0,24,176,490.6881,495.9109
+stylefour,mixcal4:fast,192,4,0,0,24,176,703.8927,719.5717
+two,mix2:plain,192,2,0,0,24,176,454.239,461.5222

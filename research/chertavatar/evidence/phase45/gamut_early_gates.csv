@@ -1,0 +1,7 @@
+arm,boundary,event,unchanged,movement_ratio,color,safe,passes
+local100,31,False,True,1,True,True,True
+local100,174,False,False,0.8903841,False,True,False
+local100,283,True,False,1.028564,False,True,False
+local60,31,False,True,1,True,True,True
+local60,174,False,False,0.8718673,False,True,False
+local60,283,True,False,0.9290892,False,True,False

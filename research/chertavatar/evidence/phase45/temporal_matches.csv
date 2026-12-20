@@ -1,0 +1,12 @@
+arm,blocks,state,rgb
+rplain,48,48,48
+ridentity,48,48,48
+rwave25,48,48,0
+rwave50,48,48,0
+rslow25,48,48,0
+rslow50,48,48,0
+rwaveaway,48,48,0
+rwaveneg,48,48,0
+rslowaway,48,48,0
+rslowneg,48,48,0
+rrawprefix,48,48,0

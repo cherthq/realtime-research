@@ -1,10 +1,18 @@
 # ChertAvatar streaming experiments
 
+## Phase 4.5 • Four-step rendering on one H100
+
+The [new matched tests](PHASE45.md) keep four denoising evaluations. The optimized split took **740 ms per 32 ticks**, down from **1,723 ms** for the eager split. Each half must arrive within 640 ms. Across 20 public development inputs, all **3,296** accelerated halves met that compute budget. All 1,648 output blocks and saved states matched the eager split exactly. A different comparison with whole-block generation found less shoulder motion with the split. No new conversation speed or live phone claim follows from the compute results.
+
+[One-page findings](evidence/phase45/results.md) · [All comparisons](PHASE45.md) · [Run the public test](phase45/EXTERNAL.md#reproduce-the-public-input-timing-check) · [Reproduce and check](phase45/README.md) · [Run log](evidence/phase45/results.tsv)
+
+## Earlier two-step and playback studies
+
 **How much faster can a caller see and hear a reply?** In [24 matched replays](PHASE4.md) with an opening prepared in advance, the first packet of listening video reached the test receiver in **0.92 ms** instead of **414.30 ms** at the median. The first reply audio still took **3.26 seconds** after the question. These are local receiver measurements after setup. The live call path and its phone latency remain unverified.
 
 [One-page results](evidence/phase4/results.md) · [Timing comparison](evidence/phase4/timing.svg) · [Reproduce the experiments](phase4/README.md) · [Numerical checks](evidence/phase4)
 
-**Can the renderer support interruptions at the original GPU cost?** In the [latest 512 × 384 comparison](evidence/phase4/blocks.csv) on one H100, 32 ticks took **1,027 ms** with the original midpoint checkpoint, **498 ms** with exact reuse and **558 ms** in one uninterrupted block. All 32 paired starts with exact reuse matched the earlier checkpoint’s pixels. A separate [lighting and decoder change](PHASE3.md) reduced the median to **465 ms** in the latest run and reduced brightness steps on all 32 clips in an earlier test. Mouth motion remains a research problem. The demo settings are unchanged.
+**Can the renderer support interruptions at the original GPU cost?** In the [Phase 4 comparison at 512 × 384](evidence/phase4/blocks.csv) on one H100, 32 ticks took **1,027 ms** with the original midpoint checkpoint, **498 ms** with exact reuse and **558 ms** in one uninterrupted block. All 32 paired starts with exact reuse matched the earlier checkpoint’s pixels. A separate [lighting and decoder change](PHASE3.md) reduced the median to **465 ms** in that run and reduced brightness steps on all 32 clips in an earlier test. Mouth motion remains a research problem. The demo settings are unchanged.
 
 [Speed and quality checks](phase3/README.md) · [Architecture](phase3/renderer.svg) · [Measurements](evidence/phase3)
 

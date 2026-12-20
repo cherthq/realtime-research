@@ -1,0 +1,13 @@
+panel,method,metric,estimate,lower,upper,larger,tied,smaller
+voices,lagone,lag_ms,40,40,40,8,0,0
+voices,lagone,abs_lag,-40,-40,-40,1,0,7
+voices,lagone,distance,-2.546654,-3.028287,-1.024798,1,0,7
+voices,lagtwo,lag_ms,80,80,80,8,0,0
+voices,lagtwo,abs_lag,0,-40,0,1,4,3
+voices,lagtwo,distance,-1.294779,-2.975676,0.2367535,2,0,6
+entire,lagone,lag_ms,40,40,40,8,0,0
+entire,lagone,abs_lag,-40,-40,-40,1,0,7
+entire,lagone,distance,-2.309673,-2.889169,-1.431132,1,0,7
+entire,lagtwo,lag_ms,80,80,80,8,0,0
+entire,lagtwo,abs_lag,0,0,0,1,6,1
+entire,lagtwo,distance,-1.028613,-2.579117,0.2817802,3,0,5

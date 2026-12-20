@@ -1,0 +1,9 @@
+control,test,metric,n,all_cases,shared,frames,paired,low,high
+sewaist,sefixed,light,13,20,9982,12604,-0.256358,-0.6909721,1.192255
+sewaist,sefixed,pale,13,20,9982,12604,0,0,0
+sewaist,sefixed,hot,13,20,9982,12604,0,0,0
+sewaist,sefixed,spread,13,20,9982,12604,0.06098931,0.0009968996,0.09365506
+sewhole,sefixed,light,13,20,10606,12604,0.2835533,-0.887682,1.104593
+sewhole,sefixed,pale,13,20,10606,12604,0,0,5.734556e-05
+sewhole,sefixed,hot,13,20,10606,12604,0,0,0
+sewhole,sefixed,spread,13,20,10606,12604,0.07784522,-0.08101602,0.1746926

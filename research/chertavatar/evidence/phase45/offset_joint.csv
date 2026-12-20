@@ -1,0 +1,11 @@
+panel,base,test,clips,cases,metric,estimate,lower,upper,larger,tied,smaller
+joint,sesplit,selagone,63,19,lag_ms,40,20,40,16,3,0
+joint,sesplit,selagone,63,19,abs_lag,-40,-40,-20,1,4,14
+joint,sesplit,selagone,63,19,distance,-2.01755,-2.4143,-0.86892,2,0,17
+joint,sesplit,selagone,63,19,gain,1.64337,1.05239,2.70588,16,0,3
+joint,sesplit,selagone,63,19,separation,0.046009,-0.5914515,0.4088385,10,0,9
+joint,sesplit,selagtwo,63,19,lag_ms,80,80,80,18,0,1
+joint,sesplit,selagtwo,63,19,abs_lag,-60,-80,-40,0,3,16
+joint,sesplit,selagtwo,63,19,distance,-2.830645,-3.781183,-1.868105,2,0,17
+joint,sesplit,selagtwo,63,19,gain,2.420965,1.000926,3.529583,17,0,2
+joint,sesplit,selagtwo,63,19,separation,0.169609,-0.290679,0.5194017,12,0,7

@@ -1,0 +1,7 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+control,timedev:plain,48,4,48,48,48,48,743.6275,756.1558
+plain,path01:plain,48,4,48,48,48,48,738.1905,744.9879
+renew,path01:renew,48,4,0,0,48,48,875.2095,887.4389
+trace,path01:trace,48,4,0,0,48,48,875.5655,886.3693
+terminal,path01:terminal,48,4,0,0,48,48,875.1035,889.4945
+straight,path01:straight,48,4,0,0,48,48,875.8175,887.9407

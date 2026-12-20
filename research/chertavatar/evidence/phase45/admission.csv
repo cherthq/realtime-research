@@ -1,0 +1,7 @@
+job,case,phases,requests,fronts,eligible,peak_received
+rawfour01,answer,32,320,160,0,33
+rawfour01,math,32,64,32,0,30
+rawfour01,search,32,256,128,12,33
+rawtwo01,answer,32,320,160,0,28
+rawtwo01,math,32,64,32,0,27
+rawtwo01,search,32,256,128,12,30

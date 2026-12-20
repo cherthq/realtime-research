@@ -1,0 +1,5 @@
+group,n,seeds,action_fraction,affected,better,worse,new_dark,new_black,dark_a,dark_b,black_a,black_b,jumps_saved,min_saved_excluding_one,more_jumps,more_frozen,more_black_events,more_late,in_range,median_8,median_32,median_64
+dev,2,2,0.009594883,1,1,0,0,0,58.8,0,1.72,0,-1,0,1,0,0,0,1,0.945129,0.9554286,0.9758219
+shared,4,1,0.03518124,2,2,0,0,0,13.6,0.04,3.04,0,3,3.24,0,0,0,0,3,0.9857495,1.000668,1.00567
+new,4,4,0.3219616,1,1,0,0,0,9.64,0.12,3.56,0,23,0,0,0,0,0,3,0.9835582,0.9946706,0.98281
+transfer,8,5,0.1785714,3,3,0,0,0,23.24,0.16,6.6,0,26,12.76,0,0,0,0,6,0.9835582,0.9948187,0.9847922

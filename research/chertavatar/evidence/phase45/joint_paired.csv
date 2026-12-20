@@ -1,0 +1,18 @@
+panel,base,test,clips,cases,metric,estimate,lower,upper,larger,tied,smaller
+joint,sesplit,selagone,63,18,lag_ms,40,20,40,15,3,0
+joint,sesplit,selagone,63,18,abs_lag,-40,-40,-10,1,4,13
+joint,sesplit,selagone,63,18,distance,-2.042529,-2.527651,-0.8689232,2,0,16
+joint,sesplit,selagone,63,18,gain,1.639333,0.734776,2.722537,15,0,3
+joint,sesplit,selagone,63,18,separation,0.04781628,-0.570092,0.4918232,10,0,8
+joint,sesplit,sejoint,63,18,lag_ms,40,30,40,16,2,0
+joint,sesplit,sejoint,63,18,abs_lag,-40,-40,-30,1,2,15
+joint,sesplit,sejoint,63,18,distance,-2.079302,-2.782957,-1.424878,2,0,16
+joint,sesplit,sejoint,63,18,gain,1.706058,1.004681,2.691739,15,0,3
+joint,sesplit,sejoint,63,18,separation,0.1478548,-0.3976219,0.5404198,10,0,8
+joint,seguard,sejoint,63,18,lag_ms,40,30,40,16,2,0
+joint,seguard,sejoint,63,18,abs_lag,-40,-40,-30,1,2,15
+joint,seguard,sejoint,63,18,distance,-2.088637,-2.67808,-0.9068441,3,0,15
+joint,seguard,sejoint,63,18,gain,1.645711,0.6072516,2.493631,15,0,3
+joint,seguard,sejoint,63,18,separation,0.08458972,-0.3564727,0.5581913,10,0,8
+interaction,selagone - sesplit,sejoint - seguard,63,18,abs_lag,0,0,0,0,17,1
+interaction,selagone - sesplit,sejoint - seguard,63,18,distance,0.09943581,0,0.5382104,10,5,3

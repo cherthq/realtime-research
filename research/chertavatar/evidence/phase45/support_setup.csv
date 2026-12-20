@@ -1,0 +1,7 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+full4,mixwhole:whole,192,4,192,192,192,192,437.9955,446.3691
+split4,mixsplit:fast,192,4,0,0,24,176,740.5546,796.7964
+uoracle,mixcue:oracle,192,4,0,0,192,192,737.0085,744.532
+dplain,mixvisor:plain,192,4,0,0,24,176,740.3915,748.7323
+dknown,mixvisor:known,192,4,0,0,24,176,740.649,752.8711
+dcomplete,mixvisor:complete,192,4,0,0,192,192,740.6075,749.3698

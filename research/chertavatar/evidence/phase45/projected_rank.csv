@@ -1,0 +1,8 @@
+arm,eligible,black,dark,jumps,repeats,altered_control,movement_change,weight
+weak,False,0,0,0,0,17,0,10.36298
+luma_if,True,0,0,5,0,17,0.1444764,18.78222
+luma,True,0,0,5,0,22,0.01673264,18.05458
+tint,True,0,191,0,0,5,0.001029132,15.04263
+tint_if,True,0,191,0,0,5,0.001029132,15.04263
+plain,False,105,189,2,7,0,0,0
+turned,False,110,197,2,0,22,0.1420203,80.91751

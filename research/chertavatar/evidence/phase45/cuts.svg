@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
+<title id="title">After a cut, speech history still shapes the mouth</title><desc id="desc">A previously published picture cannot be changed. Re-encoding only the last packet of audio reduces mouth-gap error after the boundary on seven of eight portraits.</desc>
+<rect width="1120" height="640" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   CANCELLATION   ·   192 MATCHED CUTS   ·   FOUR RECORDINGS</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">After a cut, speech history still shapes the mouth</text>
+<text x="40" y="122" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Error is the absolute difference in lip opening, expressed as a percentage of mouth width.</text>
+<text x="40" y="176" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">A. Mean error over time</text>
+<text x="659" y="176" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">B. First 400 ms of listening</text>
+<rect x="90" y="230" width="250" height="247" fill="#f2f4f7"/>
+<text x="215" y="211" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">Published speech packet</text>
+<text x="465" y="211" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">New listening packet</text>
+<path d="M90 477L590 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="78" y="482" fill="#465e72" font-size="15" font-weight="400" text-anchor="end">0%</text>
+<path d="M90 405L590 405" stroke="#d5dee8" stroke-width="1"/>
+<text x="78" y="410.0" fill="#465e72" font-size="15" font-weight="400" text-anchor="end">4%</text>
+<path d="M90 333L590 333" stroke="#d5dee8" stroke-width="1"/>
+<text x="78" y="338.0" fill="#465e72" font-size="15" font-weight="400" text-anchor="end">8%</text>
+<path d="M90 261L590 261" stroke="#d5dee8" stroke-width="1"/>
+<text x="78" y="266.0" fill="#465e72" font-size="15" font-weight="400" text-anchor="end">12%</text>
+<path d="M340 228L340 477" stroke="#465e72" stroke-width="1.25"/>
+<text x="90.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">-640</text>
+<text x="215.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">-320</text>
+<text x="340.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<text x="465.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">320</text>
+<text x="590.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">640</text>
+<text x="340" y="528" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">Time from first new packet (ms)</text>
+<polyline points="97.81,459.08 113.44,444.89 129.06,439.57 144.69,431.89 160.31,424.93 175.94,428.54 191.56,394.58 207.19,381.75 222.81,363.55 238.44,357.34 254.06,366.22 269.69,368.92 285.31,365.95 300.94,354.46 316.56,333.54 332.19,339.31 347.81,345.61 363.44,293.75 379.06,267.04 394.69,253.09 410.31,244.36 425.94,245.42 441.56,267.87 457.19,294.06 472.81,334.12 488.44,362.79 504.06,391.96 519.69,408.97 535.31,421.24 550.94,431.81 566.56,437.07 582.19,439.40" stroke="#396494" stroke-width="3.2" stroke-linejoin="round" fill="none" />
+<polyline points="97.81,459.08 113.44,444.89 129.06,439.57 144.69,431.89 160.31,424.93 175.94,428.54 191.56,394.58 207.19,381.75 222.81,363.55 238.44,357.34 254.06,366.22 269.69,368.92 285.31,365.95 300.94,354.46 316.56,333.54 332.19,339.31 347.81,361.93 363.44,384.33 379.06,396.62 394.69,403.87 410.31,409.08 425.94,421.10 441.56,430.74 457.19,437.12 472.81,440.97 488.44,444.48 504.06,445.31 519.69,446.94 535.31,447.59 550.94,448.91 566.56,448.89 582.19,448.15" stroke="#007660" stroke-width="3.2" stroke-linejoin="round" fill="none" />
+<rect x="344.3125" y="341.82334000000003" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="375.5625" y="263.2591" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="406.8125" y="241.71298" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="438.0625" y="262.7125" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="469.3125" y="330.064264" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="500.5625" y="389.054914" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="531.8125" y="417.030376" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<rect x="563.0625" y="434.682994" width="7" height="7" fill="white" stroke="#994326" stroke-width="2"/>
+<path d="M738 222L738 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="738.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">0%</text>
+<path d="M813 222L813 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="813.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">4%</text>
+<path d="M888 222L888 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="888.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">8%</text>
+<path d="M963 222L963 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="963.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">12%</text>
+<path d="M1038 222L1038 477" stroke="#d5dee8" stroke-width="1"/>
+<text x="1038.0" y="500" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">16%</text>
+<text x="698" y="243" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">01</text>
+<path d="M835.256 238L808.896 238" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="835.25601953125" cy="238" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="808.8959915625" cy="238" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="275" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">03</text>
+<path d="M992.905 270L760.92 270" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="992.904685" cy="270" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="760.91999746875" cy="270" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="307" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">04</text>
+<path d="M994.466 302L808.482 302" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="994.4658546875" cy="302" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="808.4821365" cy="302" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="339" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">05</text>
+<path d="M904.729 334L791.168 334" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="904.729087265625" cy="334" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="791.16845734375" cy="334" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="371" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">06</text>
+<path d="M937.531 366L756.182 366" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="937.53073421875" cy="366" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="756.1815412265626" cy="366" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="403" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">08</text>
+<path d="M922.824 398L846.434 398" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="922.824184375" cy="398" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="846.4343253125" cy="398" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="435" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">09</text>
+<path d="M1021.06 430L812.58 430" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="1021.0634390625" cy="430" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="812.5799578125" cy="430" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="698" y="467" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">10</text>
+<path d="M846.805 462L852.479 462" stroke="#9eb0c1" stroke-width="3"/>
+<circle cx="846.805353515625" cy="462" r="6" fill="#396494" stroke="white" stroke-width="1.4" />
+<circle cx="852.479360234375" cy="462" r="4.7" fill="#007660" stroke="white" stroke-width="1.4" />
+<text x="700" y="211" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">ID</text>
+<text x="888" y="528" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">Per-portrait mean error</text>
+<path d="M40 548L1080 548" stroke="#d5dee8" stroke-width="1"/>
+<path d="M40 572L59 572" stroke="#396494" stroke-width="4"/>
+<text x="69" y="578" fill="#396494" font-size="17" font-weight="700" text-anchor="start">Original audio history</text>
+<rect x="339" y="567" width="10" height="10" stroke="#994326" stroke-width="2" fill="white"/>
+<text x="368" y="578" fill="#994326" font-size="17" font-weight="700" text-anchor="start">Replace waveform only</text>
+<path d="M657 572L676 572" stroke="#007660" stroke-width="4"/>
+<text x="686" y="578" fill="#007660" font-size="17" font-weight="700" text-anchor="start">Replace waveform and encoded history</text>
+<text x="40" y="614" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Reference frames use the audible portion only. Their mouth movements are model predictions, not human labels.</text>
+</g>
+</svg>

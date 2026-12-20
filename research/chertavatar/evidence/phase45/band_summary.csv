@@ -1,0 +1,4 @@
+reference,method,improved,wide_sim,wide_area,other_sim,other_area,voice_cases,worse,better,missing_clips,d_quality,dark_ticks,black_ticks,late,frozen,jump_ticks,valid8,ratio8,valid32,ratio32,valid64,ratio64
+guard,layout,3,-0.0025469,-0.0069937,0,0.0003103,15,0,0,11,0,0,0,0,0,-2,12,1,12,0.9861149,11,0.9657915
+offset,layout,5,0.0409492,0.0230153,0,0,15,0,1,11,0,-12,0,0,0,-4,12,1,12,0.9861149,11,0.9657915
+guard,offset,3,-0.0326147,-0.0011038,0,0,15,1,0,10,-0.007385254,12,0,0,0,2,12,1,12,0.9766416,11,0.97776

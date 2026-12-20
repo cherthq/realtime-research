@@ -1,0 +1,7 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+control,timedev:plain,48,4,48,48,48,48,743.6275,756.1558
+plain,prior01:plain,48,4,48,48,48,48,743.8725,752.6613
+near,prior01:near,48,4,2,2,48,48,744.908,759.083
+fullmean,prior01:fullmean,48,4,2,2,48,48,744.6455,759.1928
+earlier,prior01:earlier,48,4,2,2,48,48,744.536,759.0097
+away,prior01:away,48,4,2,2,48,48,744.696,760.4467

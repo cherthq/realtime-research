@@ -1,0 +1,7 @@
+arm,changed,healthy,actions,retries,dark,black,repeated,jumps,missed,worst,qualified,selected
+plain,0,0,0,0,156,105,7,1,0,445.6215,False,False
+weak,18,9,38,0,0,0,0,0,0,444.6382,False,False
+double,0,0,0,58,156,105,7,1,0,637.9785,False,False
+limit_mean,8,0,4,2,0,0,0,0,0,509.385,True,False
+limit_spread,8,0,4,2,0,0,0,0,0,507.6409,True,True
+limit_shift,7,0,16,10,159,125,0,3,0,509.2372,False,False

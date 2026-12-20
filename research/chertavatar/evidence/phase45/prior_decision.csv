@@ -1,0 +1,6 @@
+arm,windows,aggregate,median,improved,visual,interior,front95,back95,late,better,selected
+away,16,1.625038,1.688393,0,0,0.6812724,449.0013,312.4642,0,False,False
+earlier,16,0.6842272,0.7070159,16,1,0.9364645,446.5463,312.8369,0,False,False
+fullmean,16,0.4371227,0.3586515,15,0,0.995941,448.8361,310.995,0,True,False
+near,16,0.6040162,0.5910169,16,0,1.067133,447.0062,311.6188,0,True,False
+plain,16,1,1,0,0,1,443.3409,310.7201,0,False,False

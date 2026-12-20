@@ -1,0 +1,9 @@
+job,paced,geometry,frames,clock_ok,sw_us,hw_us,path,opening_s,open_session_s,chert_s,chert_rate,active_s,peak_gib,steady,p50,p95,max_ms,block_late,exact_n,release,fast,cache
+still512,False,512x384,2001,True,0,0,native,0.7469745,0.01672146,58.62487,34.13227,55.33267,40.3229,60,880.7746,899.4578,919.3395,0,,,,
+fast512,False,512x384,2001,False,2154184,246365,whole,,,,,,,,,,,,63,,,
+step512,False,512x384,2001,False,5517517,342895,fast,,,,,,,,,,,,,,,
+fullnative,False,768x512,2001,False,1903418,35023,native,,,,,,,,,,,,,,,
+fullmem,False,768x512,2001,False,16221220,1380621,whole,,,,,,,,,,,,63,,,
+fullsplitmem,False,768x512,2001,False,36421343,2804325,fast,,,,,,,,,,,,,,,
+vendor02,False,768x512,2001,False,14297436,53909,upstream,,,,,,,,,,,,,de4deb6a55,False,False
+vendor03,False,768x512,2001,False,1857133,91695,upstream,,,,,,,,,,,,,de4deb6a55,True,True

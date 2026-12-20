@@ -1,0 +1,7 @@
+arm,eligible,black,dark,jumps,repeats,altered_control,movement_change,weight,duration
+keep8,True,0,0,0,0,0,0,7.54071,8
+keep16,True,0,0,0,0,0,0,7.587664,16
+keep4,True,0,0,0,0,0,0,7.788635,4
+weak,False,0,0,0,0,17,0,10.36298,
+pulse,False,0,11,1,0,0,0,8.402114,0
+plain,False,105,189,2,7,0,0,0,

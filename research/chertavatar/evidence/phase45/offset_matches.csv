@@ -1,0 +1,5 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+control,mixsplit:fast,192,4,192,192,192,192,740.5546,796.7964
+split,timecheck:plain,192,4,192,192,192,192,739.655,748.6067
+lagone,timecheck:delay1,192,4,0,0,192,192,739.737,752.7352
+lagtwo,timecheck:delay2,192,4,0,0,192,192,739.4885,751.8042

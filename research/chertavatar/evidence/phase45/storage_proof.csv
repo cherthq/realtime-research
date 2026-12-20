@@ -1,0 +1,7 @@
+ref,test,n,people,state,rgb
+prefit01:fast,bank02:fast,20,2,20,20
+prefit01:fast,bank03:fast,20,2,20,20
+prefit01:fast,bank04:fast,20,2,20,20
+prefit01:fast,bank05:fast,20,2,20,20
+fullrepeat:fast,warmrepeat:fast,48,2,48,48
+fullrepeat:fast,memrepeat:fast,48,2,48,48

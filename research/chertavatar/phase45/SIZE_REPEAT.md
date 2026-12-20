@@ -9,7 +9,7 @@ The [first paired image study](DETAIL.md) found higher still-image scores for th
 
 ## Reproduce
 
-The pause check requires `detailmesh` and the same raw images used for [the image test](DETAIL.md). The repeated test uses the four isolated 512 controls `rnd1s` through `rnd4s`, including their original **numeric** landmark tracks. Each new width has different weights on spatial noise. The image grid changes how many random samples the model draws. Comparing the same integer seed only controls the initialization policy.
+The pause check requires `detailmesh` and the same raw images used for [the image test](DETAIL.md). The repeated test uses the four isolated 512 controls `rnd1s` through `rnd4s`, including their original **numeric** landmark tracks. The image grid changes how many random samples the model draws. Comparing the same integer seed only controls the initialization policy.
 
 ```bash
 CHERT_LIMIT=370 bash phase45/run.sh cpu pausegrid pause_grid detailmesh

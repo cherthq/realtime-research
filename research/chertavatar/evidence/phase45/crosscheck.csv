@@ -1,0 +1,4 @@
+ref,test,arm_a,arm_b,n,people,ref_p50,test_p50,ratio,rgb,latent,state
+base05,base06,fast,fast,20,2,822.7504,754.4449,1.090537,20,20,20
+cached01,whole02,native,whole,120,10,871.8732,440.7005,1.97838,120,120,120
+prefit01,bank02,fast,fast,20,2,747.2983,792.8152,0.9425883,20,20,20

@@ -1,0 +1,6 @@
+arm,min_motion,max_motion,peak_seam,late,qualified,selected
+rplain,1,1,1,0,False,False
+rrenew,1.158793,1.420584,1.265887,0,False,False
+rstraight,1.242858,1.407892,1.301136,0,False,False
+rterminal,1.081412,1.710616,1.238013,0,False,False
+rtrace,1.151971,1.180083,1.246887,0,False,False

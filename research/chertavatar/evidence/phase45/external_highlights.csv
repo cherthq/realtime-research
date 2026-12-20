@@ -1,0 +1,13 @@
+control,test,metric,n,all_cases,shared,frames,paired,low,high
+sesplit,sefew,light,14,20,10043,12604,1.886583,-0.3149529,3.781326
+sesplit,sefew,pale,14,20,10043,12604,0,0,0.0003518578
+sesplit,sefew,hot,14,20,10043,12604,0,0,0.000307977
+sesplit,sefew,spread,14,20,10043,12604,0.2992296,-0.1276798,0.7988152
+sesplit,seguard,light,15,20,9624,12604,0,-1.252794,0
+sesplit,seguard,pale,15,20,9624,12604,0,0,0
+sesplit,seguard,hot,15,20,9624,12604,0,0,0
+sesplit,seguard,spread,15,20,9624,12604,0,0,0.1162492
+sewhole,sesplit,light,14,20,10018,12604,1.278664,0.1216385,2.757744
+sewhole,sesplit,pale,14,20,10018,12604,0,0,0
+sewhole,sesplit,hot,14,20,10018,12604,0,0,0
+sewhole,sesplit,spread,14,20,10018,12604,0.04931957,-0.009542179,0.2889

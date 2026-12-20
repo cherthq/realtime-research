@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="638" viewBox="0 0 1120 638" role="img" aria-labelledby="title desc">
+<title id="title">Audio boundaries and lip timing over 80 seconds</title><desc id="desc">Absolute clock position is preserved across every ten-second window. Positive signed offsets mean the corresponding mouth movement was later than the sound.</desc>
+<rect width="1120" height="638" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   OFFLINE CONTROL   ·   AVATAR-FOREVER   ·   768 × 512</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">Audio boundaries and lip timing over 80 seconds</text>
+<text x="40" y="119" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Same recorded sound, reference and noise within each pair. Positive offsets mean the mouth moved later.</text>
+<path d="M42 159L82 159" stroke="#396494" stroke-width="3.5"/>
+<text x="96" y="165" fill="#396494" font-size="18" font-weight="700" text-anchor="start">Original proportional allocation</text>
+<path d="M413 159L453 159" stroke="#007660" stroke-width="3.5"/>
+<text x="466" y="165" fill="#007660" font-size="18" font-weight="700" text-anchor="start">Fixed seven-tick lead</text>
+<text x="1076" y="165" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">SyncNet offset · 40 ms grid</text>
+<text x="41" y="205" fill="#182d45" font-size="20" font-weight="700" text-anchor="start">A. Initial portrait and seed</text>
+<path d="M103 476.8L534 476.8" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="481.8" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−240</text>
+<path d="M103 435.2L534 435.2" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="440.2" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−160</text>
+<path d="M103 393.6L534 393.6" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="398.6" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−80</text>
+<path d="M103 352L534 352" stroke="#465e72" stroke-width="1.2"/>
+<text x="92" y="357.0" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">0</text>
+<path d="M103 310.4L534 310.4" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="315.4" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+80</text>
+<path d="M103 268.8L534 268.8" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="273.8" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+160</text>
+<path d="M103 227.2L534 227.2" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="92" y="232.2" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+240</text>
+<text x="110.0" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<text x="169.57142857142856" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">10</text>
+<text x="229.14285714285714" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">20</text>
+<text x="288.7142857142857" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">30</text>
+<text x="348.2857142857143" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">40</text>
+<text x="407.85714285714283" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">50</text>
+<text x="467.42857142857144" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">60</text>
+<text x="527.0" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">70</text>
+<text x="318.5" y="536" fill="#465e72" font-size="17" font-weight="400" text-anchor="middle">Start of 10-second section (s)</text>
+<path d="M110 372.8L169.571 352" stroke="#396494" stroke-width="3.3"/>
+<path d="M169.571 352L229.143 352" stroke="#396494" stroke-width="3.3"/>
+<path d="M348.286 310.4L407.857 289.6" stroke="#396494" stroke-width="3.3"/>
+<path d="M407.857 289.6L467.429 268.8" stroke="#396494" stroke-width="3.3"/>
+<path d="M467.429 268.8L527 248" stroke="#396494" stroke-width="3.3"/>
+<path d="M110 372.8L169.571 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M169.571 372.8L229.143 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M348.286 372.8L407.857 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M407.857 372.8L467.429 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M467.429 372.8L527 372.8" stroke="#007660" stroke-width="3.3"/>
+<circle cx="110.0" cy="372.8" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="105.8" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="169.57142857142856" cy="352.0" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="165.37142857142857" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="229.14285714285714" cy="352.0" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="224.94285714285715" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="348.2857142857143" cy="310.4" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="344.0857142857143" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="407.85714285714283" cy="289.6" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="403.65714285714284" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="467.42857142857144" cy="268.8" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="463.22857142857146" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="527.0" cy="248.0" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="522.8" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<text x="575" y="205" fill="#182d45" font-size="20" font-weight="700" text-anchor="start">B. Other portrait and seed</text>
+<path d="M637 476.8L1068 476.8" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="481.8" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−240</text>
+<path d="M637 435.2L1068 435.2" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="440.2" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−160</text>
+<path d="M637 393.6L1068 393.6" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="398.6" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">−80</text>
+<path d="M637 352L1068 352" stroke="#465e72" stroke-width="1.2"/>
+<text x="626" y="357.0" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">0</text>
+<path d="M637 310.4L1068 310.4" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="315.4" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+80</text>
+<path d="M637 268.8L1068 268.8" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="273.8" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+160</text>
+<path d="M637 227.2L1068 227.2" stroke="#dbe3eb" stroke-width="1.2"/>
+<text x="626" y="232.2" fill="#465e72" font-size="16" font-weight="400" text-anchor="end">+240</text>
+<text x="644.0" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<text x="703.5714285714286" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">10</text>
+<text x="763.1428571428571" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">20</text>
+<text x="822.7142857142858" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">30</text>
+<text x="882.2857142857142" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">40</text>
+<text x="941.8571428571429" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">50</text>
+<text x="1001.4285714285714" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">60</text>
+<text x="1061.0" y="506" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">70</text>
+<text x="852.5" y="536" fill="#465e72" font-size="17" font-weight="400" text-anchor="middle">Start of 10-second section (s)</text>
+<path d="M644 372.8L703.571 372.8" stroke="#396494" stroke-width="3.3"/>
+<path d="M703.571 372.8L763.143 352" stroke="#396494" stroke-width="3.3"/>
+<path d="M882.286 310.4L941.857 289.6" stroke="#396494" stroke-width="3.3"/>
+<path d="M941.857 289.6L1001.43 268.8" stroke="#396494" stroke-width="3.3"/>
+<path d="M1001.43 268.8L1061 248" stroke="#396494" stroke-width="3.3"/>
+<path d="M644 372.8L703.571 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M703.571 372.8L763.143 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M882.286 372.8L941.857 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M941.857 372.8L1001.43 372.8" stroke="#007660" stroke-width="3.3"/>
+<path d="M1001.43 372.8L1061 372.8" stroke="#007660" stroke-width="3.3"/>
+<circle cx="644.0" cy="372.8" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="639.8" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="703.5714285714286" cy="372.8" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="699.3714285714285" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="763.1428571428571" cy="352.0" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="758.9428571428571" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="882.2857142857142" cy="310.4" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="878.0857142857142" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="941.8571428571429" cy="289.6" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="937.6571428571428" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="1001.4285714285714" cy="268.8" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="997.2285714285714" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<circle cx="1061.0" cy="248.0" r="6.4" fill="white" stroke="#396494" stroke-width="3"/>
+<rect x="1056.8" y="368.6" width="8.4" height="8.4" fill="#007660"/>
+<path d="M40 558L1080 558" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="589" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Each point uses one decoded video section. Gaps mean no reliable estimate. Units on the left are milliseconds.</text>
+<text x="40" y="615" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">The fixed rule preserves a constant lead until the final partial block. This test excludes network and phone playback.</text>
+</g>
+</svg>

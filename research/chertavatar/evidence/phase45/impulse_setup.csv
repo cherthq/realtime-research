@@ -1,0 +1,11 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+reference,timedev:plain,48,4,48,48,48,48,743.6275,756.1558
+plain,pulse01:plain,48,4,48,48,48,48,738.9035,750.5145
+prior25,pulse01:prior25,48,4,0,0,48,48,739.9695,752.3107
+prior50,pulse01:prior50,48,4,0,0,48,48,739.6915,751.5226
+priorneg,pulse01:priorneg,48,4,0,0,48,48,739.603,752.7831
+prioraway,pulse01:prioraway,48,4,0,0,48,48,739.5995,751.5614
+within25,pulse01:within25,48,4,0,0,48,48,740.013,752.2228
+within50,pulse01:within50,48,4,0,0,48,48,738.7105,751.0959
+withinneg,pulse01:withinneg,48,4,0,0,48,48,739.4775,754.496
+withinaway,pulse01:withinaway,48,4,0,0,48,48,739.657,751.6808

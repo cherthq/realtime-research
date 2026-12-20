@@ -1,0 +1,5 @@
+job,rule,seed,thermal_event,n_common,missing,first,last,first_lag,last_lag,change_ms,span_ms,gain_ms,median_abs,offset_control_ms,musiq,quality_change,covered,dark,black,repeats,shift_reduced,eligible,same_movie
+otherstock,stock,616227,False,7,0,0,1750,-40,200,240,240,0,80,240,45.73462,0,7,0,0,0,False,False,
+otherfive,five,616227,False,7,0,0,1750,-40,0,40,40,200,40,240,45.58696,-0.1476662,7,0,0,0,True,True,
+otherseven,seven,616227,False,7,0,0,1750,-40,-40,0,0,240,40,240,45.3994,-0.3352182,7,0,0,0,True,True,
+otherzero,zero,616227,False,7,0,0,1750,-40,-40,0,40,200,40,240,44.8043,-0.93032,7,0,0,0,True,True,

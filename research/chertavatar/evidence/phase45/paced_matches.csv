@@ -1,0 +1,5 @@
+control,test,blocks,clock,rgb,state
+still512,timenative,63,63,63,63
+fast512,timewhole,63,63,63,63
+step512,timesplit,63,63,63,63
+fullmem,timefull,63,63,63,63

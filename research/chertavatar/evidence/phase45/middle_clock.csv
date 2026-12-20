@@ -1,0 +1,5 @@
+job,n,equal_blocks,start,front_p50,front_p95,front_max,front_late,front_updates,front_seen,back_p50,back_p95,back_max,back_late,back_updates,back_seen
+mixthreefixed3,192,0,3,436.397,443.4129,453.547,0,0,3,300.6975,308.193,406.453,0,0,3
+mixthreeflow3,192,0,3,440.4325,447.1723,454.77,0,2,7,306.265,314.1714,323.579,0,3,7
+mixthreeonce3,192,0,3,438.616,445.3049,461.352,0,1,6,302.6955,310.5459,411.106,0,1,7
+mixthreeplain,192,192,7,436.39,443.424,447.653,0,0,7,300.742,307.9713,314.1,0,0,7

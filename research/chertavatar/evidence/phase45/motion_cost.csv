@@ -1,0 +1,2 @@
+job,arm,steps,width,height,blocks,portraits,peak_gib,reserved_gib,text_gib,logical_text_gib,pinned_gib,verified_kv,transfer,switches,ms_p50,ms_p95,ms_max,ms_late,front_p50,front_p95,front_max,front_late,back_p50,back_p95,back_max,back_late,ticks_per_active_second
+singlepair15,fast,4,512,384,192,8,51.57835,60.66406,4.687866,13.5,0,2304,,48,749.6707,806.2634,816.8151,0,440.4664,496.6768,499.5582,0,307.783,359.7127,365.7612,0,42.07921

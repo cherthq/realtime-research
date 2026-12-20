@@ -1,0 +1,7 @@
+panel,method,n,lag,absolute,span,close,gain,matched
+voices,split,32,-40,40,240,1,5.520831,10.44917
+voices,lagone,32,0,0,240,1,8.231226,8.451333
+voices,lagtwo,32,40,40,240,1,6.782941,9.464527
+entire,split,8,-40,40,240,1,5.625561,10.48438
+entire,lagone,8,0,0,240,1,7.126566,8.631019
+entire,lagtwo,8,40,40,240,1,6.141853,9.726951

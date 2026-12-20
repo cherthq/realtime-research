@@ -1,0 +1,17 @@
+key,arm,packets,treated,same_rgb,same_state,p50,missed
+call02,qplain,48,0,24,24,740.05,0
+call07,qplain,48,0,24,24,738.6725,0
+call02,qrest25,48,22,1,1,739.7435,0
+call07,qrest25,48,22,1,1,739.798,0
+call02,qrest50,48,22,1,1,740.186,0
+call07,qrest50,48,22,1,1,740.6965,0
+call02,qrest75,48,22,1,1,740.076,0
+call07,qrest75,48,22,1,1,740.56,0
+call02,qrestearly,48,22,1,1,740.4355,0
+call07,qrestearly,48,22,1,1,740.439,0
+call02,qrestlate,48,22,1,1,739.945,0
+call07,qrestlate,48,22,1,1,740.1395,0
+call02,qreverse,48,22,1,1,739.975,0
+call07,qreverse,48,22,1,1,740.478,0
+call02,qdisplace,48,22,1,1,739.371,0
+call07,qdisplace,48,22,1,1,741.822,0

@@ -1,0 +1,6 @@
+job,policy,init,spikes,matched,overlaps,affected,late,peak_mib,host_growth,live_growth,full,full_ms,peak_pause,margin,gate
+heap0,observe,0.000292086,8,8,8,16,16,70122.65,4.234375,0,8,967.5838,139.6535,-81.95387,explore
+heap1,sweep,91.09741,9,9,9,15,15,70122.65,14,0,9,1077.408,132.4548,-76.72923,freeze
+heap2,freeze,79.20499,0,0,0,0,0,70122.65,18.08984,0,25,10.42194,0.796412,16.25097,confirm
+heap3,freeze,92.33642,0,0,0,0,0,70122.65,0.53125,0,25,10.52588,0.84199,16.63604,confirm
+heap4,observe,0.0002939487,8,8,8,18,18,70122.65,19.375,0,8,994.5904,132.5122,-85.51896,explore

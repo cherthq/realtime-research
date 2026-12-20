@@ -1,0 +1,6 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+control,timedev:plain,48,4,48,48,48,48,743.6275,756.1558
+plain,rewrite01:plain,48,4,48,48,48,48,738.251,749.3923
+recount,rewrite01:recount,48,4,4,2,6,44,738.769,745.9012
+renew,rewrite01:renew,48,4,0,0,48,48,874.927,881.0833
+combined,rewrite01:combined,48,4,0,0,6,44,874.7495,887.6922

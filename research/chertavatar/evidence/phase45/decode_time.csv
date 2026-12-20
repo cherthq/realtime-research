@@ -1,0 +1,3 @@
+job,arm,steps,width,height,blocks,portraits,peak_gib,reserved_gib,text_gib,logical_text_gib,pinned_gib,verified_kv,transfer,switches,ms_p50,ms_p95,ms_max,ms_late,front_p50,front_p95,front_max,front_late,back_p50,back_p95,back_max,back_late,ticks_per_active_second
+rawfour01,fast,4,512,384,240,10,60.39009,76.09961,13.5,,0,0,,111,740.5651,747.9849,857.0323,0,437.2362,444.9472,554.2602,0,302.7337,303.8857,311.1732,0,43.08166
+calfour01,fast,4,512,384,240,10,60.39356,76.09961,13.5,,0,0,,111,711.8317,720.2862,760.0903,0,430.8086,438.6631,471.7036,0,281.2005,282.8138,290.3805,0,44.90114

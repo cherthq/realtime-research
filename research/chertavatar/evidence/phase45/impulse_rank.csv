@@ -1,0 +1,10 @@
+arm,valid,control,worst_interior,worst_net,selected
+pplain,False,True,1,1,False
+pprior25,False,False,0.8164617,0.8819579,False
+pprior50,False,False,0.9567578,1.031367,False
+pprioraway,False,True,1.030948,0.8485104,False
+ppriorneg,False,True,0.919262,0.8009617,False
+pwithin25,False,False,0.7754997,0.8415302,False
+pwithin50,False,False,1.067285,0.9930856,False
+pwithinaway,False,True,0.7771738,0.7805524,False
+pwithinneg,False,True,0.8474835,0.7439517,False

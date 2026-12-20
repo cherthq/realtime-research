@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="606" viewBox="0 0 1120 606" role="img" aria-labelledby="title desc">
+<title id="title">Can the renderer finish 16 frames within 640 ms?</title><desc id="desc">Range, median and slowest observed packet times on 20 public development cases. The vertical line marks a single packet budget.</desc>
+<rect width="1120" height="606" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   STREAMEVAL DEVELOPMENT INPUTS   ·   FOUR STEPS   ·   512 × 384</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">Can the renderer finish 16 frames within 640 ms?</text>
+<text x="40" y="124" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">1,648 matched blocks. The first and second packets each cover 640 ms of generated speech or silence.</text>
+<text x="40" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="start">Packet</text>
+<text x="222" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="start">Render time in ms</text>
+<text x="828" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="end">Median</text>
+<text x="907" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="end">P95</text>
+<text x="992" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="end">Max</text>
+<text x="1080" y="176" fill="#465e72" font-size="16" font-weight="700" text-anchor="end">Late</text>
+<path d="M222 206L222 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="222.0" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<path d="M308.667 206L308.667 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="308.6666666666667" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">200</text>
+<path d="M395.333 206L395.333 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="395.33333333333337" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">400</text>
+<path d="M499.333 206L499.333 469" stroke="#994326" stroke-width="2"/>
+<text x="499.3333333333333" y="494" fill="#994326" font-size="15" font-weight="700" text-anchor="middle">640</text>
+<path d="M568.667 206L568.667 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="568.6666666666667" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">800</text>
+<path d="M655.333 206L655.333 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="655.3333333333333" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">1000</text>
+<path d="M742 206L742 469" stroke="#dae2ea" stroke-width="1"/>
+<text x="742.0" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="middle">1200</text>
+<text x="499.3333333333333" y="199" fill="#994326" font-size="15" font-weight="700" text-anchor="middle">Deadline</text>
+<path d="M40 337L1080 337" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="236" fill="#396494" font-size="16" font-weight="700" text-anchor="start">First · eager</text>
+<path d="M609.347 230L699.936 230" stroke="#396494" stroke-width="2"/>
+<path d="M615.631 230L628.54 230" stroke="#396494" stroke-width="9"/>
+<circle cx="615.6310042166667" cy="230" r="6" stroke="white" stroke-width="2" fill="#396494"/>
+<path d="M609.347 224L609.347 236" stroke="#396494" stroke-width="2"/>
+<path d="M699.936 224L699.936 236" stroke="#396494" stroke-width="2"/>
+<text x="828" y="236" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">908</text>
+<text x="907" y="236" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">938</text>
+<text x="992" y="236" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">1,103</text>
+<text x="1080" y="236" fill="#396494" font-size="17" font-weight="700" text-anchor="end">1,648</text>
+<text x="40" y="302" fill="#007660" font-size="16" font-weight="700" text-anchor="start">First · optimized</text>
+<path d="M409.892 296L482.689 296" stroke="#007660" stroke-width="2"/>
+<path d="M411.411 296L434.719 296" stroke="#007660" stroke-width="9"/>
+<circle cx="411.41115418333334" cy="296" r="6" stroke="white" stroke-width="2" fill="#007660"/>
+<path d="M409.892 290L409.892 302" stroke="#007660" stroke-width="2"/>
+<path d="M482.689 290L482.689 302" stroke="#007660" stroke-width="2"/>
+<text x="828" y="302" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">437</text>
+<text x="907" y="302" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">491</text>
+<text x="992" y="302" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">602</text>
+<text x="1080" y="302" fill="#007660" font-size="17" font-weight="700" text-anchor="end">0</text>
+<text x="40" y="382" fill="#396494" font-size="16" font-weight="700" text-anchor="start">Second · eager</text>
+<path d="M564.605 376L650.968 376" stroke="#396494" stroke-width="2"/>
+<path d="M574.157 376L588.668 376" stroke="#396494" stroke-width="9"/>
+<circle cx="574.1574870666666" cy="376" r="6" stroke="white" stroke-width="2" fill="#396494"/>
+<path d="M564.605 370L564.605 382" stroke="#396494" stroke-width="2"/>
+<path d="M650.968 370L650.968 382" stroke="#396494" stroke-width="2"/>
+<text x="828" y="382" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">813</text>
+<text x="907" y="382" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">846</text>
+<text x="992" y="382" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">990</text>
+<text x="1080" y="382" fill="#396494" font-size="17" font-weight="700" text-anchor="end">1,648</text>
+<text x="40" y="448" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Second · optimized</text>
+<path d="M352.135 442L425.001 442" stroke="#007660" stroke-width="2"/>
+<path d="M353.194 442L377.44 442" stroke="#007660" stroke-width="9"/>
+<circle cx="353.19436091666665" cy="442" r="6" stroke="white" stroke-width="2" fill="#007660"/>
+<path d="M352.135 436L352.135 448" stroke="#007660" stroke-width="2"/>
+<path d="M425.001 436L425.001 448" stroke="#007660" stroke-width="2"/>
+<text x="828" y="448" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">303</text>
+<text x="907" y="448" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">359</text>
+<text x="992" y="448" fill="#182d45" font-size="17" font-weight="700" text-anchor="end">468</text>
+<text x="1080" y="448" fill="#007660" font-size="17" font-weight="700" text-anchor="end">0</text>
+<text x="40" y="538" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Thin lines span all measured times. Thick lines run from the median to the 95th percentile.</text>
+<text x="40" y="571" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Includes GPU readback. Excludes cold start, cooling breaks, encoding, the network and playback on a phone.</text>
+</g>
+</svg>

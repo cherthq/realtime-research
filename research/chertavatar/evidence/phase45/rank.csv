@@ -1,0 +1,11 @@
+arm,eligible,black,dark,jumps,repeats,altered_control,movement_change,weight
+weak,True,0,0,0,0,17,0,10.36298
+spread,True,0,0,0,0,20,0.004138179,23.63654
+early,True,0,0,0,0,20,0.006412286,34.28132
+estimate,True,0,0,0,0,20,0.03274559,22.25724
+endpoint,True,0,0,0,0,20,0.07637639,19.31503
+damp,True,0,0,1,0,20,0.005037783,27.55288
+rare,True,0,8,3,0,2,0,6.16181
+fixed,False,0,232,0,0,34,0.1861615,69.6
+plain,False,105,189,2,7,0,0,0
+wrong,False,111,304,18,0,20,0.1274541,151.1389

@@ -1,0 +1,11 @@
+job,signal,n,corr,dark_codes,detected,alarms_under10,healthy,declared_code,event_code,hits
+longraw4,mono,488,0.9272498,20,20,0,382,431,432,85
+longraw4,color,488,0.7654152,20,20,0,382,432,432,26
+longraw4,rotated,488,-0.385473,20,0,0,382,,432,0
+longraw4,color_rotated,488,-0.5061949,20,0,0,382,,432,0
+longraw4,radius,488,0.6257397,20,20,1,382,431,432,47
+longtape,mono,488,0.9191154,5,5,0,409,431,432,55
+longtape,color,488,0.6647225,5,5,0,409,432,432,16
+longtape,rotated,488,-0.2848375,5,0,0,409,,432,0
+longtape,color_rotated,488,-0.3761148,5,0,0,409,,432,0
+longtape,radius,488,0.5372959,5,5,3,409,431,432,32

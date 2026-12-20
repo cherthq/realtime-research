@@ -1,0 +1,14 @@
+ref,test,n,people,state,rgb
+grid512:fast,raster512:fast,24,2,24,24
+grid640:fast,mem640:fast,24,2,24,24
+gridlight:native,gridlight:whole,24,2,24,24
+grid640:fast,stage1:fast,24,2,24,24
+grid640:fast,stage2:fast,24,2,24,24
+grid640:fast,stage3:fast,24,2,24,24
+raster512:fast,trimpack0:fast,24,2,24,24
+grid640:fast,trimpack1:fast,24,2,24,24
+grid640:fast,trimpack2:fast,24,2,24,24
+grid640:fast,trimpack3:fast,24,2,24,24
+grid640:fast,rgb640:fast,24,2,24,24
+grid640:fast,shaped640:fast,24,2,24,24
+biggerref:fast,biggertest:fast,192,8,192,192

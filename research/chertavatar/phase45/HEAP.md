@@ -19,8 +19,11 @@ CHERT_LIMIT=2250 bash phase45/run.sh gpu heap0 coexist --bursts --heap observe
 python -m phase45.heap_report "$CHERT_OUTPUT" "$OUT" heap0
 CHERT_LIMIT=2250 bash phase45/run.sh gpu heap1 coexist --bursts --heap sweep
 python -m phase45.heap_report "$CHERT_OUTPUT" "$OUT" heap0 heap1
-# If a sweep qualifies, confirm it in reverse order
-CHERT_LIMIT=2250 bash phase45/run.sh gpu heap2 coexist --bursts --heap sweep
-CHERT_LIMIT=2250 bash phase45/run.sh gpu heap3 coexist --bursts --heap observe
-python -m phase45.heap_report "$CHERT_OUTPUT" "$OUT" heap0 heap1 heap2 heap3
+# Observed branch. If the sweep still has overlaps and deadlines missed
+CHERT_LIMIT=2250 bash phase45/run.sh gpu heap2 coexist --bursts --heap freeze
+python -m phase45.heap_report "$CHERT_OUTPUT" "$OUT" heap0 heap1 heap2
+# Only after the change qualifies
+CHERT_LIMIT=2250 bash phase45/run.sh gpu heap3 coexist --bursts --heap freeze
+CHERT_LIMIT=2250 bash phase45/run.sh gpu heap4 coexist --bursts --heap observe
+python -m phase45.heap_report "$CHERT_OUTPUT" "$OUT" heap0 heap1 heap2 heap3 heap4
 ```

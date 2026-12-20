@@ -1,0 +1,5 @@
+job,metric,a,b,portraits,median_a,median_b,paired,low,high,higher
+cal,DINOv2_S14,whole4,calfour01:fast,8,0.9157464,0.9124794,0.002797802,-0.003761802,0.006665328,6
+cal,DINOv2_S14,whole4,rawfour01:fast,8,0.9157464,0.9106891,0.001772435,-0.005659594,0.006407193,5
+cal,MUSIQ,whole4,calfour01:fast,8,64.72329,65.11668,0.3089841,0.01745852,0.5458276,7
+cal,MUSIQ,whole4,rawfour01:fast,8,64.72329,64.83475,0.1582125,-0.05464518,0.3291848,6

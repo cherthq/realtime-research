@@ -1,0 +1,6 @@
+arm,eligible,black,dark,jumps,repeats,altered_control,movement_change,weight,clean
+weak,False,0,0,0,0,17,0,10.36298,False
+contract,False,0,0,0,0,17,0.04596977,10.18739,False
+extreme,False,0,0,0,0,17,0.04596977,10.18739,False
+plain,False,105,189,2,7,0,0,0,False
+complement,False,105,189,2,7,17,0.01394386,0.497216,False

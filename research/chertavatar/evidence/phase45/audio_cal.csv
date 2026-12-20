@@ -1,0 +1,10 @@
+job,arm,section,panel,n,mean_abs_lag,median_ms,distance,score_gap,max_abs_lag,offsets,within_40,wrong_worse,code_bytes
+synccal,calfour01:fast,after,transfer,8,40,-40,10.71269,7.139201,80,16,16,8,11548404
+synccal,calfour01:fast,all,transfer,8,45,-40,10.99436,7.043653,80,16,16,8,11548404
+synccal,calfour01:fast,before,transfer,8,55,-40,11.54899,7.583498,80,16,16,8,11548404
+synccal,rawfour01:fast,after,transfer,8,40,-40,10.69457,7.170357,80,16,16,8,10977118
+synccal,rawfour01:fast,all,transfer,8,50,-40,10.98529,7.05593,80,16,16,8,10977118
+synccal,rawfour01:fast,before,transfer,8,55,-40,11.55773,7.561232,80,16,16,8,10977118
+synccal,whole4,after,transfer,8,65,-60,11.83413,7.002724,120,16,16,8,10985304
+synccal,whole4,all,transfer,8,60,-60,12.12562,7.051465,80,16,16,8,10985304
+synccal,whole4,before,transfer,8,70,-80,12.6996,7.075026,120,16,16,8,10985304

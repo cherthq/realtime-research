@@ -1,0 +1,8 @@
+label,source,n,steps,rgb,state,cue,profile,p50,p95
+split4,mixsplit:fast,192,4,192,192,192,192,740.5546,796.7964
+uplain,mixcue:plain,192,4,192,192,192,192,737.407,748.4378
+ubrief,mixcue:brief,192,4,8,8,184,184,737.583,750.1998
+utimed,mixcue:timed,192,4,16,16,176,176,737.4255,749.4837
+ugrouped,mixcue:grouped,192,4,16,8,24,176,737.5065,750.6595
+uoracle,mixcue:oracle,192,4,16,8,24,176,737.0085,744.532
+full4,mixwhole:whole,192,4,0,0,24,176,437.9955,446.3691

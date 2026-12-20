@@ -1,0 +1,4 @@
+arm,width,openings,blocks,rgb,state
+small,512,8,192,192,192
+trim,512,8,192,0,192
+large,640,8,192,192,192

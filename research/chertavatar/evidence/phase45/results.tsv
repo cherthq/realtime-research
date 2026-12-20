@@ -1,0 +1,846 @@
+job	revision	kind	task	arguments	exit	status	values
+base01	5b71a1a	gpu	baseline	--save	1	oom	{}
+faces01	c919717	cpu	landmarks	--processes 4 --mirror	0	complete	"{""count"":61520}"
+base02	c919717	gpu	baseline	--save	1	oom	{}
+base03	0a9d673	gpu	baseline	--save --blocks 6 --modes split,fast	1	oom	{}
+whole01	864f906	gpu	baseline	--modes native,whole --blocks 10 --portraits call02,call07 --save	0	complete	"{""eager"":0,""exact"":0,""native"":898.08,""peak"":66785621504,""replay"":84,""samples"":40,""whole"":436.219}"
+base04	87c475f	gpu	baseline	--save --blocks 10 --portraits call02,call07 --modes split,fast	1	oom	{}
+whole02	279d836	gpu	baseline	--save --modes native,whole --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10 --blocks 12 --seed 20261217 --cool .18	0	complete	"{""eager"":0,""exact"":120,""native"":899.492,""peak"":61953820160,""replay"":484,""samples"":240,""whole"":440.7}"
+base05	e27e79e	gpu	baseline	--save --blocks 10 --portraits call02,call07 --modes split,fast --drop cue_cache normalized_text swap_cues	0	complete	"{""eager"":0,""exact"":20,""fast"":822.75,""peak"":52211402240,""replay"":168,""reserved"":55022977024,""samples"":40,""split"":1791.89}"
+vectors01	e27e79e	cpu	vectors	--jobs 5	0	complete	{}
+base06	e27e79e	gpu	baseline	--save --blocks 10 --portraits call02,call07 --modes split,fast --serial --cool .13	0	complete	"{""eager"":0,""exact"":20,""fast"":754.445,""peak"":66706953728,""replay"":168,""reserved"":83892371456,""samples"":40,""split"":1708.734}"
+cached01	d7d408f	gpu	baseline	--modes native --stock-cache --blocks 12 --seed 20261217 --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10 --cool .15	0	complete	"{""eager"":0,""exact"":0,""native"":871.873,""peak"":57792303616,""replay"":0,""reserved"":73008152576,""samples"":120}"
+audit01	8ec25d9	cpu	audit	cached01:native:whole02:whole base05:fast:base06:fast	0	complete	"{""rows"":140}"
+lids01	eb04c5d	cpu	sheet	--people call02 call07 call04 call10	0	complete	{}
+lips01	eb04c5d	cpu	sheet	--arms whole4 whole2 split2 guard2 --mark gap --match	0	complete	{}
+rawfour01	8ec25d9	gpu	baseline	--modes fast --serial --defer --save --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --cool .18	0	complete	"{""eager"":0,""exact"":0,""fast"":740.565,""peak"":64843367936,""replay"":1928,""reserved"":81711333376,""samples"":240}"
+behave01	af64ca2	cpu	behavior	faces01	0	complete	"{""rows"":80}"
+face_raw4	04e4199	cpu	landmarks	--arms raw4:rawfour01:fast --mirror --processes 5	0	complete	"{""count"":15380}"
+clock01	8790496	cpu	clock	rawfour01	0	complete	"{""rows"":240}"
+rawtwo01	04e4199	gpu	baseline	--modes fast --steps 2 --defer --save --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --cool .18	0	complete	"{""eager"":0,""exact"":0,""fast"":490.341,""peak"":55171781120,""replay"":964,""reserved"":65796046848,""samples"":240}"
+motion_raw4	04e4199	cpu	vectors	--arms raw4:rawfour01:fast --jobs 4	0	complete	{}
+events_raw4	8790496	cpu	events	face_raw4	0	complete	"{""rows"":20}"
+behavior_raw4	8790496	cpu	behavior	face_raw4	0	complete	"{""rows"":20}"
+face_report_raw4	8790496	cpu	face_report	face_raw4	0	complete	{}
+movement_raw4	8790496	cpu	movement	motion_raw4	0	complete	"{""rows"":20}"
+clock02	be7e6b5	cpu	clock	rawfour01 rawtwo01	0	complete	"{""rows"":480}"
+face_raw2	be7e6b5	cpu	landmarks	--arms raw2:rawtwo01:fast --mirror --processes 5	0	complete	"{""count"":15380}"
+layers01	be7e6b5	gpu	layers	--blocks 6 --portrait call07	0	complete	{}
+motion_raw2	be7e6b5	cpu	vectors	--arms raw2:rawtwo01:fast --jobs 4	0	complete	{}
+events_raw2	be7e6b5	cpu	events	face_raw2	0	complete	"{""rows"":20}"
+behavior_raw2	be7e6b5	cpu	behavior	face_raw2	0	complete	"{""rows"":20}"
+face_report_raw2	be7e6b5	cpu	face_report	face_raw2	0	complete	{}
+movement_raw2	be7e6b5	cpu	movement	motion_raw2	0	complete	"{""rows"":20}"
+profile01	cc555b6	cpu	profile	layers01	0	complete	"{""rows"":2112}"
+gate01	be7e6b5	gpu	screen	--verify rawfour01 --arms plain hold high low spare shift	0	complete	"{""high"":740.08,""hold"":740.216,""low"":740.423,""peak"":65113515520,""plain"":739.963,""reserved"":81983963136,""samples"":288,""shift"":739.995,""spare"":740.438}"
+face_gate1	246703a	cpu	landmarks	--mirror --processes 5 --arms devplain:gate01:plain devhold:gate01:hold devhigh:gate01:high devlow:gate01:low devspare:gate01:spare devshift:gate01:shift --portraits call02 call07	0	complete	"{""count"":18456}"
+repair01	246703a	gpu	rewind	--defer --drop cue_cache normalized_text swap_cues	1	thermal	{}
+motion_gate1	246703a	cpu	vectors	--jobs 5 --arms devplain:gate01:plain devhold:gate01:hold devhigh:gate01:high devlow:gate01:low devspare:gate01:spare devshift:gate01:shift --portraits call02 call07	0	complete	{}
+events_gate1	246703a	cpu	events	face_gate1	0	complete	"{""rows"":24}"
+behavior_gate1	246703a	cpu	behavior	face_gate1	0	complete	"{""rows"":24}"
+face_report_gate1	246703a	cpu	face_report	face_gate1	0	complete	{}
+movement_gate1	246703a	cpu	movement	motion_gate1	0	complete	"{""rows"":24}"
+sound01	246703a	gpu	reuse_sweep		1	failed	{}
+repair02	246703a	gpu	rewind	--defer --drop cue_cache normalized_text swap_cues --cool 1.8	0	complete	"{""peak"":52210173440,""samples"":16}"
+sound02	8260e8a	gpu	reuse_sweep	--cool .20	0	complete	"{""alternating"":401.428,""capture"":452.016,""first"":423.795,""initial"":379.345,""late"":401.193,""middle"":423.328,""plain"":450.785,""samples"":168}"
+face_sound	78e678c	cpu	landmarks	--mirror --processes 5 --arms fresh:whole02:whole initial:sound02:initial alternating:sound02:alternating middle:sound02:middle late:sound02:late first:sound02:first --portraits call02 call07	0	complete	"{""count"":9240}"
+motion_sound	78e678c	cpu	vectors	--jobs 5 --arms fresh:whole02:whole initial:sound02:initial alternating:sound02:alternating middle:sound02:middle late:sound02:late first:sound02:first --portraits call02 call07	0	complete	{}
+events_sound	78e678c	cpu	events	face_sound	0	complete	"{""rows"":24}"
+behavior_sound	78e678c	cpu	behavior	face_sound	0	complete	"{""rows"":24}"
+face_report_sound	78e678c	cpu	face_report	face_sound --blocks 12	0	complete	{}
+movement_sound	78e678c	cpu	movement	motion_sound	0	complete	"{""rows"":24}"
+review01	20f6c9a	cpu	comparison	call07/whole4/rawfour01:fast call07/split2/rawfour01:fast call07/gate01:plain/gate01:hold call07/whole02:whole/sound02:alternating	0	complete	{}
+gate02	78e678c	gpu	screen	--arms plain hold shift --portraits call01,call03,call04,call05,call06,call08,call09,call10 --verify rawfour01 --cool .24	0	complete	"{""hold"":740.274,""peak"":65112286720,""plain"":739.814,""reserved"":81983963136,""samples"":576,""shift"":740.358}"
+face_gate2	20f6c9a	cpu	landmarks	--mirror --processes 6 --arms devplain:gate02:plain devhold:gate02:hold devshift:gate02:shift --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":36912}"
+prefit01	20f6c9a	gpu	baseline	--preflight --modes fast --defer --blocks 10 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":747.298,""peak"":64843367936,""replay"":168,""reserved"":83418415104,""samples"":20}"
+motion_gate2	20f6c9a	cpu	vectors	--jobs 6 --arms devplain:gate02:plain devhold:gate02:hold devshift:gate02:shift --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_gate2	20f6c9a	cpu	events	face_gate2	0	complete	"{""rows"":48}"
+behavior_gate2	20f6c9a	cpu	behavior	face_gate2	0	complete	"{""rows"":48}"
+face_report_gate2	20f6c9a	cpu	face_report	face_gate2 --blocks 24	0	complete	{}
+movement_gate2	20f6c9a	cpu	movement	motion_gate2	0	complete	"{""rows"":48}"
+rhythm01	1d6654f	cpu	rhythm	faces01/vectors01 face_raw4/motion_raw4 face_raw2/motion_raw2 face_gate1/motion_gate1 face_gate2/motion_gate2	0	complete	"{""rows"":288}"
+context01	20f6c9a	gpu	screen	--kind context --verify rawfour01 --arms plain check fixed3 fixed0 once3 flow3 flow0 --cool .24	0	complete	"{""check"":752.718,""fixed0"":737.643,""fixed3"":738.218,""flow0"":748.523,""flow3"":746.639,""once3"":742.073,""peak"":64845465088,""plain"":738.062,""reserved"":81983963136,""samples"":336}"
+face_ctx1	1d6654f	cpu	landmarks	--mirror --processes 6 --arms ctxplain:context01:plain ctxcheck:context01:check ctxfixed3:context01:fixed3 ctxfixed0:context01:fixed0 ctxonce3:context01:once3 ctxflow3:context01:flow3 ctxflow0:context01:flow0 --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_ctx1	1d6654f	cpu	vectors	--jobs 6 --arms ctxplain:context01:plain ctxcheck:context01:check ctxfixed3:context01:fixed3 ctxfixed0:context01:fixed0 ctxonce3:context01:once3 ctxflow3:context01:flow3 ctxflow0:context01:flow0 --portraits call02 call07	0	complete	{}
+events_ctx1	5544cdf	cpu	events	face_ctx1	0	complete	"{""rows"":28}"
+behavior_ctx1	5544cdf	cpu	behavior	face_ctx1	0	complete	"{""rows"":28}"
+face_report_ctx1	5544cdf	cpu	face_report	face_ctx1 --blocks 24	0	complete	{}
+movement_ctx1	5544cdf	cpu	movement	motion_ctx1	0	complete	"{""rows"":28}"
+native01	5544cdf	iqa	quality	native whole4 whole2 split2 guard2 rawfour01:fast rawtwo01:fast	0	complete	"{""samples"":2880}"
+appearance01	5544cdf	cpu	quality	appearance whole4 whole2 split2 guard2 rawfour01:fast rawtwo01:fast	0	complete	"{""samples"":11520}"
+longwhole	1d6654f	gpu	duration	--mode whole --portrait call07 --cool .25	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":438.322}"
+repair03	fb57753	gpu	rewind	--preflight --defer --cool 1.8	1	oom	{}
+bank01	fb57753	gpu	baseline	--preflight --resident --modes split,fast --defer --blocks 12 --portraits call02,call07 --cool .42	0	complete	"{""eager"":0,""exact"":24,""fast"":797.496,""peak"":57244960256,""replay"":200,""reserved"":67318579200,""samples"":48,""split"":1783.064}"
+driftwhole	fb57753	cpu	drift	longwhole	0	complete	{}
+gaze01	fb57753	gpu	screen	--layer 20 --kind eyes --verify rawfour01 --arms plain eyes eyesoft eyeearly eyelate offeye look --cool .24	0	complete	"{""eyeearly"":740.516,""eyelate"":740.78,""eyes"":740.091,""eyesoft"":740.562,""look"":741.807,""offeye"":741.049,""peak"":65113927680,""plain"":740.808,""reserved"":82696994816,""samples"":336}"
+face_eyes1	58feae1	cpu	landmarks	--mirror --processes 5 --arms eyeplain:gaze01:plain eyeeyes:gaze01:eyes eyeeyesoft:gaze01:eyesoft eyeeyeearly:gaze01:eyeearly eyeeyelate:gaze01:eyelate eyeoffeye:gaze01:offeye eyelook:gaze01:look --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_eyes1	58feae1	cpu	vectors	--jobs 5 --arms eyeplain:gaze01:plain eyeeyes:gaze01:eyes eyeeyesoft:gaze01:eyesoft eyeeyeearly:gaze01:eyeearly eyeeyelate:gaze01:eyelate eyeoffeye:gaze01:offeye eyelook:gaze01:look --portraits call02 call07	0	complete	{}
+events_eyes1	9459cee	cpu	events	face_eyes1	0	complete	"{""rows"":28}"
+behavior_eyes1	9459cee	cpu	behavior	face_eyes1	0	complete	"{""rows"":28}"
+face_report_eyes1	9459cee	cpu	face_report	face_eyes1 --blocks 24	0	complete	{}
+movement_eyes1	9459cee	cpu	movement	motion_eyes1	0	complete	"{""rows"":28}"
+repair04	58feae1	gpu	rewind	--preflight --defer --resident --cool 1.8	0	complete	"{""peak"":57243731456,""samples"":16}"
+sync01	a53fe20	cpu	sync	whole4 whole2 rawtwo01:fast rawfour01:fast split2 guard2 --jobs 3 --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""rows"":720}"
+pose01	9459cee	gpu	screen	--layer 20 --kind posture --verify rawfour01 --arms plain upper offupper beat swapbeat bodywide bodylate --cool .24	0	complete	"{""beat"":743.975,""bodylate"":743.543,""bodywide"":743.828,""offupper"":743.608,""peak"":65113935360,""plain"":743.339,""reserved"":82696994816,""samples"":336,""swapbeat"":743.826,""upper"":743.701}"
+face_pose1	b881140	cpu	landmarks	--mirror --processes 5 --arms poseplain:pose01:plain poseupper:pose01:upper poseoffupper:pose01:offupper posebeat:pose01:beat poseswapbeat:pose01:swapbeat posebodywide:pose01:bodywide posebodylate:pose01:bodylate --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_pose1	b881140	cpu	vectors	--jobs 5 --arms poseplain:pose01:plain poseupper:pose01:upper poseoffupper:pose01:offupper posebeat:pose01:beat poseswapbeat:pose01:swapbeat posebodywide:pose01:bodywide posebodylate:pose01:bodylate --portraits call02 call07	0	complete	{}
+events_pose1	b881140	cpu	events	face_pose1	0	complete	"{""rows"":28}"
+behavior_pose1	b881140	cpu	behavior	face_pose1	0	complete	"{""rows"":28}"
+face_report_pose1	b881140	cpu	face_report	face_pose1 --blocks 24	0	complete	{}
+movement_pose1	b881140	cpu	movement	motion_pose1	0	complete	"{""rows"":28}"
+bend01	b881140	gpu	readout	--cool .58	0	complete	"{""exact"":48,""peak"":64842598912,""reserved"":81981865984,""samples"":480}"
+face_bend1	b881140	cpu	landmarks	--mirror --processes 5 --arms bendplain:bend01:plain bendpair15:bend01:pair15 bendpair30:bend01:pair30 bendpairneg:bend01:pairneg bendpairaway:bend01:pairaway bendpast15:bend01:past15 bendpast30:bend01:past30 bendpastneg:bend01:pastneg bendpastaway:bend01:pastaway bendtrend:bend01:trend --portraits call02 call07	0	complete	"{""count"":30760}"
+survey01	396e096	torch	survey	longraw4 --first 48	0	complete	"{""rows"":188}"
+survey02	396e096	torch	survey	longraw4 --first 123	0	complete	"{""rows"":488}"
+motion_bend1	b881140	cpu	vectors	--jobs 5 --arms bendplain:bend01:plain bendpair15:bend01:pair15 bendpair30:bend01:pair30 bendpairneg:bend01:pairneg bendpairaway:bend01:pairaway bendpast15:bend01:past15 bendpast30:bend01:past30 bendpastneg:bend01:pastneg bendpastaway:bend01:pastaway bendtrend:bend01:trend --portraits call02 call07	0	complete	{}
+events_bend1	396e096	cpu	events	face_bend1	0	complete	"{""rows"":40}"
+behavior_bend1	396e096	cpu	behavior	face_bend1	0	complete	"{""rows"":40}"
+face_report_bend1	396e096	cpu	face_report	face_bend1 --blocks 24	0	complete	{}
+movement_bend1	396e096	cpu	movement	motion_bend1	0	complete	"{""rows"":40}"
+survey03	4ac323c	torch	survey	longraw4 --first 300	0	complete	"{""rows"":1196}"
+rhythmdev	35ebabc	cpu	rhythm	face_pose1/motion_pose1 face_bend1/motion_bend1 face_eyes1/motion_eyes1 face_ctx1/motion_ctx1	0	complete	"{""rows"":186}"
+longraw4	b881140	gpu	duration	--mode fast --portrait call07 --cool .27 --boundaries	0	complete	"{""eager"":0,""fast"":745.921,""frozen"":7,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+codesraw	2df7a32	torch	survey	longraw4	0	complete	"{""rows"":5624}"
+tonal01	2df7a32	cpu	colors	longwhole longraw4	0	complete	{}
+driftraw4	2df7a32	cpu	drift	longraw4	0	complete	{}
+inputs01	7b48656	torch	paced	--root REPO/runs --traces answer search math pulse --methods base7 flow0 --verify-only	0	complete	"{""turns"":0}"
+inputs02	e7f31db	torch	paced	--root REPO/runs --traces answer search math pulse --methods base7 flow0 --verify-only --keep-sink --keep-video	0	complete	"{""turns"":0}"
+longtape	2df7a32	gpu	duration	--mode whole --portrait call07 --cool .27 --match longwhole --boundaries	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":436.798}"
+codeswhole	14d6a96	torch	survey	longtape	0	complete	"{""rows"":5624}"
+factor01	14d6a96	gpu	factor	longraw4	0	complete	"{""count"":4,""rows"":80}"
+probe02	14d6a96	gpu	probe	longraw4 --slices 0:122 --every 20 --cool .30	0	complete	"{""rows"":3720,""samples"":186}"
+move01	09ca218	cpu	posture	longwhole longraw4	0	complete	{}
+factor02	cfcef1f	gpu	factor	longtape	0	complete	"{""count"":4,""rows"":80}"
+lidcheck	45321df	torch	ocular	longraw4:longraw4 longtape:longwhole	0	complete	"{""rows"":8}"
+probe01	cfcef1f	gpu	probe	longtape --slices 0:121 1110:1124 1144:1152 1190:1205 --every 20 --cool .3	0	complete	"{""rows"":4400,""samples"":220}"
+lidclock	03d69e5	torch	lid_timing	longraw4:longraw4:split longtape:longwhole:whole	0	complete	"{""rows"":20}"
+work01	45321df	gpu	work		0	complete	"{""rows"":10}"
+bank02	03d69e5	gpu	baseline	--preflight --defer --resident --modes fast --blocks 10 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":792.815,""peak"":55381374464,""replay"":168,""reserved"":65137541120,""samples"":20}"
+audit02	03d69e5	cpu	audit	prefit01:fast:bank02:fast	0	complete	"{""rows"":20}"
+rescue01	03d69e5	gpu	rescue	longraw4 --save --cool .35	0	complete	"{""samples"":290}"
+rescue02	76d3d30	gpu	rescue	longtape --save --cool .32	0	complete	"{""samples"":290}"
+trialvoice	c627b67	gpu	paced	--root REPO/runs --traces math --phases 9 --methods base7 flow0 --keep-video --keep-sink	0	complete	"{""turns"":2}"
+heard01	c627b67	cpu	local_av	trialvoice --jobs 2	1	failed	{}
+oldsilence	c627b67	gpu	silence	REPO/runs/chertavatar-20261213/scratch/phase1-dec14/out/a14rate --arms plain estimate --smoke	0	complete	"{""samples"":8,""verified"":6}"
+heard01b	5a27542	cpu	local_av	trialvoice --jobs 2	0	complete	"{""rows"":6}"
+bend02	c627b67	gpu	readout	--arms trend24 trend30 trendneg trendaway joint jointlow jointneg jointaway pair30 --cool .58	0	complete	"{""exact"":48,""peak"":64842598912,""reserved"":81981865984,""samples"":480}"
+face_bend2	5a27542	cpu	landmarks	--mirror --processes 5 --arms bplain:bend02:plain btrend24:bend02:trend24 btrend30:bend02:trend30 btrendneg:bend02:trendneg btrendaway:bend02:trendaway bjoint:bend02:joint bjointlow:bend02:jointlow bjointneg:bend02:jointneg bjointaway:bend02:jointaway bpair30:bend02:pair30 --portraits call02 call07	0	complete	"{""count"":30760}"
+calfour01	5a27542	gpu	baseline	--steps 4 --modes fast --serial --defer --trim --calibrated --save --portraits call02,call07,call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --cool .18	0	complete	"{""eager"":0,""exact"":0,""fast"":711.832,""peak"":64847090688,""replay"":1928,""reserved"":81711333376,""samples"":240}"
+motion_bend2	5a27542	cpu	vectors	--jobs 5 --arms bplain:bend02:plain btrend24:bend02:trend24 btrend30:bend02:trend30 btrendneg:bend02:trendneg btrendaway:bend02:trendaway bjoint:bend02:joint bjointlow:bend02:jointlow bjointneg:bend02:jointneg bjointaway:bend02:jointaway bpair30:bend02:pair30 --portraits call02 call07	0	complete	{}
+events_bend2	5a27542	cpu	events	face_bend2	0	complete	"{""rows"":40}"
+behavior_bend2	5a27542	cpu	behavior	face_bend2	0	complete	"{""rows"":40}"
+face_report_bend2	5a27542	cpu	face_report	face_bend2 --blocks 24	0	complete	{}
+movement_bend2	5a27542	cpu	movement	motion_bend2	0	complete	"{""rows"":40}"
+rhythmbend	5a27542	cpu	rhythm	face_bend2/motion_bend2	0	complete	"{""rows"":60}"
+face_cal4	5a27542	cpu	landmarks	--mirror --processes 5 --arms cal4:calfour01:fast --portraits call02 call07 call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":15380}"
+motion_cal4	5a27542	cpu	vectors	--jobs 5 --arms cal4:calfour01:fast --portraits call02 call07 call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_cal4	08e1c9c	cpu	events	face_cal4	0	complete	"{""rows"":20}"
+behavior_cal4	08e1c9c	cpu	behavior	face_cal4	0	complete	"{""rows"":20}"
+face_report_cal4	08e1c9c	cpu	face_report	face_cal4 --blocks 24	0	complete	{}
+movement_cal4	08e1c9c	cpu	movement	motion_cal4	0	complete	"{""rows"":20}"
+synccal	08e1c9c	cpu	sync	whole4 rawfour01:fast calfour01:fast --jobs 3 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""rows"":288}"
+nativecal	08e1c9c	iqa	quality	native whole4 rawfour01:fast calfour01:fast --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""samples"":1152}"
+appearancecal	08e1c9c	cpu	quality	appearance whole4 rawfour01:fast calfour01:fast --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""samples"":4608}"
+mixwhole	5a27542	gpu	baseline	--modes native,whole --serial --save --cool .31 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""eager"":0,""exact"":192,""native"":909.653,""peak"":61953820160,""replay"":772,""reserved"":79928754176,""samples"":384,""whole"":437.995}"
+mixsplit	08e1c9c	gpu	baseline	--modes split,fast --defer --resident --preflight --save --cool .42 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""eager"":0,""exact"":192,""fast"":740.555,""peak"":57244960256,""replay"":1544,""reserved"":67318579200,""samples"":384,""split"":1712.458}"
+face_mixed	591cc4f	cpu	landmarks	--mirror --processes 5 --arms full4:mixwhole:whole split4:mixsplit:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":24608}"
+motion_mixed	591cc4f	cpu	vectors	--jobs 5 --arms full4:mixwhole:whole split4:mixsplit:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_mixed	591cc4f	cpu	events	face_mixed	0	complete	"{""rows"":32}"
+behavior_mixed	591cc4f	cpu	behavior	face_mixed	0	complete	"{""rows"":32}"
+face_report_mixed	591cc4f	cpu	face_report	face_mixed --blocks 24	0	complete	{}
+movement_mixed	591cc4f	cpu	movement	motion_mixed	0	complete	"{""rows"":32}"
+stress1	591cc4f	gpu	rescue	longraw4 --save --slices 1110:1125 1144:1156 1188:1205 --arms plain weak endpoint wrong --cool .30	0	complete	"{""samples"":176}"
+direct01	a673eff	cpu	endpoint	whole4 rawfour01:fast calfour01:fast split2 mixwhole:whole mixsplit:fast	0	complete	"{""rows"":12144}"
+review02	a673eff	cpu	comparison	call07/whole4/rawfour01:fast call07/split2/rawfour01:fast call07/gate01:plain/gate01:hold call07/whole02:whole/sound02:alternating call07/rawfour01:fast/calfour01:fast call07/bend01:plain/bend01:pair15 call07/bend01:plain/bend01:trend call07/context01:plain/context01:flow0 call07/rescue01:plain:104/rescue01:weak:104 call07/stress1:plain:1110/stress1:weak:1110	1	failed	{}
+review03	7391489	cpu	comparison	call07/whole4/rawfour01:fast call07/split2/rawfour01:fast call07/gate01:plain/gate01:hold call07/whole02:whole/sound02:alternating call07/rawfour01:fast/calfour01:fast call07/bend01:plain/bend01:pair15 call07/bend01:plain/bend01:trend call07/context01:plain/context01:flow0 call07/rescue01:plain:104/rescue01:weak:104 call07/stress1:plain:1110/stress1:weak:1110 call07/stress1:plain:1188/stress1:weak:1188	0	complete	{}
+stress2	a673eff	gpu	rescue	longtape --save --slices 1110:1125 1144:1156 1188:1205 --arms plain weak endpoint wrong --cool .30	0	complete	"{""samples"":176}"
+othertest	7391489	gpu	silence	REPO/runs/chertavatar-20261213/scratch/phase1-dec14/out/a14rate --arms plain weak endpoint fixed --save	0	complete	"{""samples"":240,""verified"":260}"
+cutguard	7391489	gpu	cut_guard	weak --cool 1.55	0	complete	"{""samples"":16}"
+bank03	7391489	gpu	baseline	--preflight --defer --host-cues warm --modes fast --blocks 10 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":801.557,""peak"":57595582976,""replay"":168,""reserved"":67230498816,""samples"":20}"
+trialcut	e57d52b	gpu	paced	--root REPO/runs --traces pulse --phases 8 21 --methods base7 flow0 --cut-ms 230 630	0	complete	"{""turns"":4}"
+nzdev	e57d52b	gpu	perturb	longraw4 --test --cool .26	0	complete	"{""rows"":2}"
+mix2	e57d52b	gpu	screen	--style --steps 2 --arms plain hold --cool .21 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""hold"":454.52,""peak"":55312479232,""plain"":454.239,""reserved"":65051557888,""samples"":384}"
+face_mixed2	cb53df8	cpu	landmarks	--mirror --processes 5 --arms two:mix2:plain twohold:mix2:hold --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":24608}"
+motion_mixed2	cb53df8	cpu	vectors	--jobs 5 --arms two:mix2:plain twohold:mix2:hold --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_mixed2	cb53df8	cpu	events	face_mixed2	0	complete	"{""rows"":32}"
+behavior_mixed2	cb53df8	cpu	behavior	face_mixed2	0	complete	"{""rows"":32}"
+face_report_mixed2	cb53df8	cpu	face_report	face_mixed2 --blocks 24	0	complete	{}
+movement_mixed2	cb53df8	cpu	movement	motion_mixed2	0	complete	"{""rows"":32}"
+mixgate4	cb53df8	gpu	screen	--verify mixsplit --arms plain hold shift --cool .24 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""hold"":741.432,""peak"":65112292864,""plain"":741.045,""reserved"":81983963136,""samples"":576,""shift"":741.397}"
+face_gatemix	3d9d6a1	cpu	landmarks	--mirror --processes 5 --arms gplain:mixgate4:plain ghold:mixgate4:hold gshift:mixgate4:shift --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":36912}"
+motion_gatemix	3d9d6a1	cpu	vectors	--jobs 5 --arms gplain:mixgate4:plain ghold:mixgate4:hold gshift:mixgate4:shift --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_gatemix	3d9d6a1	cpu	events	face_gatemix	0	complete	"{""rows"":48}"
+behavior_gatemix	3d9d6a1	cpu	behavior	face_gatemix	0	complete	"{""rows"":48}"
+face_report_gatemix	3d9d6a1	cpu	face_report	face_gatemix --blocks 24	0	complete	{}
+movement_gatemix	3d9d6a1	cpu	movement	motion_gatemix	0	complete	"{""rows"":48}"
+public01	2be5fb2	cpu	fixtures		0	complete	{}
+mixctx	3d9d6a1	gpu	screen	--kind context --verify mixsplit --arms plain fixed0 flow0 burst0 stall0 --cool .25 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""burst0"":743.076,""fixed0"":737.3,""flow0"":748.26,""peak"":64844645888,""plain"":736.893,""reserved"":81981865984,""samples"":960,""stall0"":739.596}"
+face_ctxmix	78f4e54	cpu	landmarks	--mirror --processes 5 --arms cplain:mixctx:plain cfixed:mixctx:fixed0 cflow:mixctx:flow0 cburst:mixctx:burst0 cstall:mixctx:stall0 --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":61520}"
+motion_ctxmix	78f4e54	cpu	vectors	--jobs 5 --arms cplain:mixctx:plain cfixed:mixctx:fixed0 cflow:mixctx:flow0 cburst:mixctx:burst0 cstall:mixctx:stall0 --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_ctxmix	8b4817b	cpu	events	face_ctxmix	0	complete	"{""rows"":80}"
+behavior_ctxmix	8b4817b	cpu	behavior	face_ctxmix	0	complete	"{""rows"":80}"
+face_report_ctxmix	8b4817b	cpu	face_report	face_ctxmix --blocks 24	0	complete	{}
+movement_ctxmix	8b4817b	cpu	movement	motion_ctxmix	0	complete	"{""rows"":80}"
+rhythmmix	8b4817b	cpu	rhythm	face_mixed/motion_mixed face_mixed2/motion_mixed2 face_gatemix/motion_gatemix face_ctxmix/motion_ctxmix	0	complete	"{""rows"":288}"
+sync02	78f4e54	cpu	sync	mixwhole:whole mixsplit:fast mixgate4:hold mixctx:fixed0 mixctx:flow0 mix2:plain --jobs 3 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""rows"":960}"
+words01	8b4817b	cpu	edges	face_mixed face_mixed2 face_gatemix face_ctxmix	0	complete	"{""rows"":2304}"
+timedev	78f4e54	gpu	screen	--kind timing --mixed --portraits call02,call07 --arms plain delay1 delay2 delay4 mask2 both1 both2 both4 --seed 907117 --cool .36	0	complete	"{""both1"":743.85,""both2"":744.963,""both4"":743.956,""delay1"":743.666,""delay2"":743.592,""delay4"":744.303,""mask2"":744.234,""peak"":64845874688,""plain"":743.628,""reserved"":81981865984,""samples"":384}"
+face_timedev	8b4817b	cpu	landmarks	--mirror --processes 5 --arms tref:timedev:plain t1:timedev:delay1 t2:timedev:delay2 t4:timedev:delay4 tmask:timedev:mask2 tb1:timedev:both1 tb2:timedev:both2 tb4:timedev:both4 --portraits call02 call07	0	complete	"{""count"":24608}"
+syncdev	8b4817b	cpu	sync	timedev:plain timedev:delay1 timedev:delay2 timedev:delay4 timedev:mask2 timedev:both1 timedev:both2 timedev:both4 --portraits call02,call07 --jobs 3	1	failed	{}
+wordsdev	8b4817b	cpu	edges	face_timedev	0	complete	"{""rows"":384}"
+native02	8b4817b	iqa	quality	native mixwhole:whole mixsplit:fast mixgate4:hold mixctx:fixed0 mixctx:flow0 mix2:plain --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""samples"":2304}"
+syncdev2	8b4817b	cpu	sync	timedev:plain timedev:delay1 timedev:delay2 timedev:delay4 timedev:mask2 timedev:both1 timedev:both2 timedev:both4 --portraits call02,call07 --jobs 2	0	complete	"{""rows"":320}"
+appearance02	8b4817b	cpu	quality	appearance mixwhole:whole mixsplit:fast mixgate4:hold mixctx:fixed0 mixctx:flow0 mix2:plain --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""samples"":9216}"
+motion_timedev	8b4817b	cpu	vectors	--jobs 5 --arms tref:timedev:plain t1:timedev:delay1 t2:timedev:delay2 t4:timedev:delay4 tmask:timedev:mask2 tb1:timedev:both1 tb2:timedev:both2 tb4:timedev:both4 --portraits call02 call07	0	complete	{}
+events_timedev	8b4817b	cpu	events	face_timedev	0	complete	"{""rows"":32}"
+behavior_timedev	8b4817b	cpu	behavior	face_timedev	0	complete	"{""rows"":32}"
+face_report_timedev	8b4817b	cpu	face_report	face_timedev --blocks 24	0	complete	{}
+movement_timedev	8b4817b	cpu	movement	motion_timedev	0	complete	"{""rows"":32}"
+longfixed	8b4817b	gpu	duration	--mode whole --portrait call07 --guard weak --cool .27	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518635520,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":440.067}"
+driftfixed	eeec73e	cpu	drift	longfixed	0	complete	{}
+longprotect	eeec73e	gpu	duration	--mode fast --portrait call07 --guard weak --cool .27	0	complete	"{""eager"":0,""fast"":745.229,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonal02	eeec73e	cpu	colors	longfixed longprotect	0	complete	{}
+sedemo	eeec73e	gpu	external	public01 split --pilot	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+lidcalc	eeec73e	gpu	eye_readout	rawfour01	0	complete	{}
+geomsedemo	eeec73e	cpu	external_read	sedemo geometry	0	complete	{}
+iqasedemo	eeec73e	iqa	external_read	sedemo iqa	0	complete	{}
+driftprotect	eeec73e	cpu	drift	longprotect	0	complete	{}
+liddev	eeec73e	gpu	eye_readout	timedev --method plain	0	complete	{}
+eyesdense	eeec73e	cpu	eye_fit	lidcalc liddev face_raw4:raw4 face_timedev:tref	0	complete	{}
+light01	eeec73e	gpu	photometry	longtape longraw4	0	complete	{}
+move02	eeec73e	cpu	posture	longfixed longprotect	0	complete	{}
+voice01	eeec73e	gpu	paced	--root REPO/runs --traces answer search math --phases 1 7 16 27 --methods base7 plan0 flow0 --keep-video --keep-sink	0	complete	"{""turns"":36}"
+heard02	352c3cd	cpu	local_av	voice01 --jobs 3	0	complete	"{""rows"":108}"
+cut01	352c3cd	gpu	paced	--root REPO/runs --traces answer pulse --phases 0 8 16 24 --methods base7 flow0 --cut-ms 120 385 622 863	0	complete	"{""turns"":16}"
+nzfirst	352c3cd	gpu	perturb	longraw4 --cool .3	0	complete	"{""rows"":70}"
+nzother	389a638	gpu	perturb	longtape --cool .28	0	complete	"{""rows"":70}"
+bank04	389a638	gpu	baseline	--preflight --defer --host-cues serial --modes fast --blocks 10 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":804.145,""peak"":57595582976,""replay"":168,""reserved"":67230498816,""samples"":20}"
+bank05	858c2dc	gpu	baseline	--preflight --defer --host-cues cold --modes fast --blocks 10 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":824.646,""peak"":55179654656,""replay"":168,""reserved"":57667485696,""samples"":20}"
+repair05	858c2dc	gpu	rewind	--preflight --defer --host-cues warm --cool .75	0	complete	"{""peak"":59457939968,""samples"":16}"
+warmrepeat	858c2dc	gpu	baseline	--preflight --defer --host-cues warm --modes fast --blocks 24 --seed 1135782 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":746.7,""peak"":57595582976,""replay"":392,""reserved"":67230498816,""samples"":48}"
+memrepeat	858c2dc	gpu	baseline	--preflight --defer --resident --modes fast --blocks 24 --seed 1135782 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":740.235,""peak"":55381374464,""replay"":392,""reserved"":65137541120,""samples"":48}"
+fullrepeat	858c2dc	gpu	baseline	--preflight --defer --modes fast --blocks 24 --seed 1135782 --portraits call02,call07 --cool .25	0	complete	"{""eager"":0,""exact"":0,""fast"":739.922,""peak"":64843367936,""replay"":392,""reserved"":83418415104,""samples"":48}"
+cuthost	858c2dc	gpu	cut_guard	weak --cool 1.55 --host-cues warm	0	complete	"{""samples"":16}"
+vpilot	858c2dc	gpu	screen	--kind visibility --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain visible partial sounds both old bothold --cool .36	0	complete	"{""both"":757.66,""bothold"":757.048,""old"":757.36,""partial"":757.332,""peak"":64845469184,""plain"":757.515,""reserved"":82277564416,""samples"":336,""sounds"":757.364,""visible"":757.008}"
+face_vprobe	858c2dc	cpu	landmarks	--mirror --processes 5 --arms vplain:vpilot:plain vvisible:vpilot:visible vpartial:vpilot:partial vsounds:vpilot:sounds vboth:vpilot:both vold:vpilot:old vbothold:vpilot:bothold --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_vprobe	858c2dc	cpu	vectors	--jobs 5 --arms vplain:vpilot:plain vvisible:vpilot:visible vpartial:vpilot:partial vsounds:vpilot:sounds vboth:vpilot:both vold:vpilot:old vbothold:vpilot:bothold --portraits call02 call07	0	complete	{}
+events_vprobe	858c2dc	cpu	events	face_vprobe	0	complete	"{""rows"":28}"
+behavior_vprobe	858c2dc	cpu	behavior	face_vprobe	0	complete	"{""rows"":28}"
+face_report_vprobe	858c2dc	cpu	face_report	face_vprobe --blocks 24	0	complete	{}
+movement_vprobe	858c2dc	cpu	movement	motion_vprobe	0	complete	"{""rows"":28}"
+rhythmvis	858c2dc	cpu	rhythm	face_vprobe/motion_vprobe	0	complete	"{""rows"":42}"
+bendmix	858c2dc	gpu	readout	--verify mixsplit --arms pair15 trend blend neg15 away15 driftneg driftaway blendneg blendaway --cool .4 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""exact"":192,""peak"":64842598912,""reserved"":81981865984,""samples"":1920}"
+direct02	75f42f0	cpu	endpoint	bendmix:pair15 bendmix:trend bendmix:blend mix2:plain --jobs 3	0	complete	"{""rows"":8096}"
+singlepair15	75f42f0	gpu	baseline	--modes fast --motion pair15 --preflight --defer --resident --cool .28 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""eager"":0,""exact"":0,""fast"":749.671,""peak"":55381834240,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+face_motionmix	75f42f0	cpu	landmarks	--mirror --processes 5 --arms mplain:bendmix:plain mpair15:bendmix:pair15 mtrend:bendmix:trend mblend:bendmix:blend mneg15:bendmix:neg15 maway15:bendmix:away15 mdriftneg:bendmix:driftneg mdriftaway:bendmix:driftaway mblendneg:bendmix:blendneg mblendaway:bendmix:blendaway --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":123040}"
+mixteacher2	75f42f0	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --modes whole	0	complete	"{""eager"":0,""exact"":0,""peak"":53726802432,""replay"":386,""reserved"":64005079040,""samples"":192,""whole"":296.694}"
+motion_motionmix	75f42f0	cpu	vectors	--jobs 5 --arms mplain:bendmix:plain mpair15:bendmix:pair15 mtrend:bendmix:trend mblend:bendmix:blend mneg15:bendmix:neg15 maway15:bendmix:away15 mdriftneg:bendmix:driftneg mdriftaway:bendmix:driftaway mblendneg:bendmix:blendneg mblendaway:bendmix:blendaway --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_motionmix	444b8dd	cpu	events	face_motionmix	0	complete	"{""rows"":160}"
+behavior_motionmix	444b8dd	cpu	behavior	face_motionmix	0	complete	"{""rows"":160}"
+face_report_motionmix	444b8dd	cpu	face_report	face_motionmix --blocks 24	0	complete	{}
+movement_motionmix	444b8dd	cpu	movement	motion_motionmix	0	complete	"{""rows"":160}"
+rhythmextra	444b8dd	cpu	rhythm	face_motionmix/motion_motionmix	0	complete	"{""rows"":240}"
+mixraw2	444b8dd	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --modes fast --defer	0	complete	"{""eager"":0,""exact"":0,""fast"":488.837,""peak"":55171781120,""replay"":772,""reserved"":65030586368,""samples"":192}"
+mixbare2	bc2fd17	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --bare --modes fast --defer	1	failed	{}
+mixbase2	bc2fd17	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --bare --modes whole	1	failed	{}
+mixcal4	bc2fd17	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 4 --trim --calibrated --modes fast --defer	0	complete	"{""eager"":0,""exact"":0,""fast"":703.893,""peak"":64847090688,""replay"":1544,""reserved"":81711333376,""samples"":192}"
+mixcue	c680c18	gpu	screen	--kind cadence --verify mixsplit --arms plain brief timed grouped oracle --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .21	0	complete	"{""brief"":737.583,""grouped"":737.506,""oracle"":737.008,""peak"":64844645888,""plain"":737.407,""reserved"":81981865984,""samples"":960,""timed"":737.426}"
+mixbare2b	c680c18	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --bare --modes fast --defer	0	complete	"{""eager"":0,""exact"":0,""fast"":490.688,""peak"":55167652864,""replay"":772,""reserved"":65259175936,""samples"":192}"
+face_cuemix	c680c18	cpu	landmarks	--mirror --processes 5 --arms uplain:mixcue:plain ubrief:mixcue:brief utimed:mixcue:timed ugrouped:mixcue:grouped uoracle:mixcue:oracle --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":61520}"
+motion_cuemix	c680c18	cpu	vectors	--jobs 5 --arms uplain:mixcue:plain ubrief:mixcue:brief utimed:mixcue:timed ugrouped:mixcue:grouped uoracle:mixcue:oracle --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_cuemix	c680c18	cpu	events	face_cuemix	0	complete	"{""rows"":80}"
+behavior_cuemix	c680c18	cpu	behavior	face_cuemix	0	complete	"{""rows"":80}"
+face_report_cuemix	c680c18	cpu	face_report	face_cuemix --blocks 24	0	complete	{}
+movement_cuemix	c680c18	cpu	movement	motion_cuemix	0	complete	"{""rows"":80}"
+mixbase2b	c680c18	gpu	baseline	--serial --save --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .28 --steps 2 --bare --modes whole	0	complete	"{""eager"":0,""exact"":0,""peak"":53722674176,""replay"":386,""reserved"":63921192960,""samples"":192,""whole"":293.951}"
+face_matrix	c680c18	cpu	landmarks	--mirror --processes 5 --arms adaptwhole:mixteacher2:whole adaptsplit:mixraw2:fast baresplit:mixbare2b:fast barewhole:mixbase2b:whole stylefour:mixcal4:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":61520}"
+motion_matrix	c680c18	cpu	vectors	--jobs 5 --arms adaptwhole:mixteacher2:whole adaptsplit:mixraw2:fast baresplit:mixbare2b:fast barewhole:mixbase2b:whole stylefour:mixcal4:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_matrix	c680c18	cpu	events	face_matrix	0	complete	"{""rows"":80}"
+behavior_matrix	c680c18	cpu	behavior	face_matrix	0	complete	"{""rows"":80}"
+face_report_matrix	c680c18	cpu	face_report	face_matrix --blocks 24	0	complete	{}
+movement_matrix	c680c18	cpu	movement	motion_matrix	0	complete	"{""rows"":80}"
+mixthree	c680c18	gpu	screen	--kind context --verify mixsplit --arms plain fixed3 flow3 once3 --cool .25 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""fixed3"":737.097,""flow3"":746.606,""once3"":741.492,""peak"":64844236288,""plain"":736.937,""reserved"":81983963136,""samples"":768}"
+face_triple	c680c18	cpu	landmarks	--mirror --processes 5 --arms rplain:mixthree:plain rfixed:mixthree:fixed3 rflow:mixthree:flow3 ronce:mixthree:once3 --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":49216}"
+motion_triple	c680c18	cpu	vectors	--jobs 5 --arms rplain:mixthree:plain rfixed:mixthree:fixed3 rflow:mixthree:flow3 ronce:mixthree:once3 --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_triple	c680c18	cpu	events	face_triple	0	complete	"{""rows"":64}"
+behavior_triple	c680c18	cpu	behavior	face_triple	0	complete	"{""rows"":64}"
+face_report_triple	c680c18	cpu	face_report	face_triple --blocks 24	0	complete	{}
+movement_triple	c680c18	cpu	movement	motion_triple	0	complete	"{""rows"":64}"
+wordsthree	c680c18	cpu	edges	face_triple	0	complete	"{""rows"":768}"
+slow01	c680c18	gpu	readout	--verify rawfour01 --arms anchor20 anchor40 anchorneg anchoraway swing20 swing40 swingneg swingaway --cool .4 --blocks 24 --portraits call02,call07	0	complete	"{""exact"":48,""peak"":64842697216,""reserved"":81981865984,""samples"":432}"
+face_sway	c680c18	cpu	landmarks	--mirror --processes 5 --arms rplain:slow01:plain ranchor20:slow01:anchor20 ranchor40:slow01:anchor40 ranchorneg:slow01:anchorneg ranchoraway:slow01:anchoraway rswing20:slow01:swing20 rswing40:slow01:swing40 rswingneg:slow01:swingneg rswingaway:slow01:swingaway --portraits call02 call07	0	complete	"{""count"":27684}"
+lidtrain2	c680c18	gpu	eye_readout	rawfour01	0	complete	{}
+motion_sway	c680c18	cpu	vectors	--jobs 5 --arms rplain:slow01:plain ranchor20:slow01:anchor20 ranchor40:slow01:anchor40 ranchorneg:slow01:anchorneg ranchoraway:slow01:anchoraway rswing20:slow01:swing20 rswing40:slow01:swing40 rswingneg:slow01:swingneg rswingaway:slow01:swingaway --portraits call02 call07	0	complete	{}
+events_sway	c680c18	cpu	events	face_sway	0	complete	"{""rows"":36}"
+behavior_sway	c680c18	cpu	behavior	face_sway	0	complete	"{""rows"":36}"
+face_report_sway	c680c18	cpu	face_report	face_sway --blocks 24	0	complete	{}
+movement_sway	c680c18	cpu	movement	motion_sway	0	complete	"{""rows"":36}"
+rhythmsway	c680c18	cpu	rhythm	face_sway/motion_sway	0	complete	"{""rows"":54}"
+lidtest2	c680c18	gpu	eye_readout	timedev --method plain	0	complete	{}
+eyesdense2	c680c18	cpu	eye_fit	lidtrain2 lidtest2 face_raw4:raw4 face_timedev:tref	0	complete	{}
+proj01	c680c18	gpu	rescue	longraw4 --arms plain weak luma tint luma_if tint_if turned --save --cool .31	0	complete	"{""samples"":203}"
+proj02	c680c18	gpu	rescue	longtape --arms plain weak luma tint luma_if tint_if turned --save --cool .31	0	complete	"{""samples"":203}"
+axis01	c680c18	gpu	perturb	longraw4 --cool .3 --decompose	0	complete	"{""rows"":58}"
+axis02	c680c18	gpu	perturb	longtape --cool .28 --decompose	0	complete	"{""rows"":58}"
+vsoft	c680c18	gpu	screen	--kind visibility --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain gentle quarter mid ahalf displaced strongold --cool .36	0	complete	"{""ahalf"":758.34,""displaced"":758.292,""gentle"":758.215,""mid"":758.578,""peak"":64845472256,""plain"":757.86,""quarter"":758.547,""reserved"":82277564416,""samples"":336,""strongold"":757.491}"
+face_soft	819939b	cpu	landmarks	--mirror --processes 5 --arms splain:vsoft:plain sgentle:vsoft:gentle squarter:vsoft:quarter smid:vsoft:mid sahalf:vsoft:ahalf sdisplaced:vsoft:displaced sstrongold:vsoft:strongold --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_soft	819939b	cpu	vectors	--jobs 5 --arms splain:vsoft:plain sgentle:vsoft:gentle squarter:vsoft:quarter smid:vsoft:mid sahalf:vsoft:ahalf sdisplaced:vsoft:displaced sstrongold:vsoft:strongold --portraits call02 call07	0	complete	{}
+events_soft	819939b	cpu	events	face_soft	0	complete	"{""rows"":28}"
+behavior_soft	819939b	cpu	behavior	face_soft	0	complete	"{""rows"":28}"
+face_report_soft	819939b	cpu	face_report	face_soft --blocks 24	0	complete	{}
+movement_soft	819939b	cpu	movement	motion_soft	0	complete	"{""rows"":28}"
+rhythmsoft	819939b	cpu	rhythm	face_soft/motion_soft	0	complete	"{""rows"":42}"
+visor	819939b	gpu	screen	--kind cadence --mixed --portraits call02,call07 --arms plain oracle known complete echo reflect room --seed 907117 --cool .36	0	complete	"{""complete"":738.184,""echo"":738.917,""known"":738.262,""oracle"":738.241,""peak"":64845465088,""plain"":738.73,""reflect"":739.54,""reserved"":81983963136,""room"":738.972,""samples"":336}"
+face_visor	819939b	cpu	landmarks	--mirror --processes 5 --arms zplain:visor:plain zoracle:visor:oracle zknown:visor:known zcomplete:visor:complete zecho:visor:echo zreflect:visor:reflect zroom:visor:room --portraits call02 call07	0	complete	"{""count"":21532}"
+motion_visor	819939b	cpu	vectors	--jobs 5 --arms zplain:visor:plain zoracle:visor:oracle zknown:visor:known zcomplete:visor:complete zecho:visor:echo zreflect:visor:reflect zroom:visor:room --portraits call02 call07	0	complete	{}
+events_visor	819939b	cpu	events	face_visor	0	complete	"{""rows"":28}"
+behavior_visor	819939b	cpu	behavior	face_visor	0	complete	"{""rows"":28}"
+face_report_visor	819939b	cpu	face_report	face_visor --blocks 24	0	complete	{}
+movement_visor	819939b	cpu	movement	motion_visor	0	complete	"{""rows"":28}"
+rhythmz	819939b	cpu	rhythm	face_visor/motion_visor	0	complete	"{""rows"":42}"
+mixvisor	819939b	gpu	screen	--kind cadence --verify mixsplit --arms plain known complete --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .21	0	complete	"{""complete"":740.607,""known"":740.649,""peak"":64843826688,""plain"":740.391,""reserved"":81981865984,""samples"":576}"
+face_mixvisor	819939b	cpu	landmarks	--mirror --processes 5 --arms dplain:mixvisor:plain dknown:mixvisor:known dcomplete:mixvisor:complete --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":36912}"
+motion_mixvisor	819939b	cpu	vectors	--jobs 5 --arms dplain:mixvisor:plain dknown:mixvisor:known dcomplete:mixvisor:complete --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_mixvisor	819939b	cpu	events	face_mixvisor	0	complete	"{""rows"":48}"
+behavior_mixvisor	819939b	cpu	behavior	face_mixvisor	0	complete	"{""rows"":48}"
+face_report_mixvisor	819939b	cpu	face_report	face_mixvisor --blocks 24	0	complete	{}
+movement_mixvisor	819939b	cpu	movement	motion_mixvisor	0	complete	"{""rows"":48}"
+rhythmjoint	819939b	cpu	rhythm	face_mixed/motion_mixed face_cuemix/motion_cuemix face_mixvisor/motion_mixvisor	0	complete	"{""rows"":240}"
+voiceslot	819939b	gpu	paced	--root REPO/runs --traces answer search math --phases 2 6 10 14 18 22 26 30 --methods base7 plan7 slot7 --keep-video --keep-sink	0	complete	"{""turns"":72}"
+heard03	60f2c5a	cpu	local_av	voiceslot --jobs 4	0	complete	"{""rows"":216}"
+cutvis	60f2c5a	gpu	paced	--root REPO/runs --traces answer pulse --phases 0 8 16 24 --methods base7 flow0 --cut-ms 120 385 622 863 --keep-video --keep-sink	0	complete	"{""turns"":16}"
+cuteyes	60f2c5a	cpu	cut_view	cutvis	0	complete	{}
+testgrid	60f2c5a	gpu	raster	768x512 --modes native,whole --serial --portraits call02,call07 --blocks 12 --cool .60 --seed 20261217	1	oom	{}
+vendor01	60f2c5a	gpu	upstream	REPO/vendor/avatarforever --frames 145	1	failed	{}
+raster512	60f2c5a	gpu	raster	512x384 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .5 --seed 20261217	0	complete	"{""eager"":0,""exact"":0,""fast"":709.791,""peak"":64843367936,""replay"":200,""reserved"":81711333376,""samples"":24}"
+raster640	4807e7e	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .58 --seed 20261217	1	oom	{}
+vendor04	4807e7e	gpu	upstream	REPO/vendor/avatarforever --frames 145	0	complete	{}
+grid640	4807e7e	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .58 --seed 20261217 --drop cue_cache normalized_text swap_cues	0	complete	"{""eager"":0,""exact"":0,""fast"":1093.501,""peak"":56203136000,""replay"":200,""reserved"":57646514176,""samples"":24}"
+grid768	4807e7e	gpu	raster	768x576 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .68 --seed 20261217 --drop cue_cache normalized_text swap_cues	1	thermal	{}
+gridlight	4807e7e	gpu	raster	768x512 --modes native,whole --serial --portraits call02,call07 --blocks 12 --cool .60 --seed 20261217 --drop cue_cache normalized_text swap_cues	0	complete	"{""eager"":0,""exact"":24,""native"":1549.978,""peak"":55099877888,""replay"":100,""reserved"":58091110400,""samples"":48,""whole"":886.673}"
+stillwhole	4807e7e	gpu	baseline	--modes native,whole --serial --cool .31 --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""eager"":0,""exact"":192,""native"":905.591,""peak"":61953820160,""replay"":772,""reserved"":79928754176,""samples"":384,""whole"":436.443}"
+still512	2a1a692	gpu	continuous	512x384 native	0	complete	"{""peak"":43296379392,""reserved"":43815796736}"
+fast512	2a1a692	gpu	continuous	512x384 whole --serial --compare still512	1	thermal	{}
+step512	2a1a692	gpu	continuous	512x384 fast --serial	1	thermal	{}
+fullnative	202e1a5	gpu	continuous	768x512 native	1	thermal	{}
+fullmem	202e1a5	gpu	continuous	768x512 whole --serial --compare fullnative --lowmem	1	thermal	{}
+fullsplitmem	202e1a5	gpu	continuous	768x512 fast --serial --lowmem	1	thermal	{}
+vendor02	202e1a5	gpu	upstream	REPO/vendor/avatarforever	1	thermal	{}
+vendor03	202e1a5	gpu	upstream	REPO/vendor/avatarforever --fast --cache	1	thermal	{}
+filmlook	202e1a5	iqa	film	visuals still512 fast512 step512 fullnative fullmem fullsplitmem vendor02 vendor03	0	complete	"{""rows"":64}"
+filmsync	202e1a5	cpu	film	sync still512 fast512 step512 fullnative fullmem fullsplitmem vendor02 vendor03	0	complete	"{""rows"":192}"
+longtwo	202e1a5	gpu	duration	--mode fast --steps 2 --style --portrait call07 --cool .25	0	complete	"{""eager"":0,""fast"":458.608,""frozen"":0,""peak"":52357860352,""replay"":5632,""reserved"":62885199872,""samples"":1407,""ticks"":45024}"
+drifttwo	2460e9c	cpu	drift	longtwo	0	complete	{}
+longcal4	2460e9c	gpu	duration	--mode fast --style --portrait call07 --cool .27	0	complete	"{""eager"":0,""fast"":710.932,""frozen"":0,""peak"":62030823424,""replay"":11264,""reserved"":78779514880,""samples"":1407,""ticks"":45024}"
+tonal03	2460e9c	cpu	colors	longtwo longcal4	0	complete	{}
+mem640	2460e9c	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .94 --seed 20261217 --resident --preflight	0	complete	"{""eager"":0,""exact"":0,""fast"":1078.877,""peak"":61236694016,""replay"":200,""reserved"":70168608768,""samples"":24}"
+grid768b	2460e9c	gpu	raster	768x576 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.38 --seed 20261217 --drop cue_cache normalized_text swap_cues	1	thermal	{}
+grid512	2460e9c	gpu	raster	512x384 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .5 --seed 20261217 --drop cue_cache normalized_text swap_cues	0	complete	"{""eager"":0,""exact"":0,""fast"":777.246,""peak"":50347816448,""replay"":200,""reserved"":51134857216,""samples"":24}"
+driftcal4	2460e9c	cpu	drift	longcal4	0	complete	{}
+move03	2460e9c	cpu	posture	longtwo longcal4	0	complete	{}
+expand01	2460e9c	gpu	screen	--kind cadence --verify mixsplit --arms plain expand paired --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --cool .21	0	complete	"{""expand"":745.294,""paired"":745.553,""peak"":64843826688,""plain"":739.951,""reserved"":81981865984,""samples"":576}"
+face_extra	4871de4	cpu	landmarks	--mirror --processes 5 --arms eplain:expand01:plain eexpand:expand01:expand epaired:expand01:paired --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":36912}"
+motion_extra	4871de4	cpu	vectors	--jobs 5 --arms eplain:expand01:plain eexpand:expand01:expand epaired:expand01:paired --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+events_extra	4871de4	cpu	events	face_extra	0	complete	"{""rows"":48}"
+behavior_extra	4871de4	cpu	behavior	face_extra	0	complete	"{""rows"":48}"
+face_report_extra	4871de4	cpu	face_report	face_extra --blocks 24	0	complete	{}
+movement_extra	4871de4	cpu	movement	motion_extra	0	complete	"{""rows"":48}"
+leadstock	4871de4	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment stock	0	complete	{}
+leadzero	4871de4	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment zero	1	thermal	{}
+leadseven	4871de4	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment seven	1	thermal	{}
+leadfive	4871de4	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment five	1	thermal	{}
+anchors	4871de4	cpu	film	sync leadstock leadzero leadseven leadfive	0	complete	"{""rows"":96}"
+anchorv	4871de4	iqa	film	visuals leadstock leadzero leadseven leadfive	0	complete	"{""rows"":32}"
+start1	4871de4	gpu	rescue	longraw4 --arms plain weak pulse keep4 keep8 keep16 --cool .33	0	complete	"{""samples"":174}"
+start2	4871de4	gpu	rescue	longtape --arms plain weak pulse keep4 keep8 keep16 --cool .31	0	complete	"{""samples"":174}"
+longc07	4871de4	gpu	duration	--mode fast --portrait call07 --seed 961220 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":741.898,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftc07	4871de4	cpu	drift	longc07	0	complete	{}
+longx07	4871de4	gpu	duration	--mode fast --portrait call07 --seed 961220 --cool .27 --guard weak --record-rng	0	complete	"{""eager"":0,""fast"":745.665,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv07	4871de4	cpu	colors	longc07 longx07	0	complete	{}
+driftx07	4871de4	cpu	drift	longx07	0	complete	{}
+movev07	4871de4	cpu	posture	longc07 longx07	0	complete	{}
+light_preview	b1b88e4	cpu	inspect_light	longraw4:longprotect longwhole:longfixed longc07:longx07	0	complete	{}
+longx02	4871de4	gpu	duration	--mode fast --portrait call02 --seed 127135 --cool .27 --guard weak --record-rng	0	complete	"{""eager"":0,""fast"":745.421,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftx02	b1b88e4	cpu	drift	longx02	0	complete	{}
+longc02	b1b88e4	gpu	duration	--mode fast --portrait call02 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":744.639,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv02	b1b88e4	cpu	colors	longc02 longx02	0	complete	{}
+driftc02	b1b88e4	cpu	drift	longc02	0	complete	{}
+movev02	b1b88e4	cpu	posture	longc02 longx02	0	complete	{}
+longc01	b1b88e4	gpu	duration	--mode fast --portrait call01 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":745.817,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftc01	b1b88e4	cpu	drift	longc01	0	complete	{}
+longx01	b1b88e4	gpu	duration	--mode fast --portrait call01 --seed 127135 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":1101.827,""frozen"":0,""peak"":62445587968,""replay"":11264,""reserved"":82441142272,""samples"":1407,""ticks"":45024}"
+allocbase	5074a4c	gpu	duration	--mode fast --portrait call01 --seed 127135 --cool .27 --record-rng --seconds 32	0	complete	"{""eager"":0,""fast"":1101.131,""frozen"":0,""peak"":62445191680,""replay"":208,""reserved"":82439045120,""samples"":25,""ticks"":800}"
+allocopen	5074a4c	gpu	duration	--mode fast --portrait call01 --seed 127135 --cool .27 --record-rng --seconds 32	0	complete	"{""eager"":0,""fast"":746.172,""frozen"":0,""peak"":62408693248,""replay"":208,""reserved"":79175876608,""samples"":25,""ticks"":800}"
+longx01r	5074a4c	gpu	duration	--mode fast --portrait call01 --seed 127135 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":742.242,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv01	93b93dd	cpu	colors	longc01 longx01r	0	complete	{}
+driftx01r	93b93dd	cpu	drift	longx01r	0	complete	{}
+movev01	93b93dd	cpu	posture	longc01 longx01r	0	complete	{}
+longx03	93b93dd	gpu	duration	--mode fast --portrait call03 --seed 961221 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":744.75,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftx03	8e06ae3	cpu	drift	longx03	0	complete	{}
+longc03	8e06ae3	gpu	duration	--mode fast --portrait call03 --seed 961221 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":743.785,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv03	8e06ae3	cpu	colors	longc03 longx03	0	complete	{}
+movev03	8e06ae3	cpu	posture	longc03 longx03	0	complete	{}
+driftc03	8e06ae3	cpu	drift	longc03	0	complete	{}
+light_second	8e06ae3	cpu	inspect_light	longraw4:longprotect longwhole:longfixed longc07:longx07 longc02:longx02 longc01:longx01r longc03:longx03	0	complete	{}
+longc04	8e06ae3	gpu	duration	--mode fast --portrait call04 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":744.281,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftc04	8e06ae3	cpu	drift	longc04	0	complete	{}
+longx04	8e06ae3	gpu	duration	--mode fast --portrait call04 --seed 127135 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":744.314,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv04	8e06ae3	cpu	colors	longc04 longx04	0	complete	{}
+driftx04	8e06ae3	cpu	drift	longx04	0	complete	{}
+movev04	8e06ae3	cpu	posture	longc04 longx04	0	complete	{}
+longx05	8e06ae3	gpu	duration	--mode fast --portrait call05 --seed 961222 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":745.229,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftx05	a91d2d9	cpu	drift	longx05	0	complete	{}
+longc05	a91d2d9	gpu	duration	--mode fast --portrait call05 --seed 961222 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":744.697,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv05	a91d2d9	cpu	colors	longc05 longx05	0	complete	{}
+movev05	a91d2d9	cpu	posture	longc05 longx05	0	complete	{}
+driftc05	a91d2d9	cpu	drift	longc05	0	complete	{}
+longc06	a91d2d9	gpu	duration	--mode fast --portrait call06 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":744.957,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftc06	a91d2d9	cpu	drift	longc06	0	complete	{}
+longx06	a91d2d9	gpu	duration	--mode fast --portrait call06 --seed 127135 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":745.444,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv06	a91d2d9	cpu	colors	longc06 longx06	0	complete	{}
+driftx06	a91d2d9	cpu	drift	longx06	0	complete	{}
+movev06	a91d2d9	cpu	posture	longc06 longx06	0	complete	{}
+longx08	a91d2d9	gpu	duration	--mode fast --portrait call08 --seed 961223 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":745.264,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftx08	43d4751	cpu	drift	longx08	0	complete	{}
+longc08	43d4751	gpu	duration	--mode fast --portrait call08 --seed 961223 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":744.45,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv08	43d4751	cpu	colors	longc08 longx08	0	complete	{}
+movev08	43d4751	cpu	posture	longc08 longx08	0	complete	{}
+driftc08	43d4751	cpu	drift	longc08	0	complete	{}
+sampler08	0e8e91f	cpu	inspect_light	--clips longc08:longx08	0	complete	{}
+longc09	43d4751	gpu	duration	--mode fast --portrait call09 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":746.0,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftc09	0e8e91f	cpu	drift	longc09	0	complete	{}
+longx09	0e8e91f	gpu	duration	--mode fast --portrait call09 --seed 127135 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":746.344,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv09	0e8e91f	cpu	colors	longc09 longx09	0	complete	{}
+driftx09	0e8e91f	cpu	drift	longx09	0	complete	{}
+movev09	0e8e91f	cpu	posture	longc09 longx09	0	complete	{}
+longx10	0e8e91f	gpu	duration	--mode fast --portrait call10 --seed 961224 --cool .27 --record-rng --guard weak	0	complete	"{""eager"":0,""fast"":746.822,""frozen"":0,""peak"":62409089536,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+driftx10	0e8e91f	cpu	drift	longx10	0	complete	{}
+longc10	0e8e91f	gpu	duration	--mode fast --portrait call10 --seed 961224 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":745.654,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+tonalv10	0e8e91f	cpu	colors	longc10 longx10	0	complete	{}
+driftc10	0e8e91f	cpu	drift	longc10	0	complete	{}
+movev10	0e8e91f	cpu	posture	longc10 longx10	0	complete	{}
+light_gallery	0e8e91f	cpu	inspect_light	--clips longraw4:longprotect longwhole:longfixed longc07:longx07 longc02:longx02 longc01:longx01r longc03:longx03 longc04:longx04 longc05:longx05 longc06:longx06 longc08:longx08 longc09:longx09 longc10:longx10	0	complete	{}
+mirror10	0e8e91f	cpu	mirror_long	longc07 longx07 longc02 longx02 longc01 longx01r longc03 longx03 longc04 longx04 longc05 longx05 longc06 longx06 longc08 longx08 longc09 longx09 longc10 longx10	0	complete	{}
+sewhole	0e8e91f	gpu	external	public01 whole --cool .30	0	complete	"{""peak"":61952591360,""reserved"":80253812736}"
+geomsewhole	191cc18	cpu	external_read	sewhole geometry	0	complete	{}
+bodysewhole	191cc18	cpu	external_body	sewhole	0	complete	{}
+iqasewhole	191cc18	iqa	external_read	sewhole iqa	0	complete	{}
+stills1	cd81bbf	cpu	public_frames	sewhole	0	complete	{}
+shotsewhole	2ecadd7	cpu	framing	sewhole	0	complete	"{""rows"":40}"
+sesplit	191cc18	gpu	external	public01 split --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomsesplit	2ecadd7	cpu	external_read	sesplit geometry	0	complete	{}
+shotsesplit	2ecadd7	cpu	framing	sesplit	0	complete	"{""rows"":40}"
+bodysesplit	2ecadd7	cpu	external_body	sesplit	0	complete	{}
+iqasesplit	2ecadd7	iqa	external_read	sesplit iqa	0	complete	{}
+quietsewhole	08e0f3c	cpu	quiet_control	sewhole	0	complete	"{""rows"":160}"
+quietsesplit	08e0f3c	cpu	quiet_control	sesplit	0	complete	"{""rows"":160}"
+sefew	2ecadd7	gpu	external	public01 few --cool .30	0	complete	"{""peak"":55170961920,""reserved"":65796046848}"
+geomsefew	08e0f3c	cpu	external_read	sefew geometry	0	complete	{}
+quietsefew	08e0f3c	cpu	quiet_control	sefew	0	complete	"{""rows"":160}"
+shotsefew	08e0f3c	cpu	framing	sefew	0	complete	"{""rows"":40}"
+bodysefew	08e0f3c	cpu	external_body	sefew	0	complete	{}
+iqasefew	08e0f3c	iqa	external_read	sefew iqa	0	complete	{}
+seguard	08e0f3c	gpu	external	public01 guard --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomseguard	08e0f3c	cpu	external_read	seguard geometry	0	complete	{}
+quietseguard	08e0f3c	cpu	quiet_control	seguard	0	complete	"{""rows"":160}"
+shotseguard	08e0f3c	cpu	framing	seguard	0	complete	"{""rows"":40}"
+seaudit	08e0f3c	gpu	draw_audit	longc07:longx07 longc02:longx02 longc01:longx01r longc03:longx03 longc04:longx04 longc05:longx05 longc06:longx06 longc08:longx08 longc09:longx09 longc10:longx10	0	complete	{}
+bodyseguard	08e0f3c	cpu	external_body	seguard	0	complete	{}
+lightstress1	ef05d70	gpu	rescue	longraw4 --save --slices 1110:1125 1144:1156 1188:1205 --arms plain weak luma_if turned keep8 --cool .33	0	complete	"{""samples"":220}"
+iqaseguard	08e0f3c	iqa	external_read	seguard iqa	0	complete	{}
+stills4	ef05d70	cpu	public_frames	sewhole sesplit sefew seguard	0	complete	{}
+lightstress2	ef05d70	gpu	rescue	longtape --save --slices 1110:1125 1144:1156 1188:1205 --arms plain weak luma_if turned keep8 --cool .33	0	complete	"{""samples"":220}"
+publiccolors	5772051	cpu	public_color	sesplit seguard sewhole sefew	0	complete	"{""rows"":80}"
+audiopilot	5772051	gpu	unheard	pilot	0	complete	"{""peak"":73529332224,""samples"":11}"
+scorepilot	5772051	cpu	unheard_read	audiopilot	0	complete	"{""rows"":704}"
+publicregions	de7c883	cpu	public_region	sesplit seguard sewhole sefew	0	complete	{}
+init1	5772051	gpu	rescue	longraw4 --arms plain weak center50 center100 stripe50 stripe100 --cool .32	0	complete	"{""samples"":174}"
+init2	de7c883	gpu	rescue	longtape --arms plain weak center50 center100 stripe50 stripe100 --cool .32	0	complete	"{""samples"":174}"
+ramcontrol	375e1e8	cpu	public_frames	sewhole sesplit seguard	0	complete	{}
+pulse01	de7c883	gpu	screen	--kind impulse --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain prior25 prior50 priorneg prioraway within25 within50 withinneg withinaway --cool .36	0	complete	"{""peak"":64846286336,""plain"":738.904,""prior25"":739.97,""prior50"":739.691,""prioraway"":739.6,""priorneg"":739.603,""reserved"":81981865984,""samples"":432,""within25"":740.013,""within50"":738.71,""withinaway"":739.657,""withinneg"":739.477}"
+face_pulse	375e1e8	cpu	landmarks	--mirror --processes 5 --arms pplain:pulse01:plain pprior25:pulse01:prior25 pprior50:pulse01:prior50 ppriorneg:pulse01:priorneg pprioraway:pulse01:prioraway pwithin25:pulse01:within25 pwithin50:pulse01:within50 pwithinneg:pulse01:withinneg pwithinaway:pulse01:withinaway --portraits call02 call07	0	complete	"{""count"":27684}"
+events_pulse	375e1e8	cpu	events	face_pulse	0	complete	"{""rows"":36}"
+behavior_pulse	375e1e8	cpu	behavior	face_pulse	0	complete	"{""rows"":36}"
+face_report_pulse	375e1e8	cpu	face_report	face_pulse --blocks 24	0	complete	{}
+rest01	375e1e8	gpu	screen	--kind rest --verify rawfour01 --arms plain rest25 rest50 rest75 restearly restlate reverse displace --cool .36	1	failed	{}
+motion_pulse	375e1e8	cpu	vectors	--jobs 5 --arms pplain:pulse01:plain pprior25:pulse01:prior25 pprior50:pulse01:prior50 ppriorneg:pulse01:priorneg pprioraway:pulse01:prioraway pwithin25:pulse01:within25 pwithin50:pulse01:within50 pwithinneg:pulse01:withinneg pwithinaway:pulse01:withinaway --portraits call02 call07	0	complete	{}
+movement_pulse	7286088	cpu	movement	motion_pulse	0	complete	"{""rows"":36}"
+rhythmpulse	7286088	cpu	rhythm	face_pulse/motion_pulse	0	complete	"{""rows"":54}"
+rest02	d80cacd	gpu	screen	--kind rest --verify rawfour01 --arms plain rest25 rest50 rest75 restearly restlate reverse displace --cool .36	0	complete	"{""displace"":740.331,""peak"":65114339328,""plain"":739.884,""reserved"":81981865984,""rest25"":739.797,""rest50"":740.552,""rest75"":740.38,""restearly"":740.439,""restlate"":740.092,""reverse"":740.346,""samples"":384}"
+face_rest	1d2e57c	cpu	landmarks	--mirror --processes 5 --arms qplain:rest02:plain qrest25:rest02:rest25 qrest50:rest02:rest50 qrest75:rest02:rest75 qrestearly:rest02:restearly qrestlate:rest02:restlate qreverse:rest02:reverse qdisplace:rest02:displace --portraits call02 call07	0	complete	"{""count"":24608}"
+behavior_rest	1d2e57c	cpu	behavior	face_rest	0	complete	"{""rows"":32}"
+motion_rest	1d2e57c	cpu	vectors	--jobs 5 --arms qplain:rest02:plain qrest25:rest02:rest25 qrest50:rest02:rest50 qrest75:rest02:rest75 qrestearly:rest02:restearly qrestlate:rest02:restlate qreverse:rest02:reverse qdisplace:rest02:displace --portraits call02 call07	0	complete	{}
+movement_rest	1d2e57c	cpu	movement	motion_rest	0	complete	"{""rows"":32}"
+audiodev	1d2e57c	gpu	unheard	dev --cool .31	0	complete	"{""peak"":73529332224,""samples"":176}"
+scoredev	1d2e57c	cpu	unheard_read	audiodev	0	complete	"{""rows"":11264}"
+gap01	d8c7ebf	cpu	gap_probe		0	complete	{}
+audioconfirm	1d2e57c	gpu	unheard	transfer --cool .31	0	complete	"{""peak"":73529332224,""samples"":704}"
+otherstock	4814df9	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment stock --portrait call02 --seed 616227	0	complete	{}
+scoreconfirm	4814df9	cpu	unheard_read	audioconfirm	0	complete	"{""rows"":45056}"
+otherfive	4814df9	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment five --portrait call02 --seed 616227	0	complete	{}
+otherseven	4814df9	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment seven --portrait call02 --seed 616227	0	complete	{}
+otherzero	4814df9	gpu	upstream	REPO/vendor/avatarforever --fast --cache --alignment zero --portrait call02 --seed 616227	0	complete	{}
+grid768c	4814df9	gpu	raster	768x576 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.38 --seed 20261217 --drop cue_cache normalized_text swap_cues --open-rest 10	0	complete	"{""eager"":0,""exact"":0,""fast"":1544.865,""peak"":63359638016,""replay"":200,""reserved"":64680361984,""samples"":24}"
+secondv	4814df9	iqa	film	visuals otherstock otherfive otherseven otherzero	0	complete	"{""rows"":32}"
+seconds	4814df9	cpu	film	sync otherstock otherfive otherseven otherzero	0	complete	"{""rows"":96}"
+fit640	9099ac2	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5	1	oom	{}
+preturnrepair	9099ac2	gpu	cut_live	--root REPO/runs --traces pulse --phases 0 8 --methods base7 recode7 --cut-ms 120 385 --keep-video --keep-sink	0	complete	"{""turns"":4}"
+readpreturnrepair	9099ac2	cpu	cut_view	preturnrepair	0	complete	{}
+turnrepair	9099ac2	gpu	cut_live	--root REPO/runs --traces answer pulse --phases 0 4 8 12 16 20 24 28 --methods base7 recode7 --cut-ms 120 365 385 500 622 705 863 980 --keep-video --keep-sink	0	complete	"{""turns"":32}"
+readturnrepair	85a530e	cpu	cut_view	turnrepair	0	complete	{}
+cutframes	85a530e	cpu	cut_contact	audioconfirm	0	complete	{}
+prback	85a530e	gpu	repair_trials	back --pilot	0	complete	"{""count"":36,""peak"":73529332224,""verified"":true}"
+prfront	85a530e	gpu	repair_trials	front --pilot	1	oom	{}
+early640	85a530e	gpu	catalog	--modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5	1	oom	{}
+prfrontr	e8aeccb	gpu	repair_trials	front --resident --pilot	0	complete	"{""count"":42,""peak"":73680622080,""verified"":true}"
+prbackr	f488d86	gpu	repair_trials	back --resident --pilot	0	complete	"{""count"":36,""peak"":73680622080,""verified"":true}"
+timenative	f488d86	gpu	continuous	512x384 native --realtime-slots	0	complete	"{""peak"":43296379392,""reserved"":43815796736}"
+timewhole	f488d86	gpu	continuous	512x384 whole --serial --compare still512 --realtime-slots	0	complete	"{""exact"":63,""peak"":61953000960,""reserved"":79928754176}"
+timesplit	f488d86	gpu	continuous	512x384 fast --serial --realtime-slots	0	complete	"{""peak"":64842958336,""reserved"":81711333376}"
+timefull	f488d86	gpu	continuous	768x512 whole --serial --compare fullnative --lowmem --realtime-slots	0	complete	"{""exact"":63,""peak"":55098272256,""reserved"":58091110400}"
+cost512	f488d86	gpu	four_profile	raster512 512x384	0	complete	"{""verified"":6}"
+cost640	f488d86	gpu	four_profile	grid640 640x480	0	complete	"{""verified"":6}"
+stage1	f488d86	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues warm	0	complete	"{""eager"":0,""exact"":0,""fast"":1080.981,""peak"":63450902528,""replay"":200,""reserved"":71949090816,""samples"":24}"
+stage2	39c6e62	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues late2	0	complete	"{""eager"":0,""exact"":0,""fast"":1060.114,""peak"":65866830848,""replay"":200,""reserved"":77569458176,""samples"":24}"
+stage3	39c6e62	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues late1	0	complete	"{""eager"":0,""exact"":0,""fast"":1039.868,""peak"":68282759168,""replay"":200,""reserved"":83735085056,""samples"":24}"
+cw4pilot	39c6e62	gpu	public_clock	public01 whole --pilot	0	complete	"{""eager"":0,""exact"":12,""native"":899.094,""peak"":61953820160,""replay"":52,""reserved"":80253812736,""whole"":434.072}"
+cs4pilot	39c6e62	gpu	public_clock	public01 split --pilot	0	complete	"{""eager"":0,""exact"":12,""fast"":741.77,""peak"":57244960256,""replay"":104,""reserved"":67318579200,""split"":1713.486}"
+cc4pilot	2a0079b	gpu	public_clock	public01 cached --pilot	0	complete	"{""native"":867.347,""peak"":57792303616,""reserved"":73008152576}"
+trimpack0	2a0079b	gpu	raster	512x384 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool .50 --seed 20261217 --packed	0	complete	"{""eager"":0,""exact"":0,""fast"":693.863,""peak"":65062804992,""replay"":200,""reserved"":81927340032,""samples"":24}"
+trimpack1	2a0079b	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --packed --host-cues warm	0	complete	"{""eager"":0,""exact"":0,""fast"":1060.16,""peak"":63670339584,""replay"":200,""reserved"":72146223104,""samples"":24}"
+trimpack2	2a0079b	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --packed --host-cues late2	0	complete	"{""eager"":0,""exact"":0,""fast"":1040.736,""peak"":66086267904,""replay"":200,""reserved"":77766590464,""samples"":24}"
+trimpack3	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --packed --host-cues late1	0	complete	"{""eager"":0,""exact"":0,""fast"":1018.422,""peak"":68502196224,""replay"":200,""reserved"":83932217344,""samples"":24}"
+post1	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap1	0	complete	"{""eager"":0,""exact"":0,""fast"":1023.713,""peak"":63450902528,""replay"":200,""reserved"":71949090816,""samples"":24}"
+postpacked1	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap1 --packed	0	complete	"{""eager"":0,""exact"":0,""fast"":1006.083,""peak"":63670339584,""replay"":200,""reserved"":72146223104,""samples"":24}"
+post2	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap2	0	complete	"{""eager"":0,""exact"":0,""fast"":1026.593,""peak"":65866830848,""replay"":200,""reserved"":77569458176,""samples"":24}"
+postpacked2	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap2 --packed	0	complete	"{""eager"":0,""exact"":0,""fast"":1015.953,""peak"":66086267904,""replay"":200,""reserved"":77766590464,""samples"":24}"
+post3	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap3	0	complete	"{""eager"":0,""exact"":0,""fast"":1025.284,""peak"":68282759168,""replay"":200,""reserved"":83735085056,""samples"":24}"
+postpacked3	3d27aa5	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --preflight --open-rest 5 --host-cues overlap3 --packed	0	complete	"{""eager"":0,""exact"":0,""fast"":1013.699,""peak"":68502196224,""replay"":200,""reserved"":83932217344,""samples"":24}"
+post512	3d27aa5	gpu	raster	512x384 --modes fast --defer --portraits call02,call07 --blocks 24 --cool .25 --seed 1135782 --preflight --host-cues overlap1	0	complete	"{""eager"":0,""exact"":0,""fast"":739.451,""peak"":57595582976,""replay"":392,""reserved"":67230498816,""samples"":48}"
+cw4	3d27aa5	gpu	public_clock	public01 whole	0	complete	"{""eager"":0,""exact"":1648,""native"":889.729,""peak"":61953820160,""replay"":6596,""reserved"":80253812736,""whole"":433.737}"
+cs4	290dafe	gpu	public_clock	public01 split	0	complete	"{""eager"":0,""exact"":1648,""fast"":740.026,""peak"":57244960256,""replay"":13192,""reserved"":67318579200,""split"":1723.319}"
+cc4	52b3020	gpu	public_clock	public01 cached	0	complete	"{""native"":865.847,""peak"":57792303616,""reserved"":73008152576}"
+shaped640	52b3020	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents	0	complete	"{""eager"":0,""exact"":0,""fast"":1009.028,""peak"":63670339584,""replay"":216,""reserved"":72146223104,""samples"":24}"
+pollvoice	52b3020	gpu	poll	--root REPO/runs --methods base7 --traces answer math search --phases 2 6 10 14 18 22 26 30	0	complete	"{""turns"":24}"
+pollmute	36de4b5	gpu	poll	--root REPO/runs --methods base7 --traces pulse answer --phases 0 4 8 12 16 20 24 28 --cut-ms 120 365 385 500 622 705 863 980	0	complete	"{""turns"":16}"
+prewrite	dcaee05	gpu	screen	--kind revision --mixed --seed 907117 --blocks 24 --portraits call07 --arms plain recount renew combined --cool .36	0	complete	"{""combined"":875.152,""peak"":63954497024,""plain"":738.503,""recount"":738.49,""renew"":876.059,""reserved"":81038147584,""samples"":96}"
+rgb640	dcaee05	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	0	complete	"{""eager"":0,""exact"":0,""fast"":999.945,""peak"":63670339584,""replay"":216,""reserved"":72146223104,""samples"":24}"
+scale1	dcaee05	gpu	rescue	longraw4 --arms plain weak contract extreme complement --cool .33	0	complete	"{""samples"":145}"
+scale2	dcaee05	gpu	rescue	longtape --arms plain weak contract extreme complement --cool .33	0	complete	"{""samples"":145}"
+rewrite01	dcaee05	gpu	screen	--kind revision --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain recount renew combined --cool .36	0	complete	"{""combined"":874.75,""peak"":64844236288,""plain"":738.251,""recount"":738.769,""renew"":874.927,""reserved"":81983963136,""samples"":192}"
+face_renew	dcaee05	cpu	landmarks	--mirror --processes 5 --arms rplain:rewrite01:plain rrecount:rewrite01:recount rrenew:rewrite01:renew rcombined:rewrite01:combined --portraits call02 call07	0	complete	"{""count"":12304}"
+events_renew	dcaee05	cpu	events	face_renew	0	complete	"{""rows"":16}"
+behavior_renew	dcaee05	cpu	behavior	face_renew	0	complete	"{""rows"":16}"
+face_report_renew	dcaee05	cpu	face_report	face_renew --blocks 24	0	complete	{}
+motion_renew	dcaee05	cpu	vectors	--jobs 5 --arms rplain:rewrite01:plain rrecount:rewrite01:recount rrenew:rewrite01:renew rcombined:rewrite01:combined --portraits call02 call07	0	complete	{}
+movement_renew	dcaee05	cpu	movement	motion_renew	0	complete	"{""rows"":16}"
+rhythmrenew	dcaee05	cpu	rhythm	face_renew/motion_renew	0	complete	"{""rows"":24}"
+biggerref	dcaee05	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 314591 --open-rest 5 --drop cue_cache normalized_text swap_cues	0	complete	"{""eager"":0,""exact"":0,""fast"":1087.526,""peak"":56203136000,""replay"":1544,""reserved"":57646514176,""samples"":192}"
+biggertest	84a7550	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 314591 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	0	complete	"{""eager"":0,""exact"":0,""fast"":995.482,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+wordssewhole	84a7550	cpu	word_clock	sewhole --workers 3	0	complete	{}
+wordssesplit	84a7550	cpu	word_clock	sesplit --workers 3	0	complete	{}
+wordssefew	84a7550	cpu	word_clock	sefew --workers 3	0	complete	{}
+wordsseguard	84a7550	cpu	word_clock	seguard --workers 3	0	complete	{}
+sefixed	84a7550	gpu	external	public01 fixed --cool .30	0	complete	"{""peak"":61952591360,""reserved"":80253812736}"
+geomsefixed	9f70e32	cpu	external_read	sefixed geometry	0	complete	{}
+shotsefixed	9f70e32	cpu	framing	sefixed	0	complete	"{""rows"":40}"
+bodysefixed	9f70e32	cpu	external_body	sefixed	0	complete	{}
+wordssefixed	9f70e32	cpu	word_clock	sefixed --workers 3	0	complete	{}
+iqasefixed	9f70e32	iqa	external_read	sefixed iqa	0	complete	{}
+sewaist	9f70e32	gpu	external	public01 waist --cool .30	0	complete	"{""peak"":61952591360,""reserved"":80253812736}"
+geomsewaist	9f70e32	cpu	external_read	sewaist geometry	0	complete	{}
+shotsewaist	9f70e32	cpu	framing	sewaist	0	complete	"{""rows"":40}"
+trialpath	9f70e32	gpu	screen	--kind revision --mixed --seed 907117 --blocks 24 --portraits call07 --arms plain renew trace terminal straight --cool .36	0	complete	"{""peak"":63954497024,""plain"":742.339,""renew"":878.681,""reserved"":81038147584,""samples"":120,""straight"":879.648,""terminal"":880.174,""trace"":879.94}"
+bodysewaist	9f70e32	cpu	external_body	sewaist	0	complete	{}
+wordssewaist	9f70e32	cpu	word_clock	sewaist --workers 3	0	complete	{}
+iqasewaist	9f70e32	iqa	external_read	sewaist iqa	0	complete	{}
+camstills	9f70e32	cpu	public_frames	sewhole sefixed sewaist	0	complete	{}
+camcolors	9f70e32	cpu	public_color	sewhole sefixed sewaist	0	complete	"{""rows"":60}"
+camregions	9f70e32	cpu	public_region	sewhole sefixed sewaist	0	complete	{}
+pace512	9f70e32	gpu	raster	512x384 --modes fast --defer --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --metronome --seed 314591 --open-rest 5 --preflight --resident	0	complete	"{""eager"":0,""exact"":0,""fast"":739.655,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+pace640	9f70e32	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --metronome --seed 314591 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	1	thermal	{}
+path01	9f70e32	gpu	screen	--kind revision --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain renew trace terminal straight --cool .36	0	complete	"{""peak"":64844645888,""plain"":738.191,""renew"":875.209,""reserved"":81981865984,""samples"":240,""straight"":875.817,""terminal"":875.103,""trace"":875.565}"
+face_track	eaa0f78	cpu	landmarks	--mirror --processes 5 --arms rplain:path01:plain rrenew:path01:renew rtrace:path01:trace rterminal:path01:terminal rstraight:path01:straight --portraits call02 call07	0	complete	"{""count"":15380}"
+events_track	eaa0f78	cpu	events	face_track	0	complete	"{""rows"":20}"
+behavior_track	eaa0f78	cpu	behavior	face_track	0	complete	"{""rows"":20}"
+face_report_track	eaa0f78	cpu	face_report	face_track --blocks 24	0	complete	{}
+pilotex	eaa0f78	gpu	rescue	longraw4 --arms plain double inspect80 --slices 106:110 --cool .36	1	failed	{}
+motion_track	eaa0f78	cpu	vectors	--jobs 5 --arms rplain:path01:plain rrenew:path01:renew rtrace:path01:trace rterminal:path01:terminal rstraight:path01:straight --portraits call02 call07	0	complete	{}
+movement_track	eaa0f78	cpu	movement	motion_track	0	complete	"{""rows"":20}"
+rhythmtrack	eaa0f78	cpu	rhythm	face_track/motion_track	0	complete	"{""rows"":30}"
+pacebank	eaa0f78	gpu	catalog	--modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --metronome --seed 314591 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	0	complete	"{""eager"":0,""exact"":0,""fast"":997.437,""peak"":59054640128,""replay"":1560,""reserved"":66848817152,""samples"":192}"
+pilotex2	adbd988	gpu	rescue	longraw4 --arms plain double inspect80 --slices 106:110 --cool .36	0	complete	"{""samples"":12}"
+verifyex	adbd988	gpu	rescue	longraw4 --arms plain weak double inspect80 inspect68 rotated80 --cool .36	0	complete	"{""samples"":174}"
+selayout	5e02f36	gpu	external	public01 layout --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomselayout	bd42fb1	cpu	external_read	selayout geometry	0	complete	{}
+shotselayout	bd42fb1	cpu	framing	selayout	0	complete	"{""rows"":40}"
+bodyselayout	bd42fb1	cpu	external_body	selayout	0	complete	{}
+wordsselayout	bd42fb1	cpu	word_clock	selayout --workers 3	0	complete	{}
+iqaselayout	bd42fb1	iqa	external_read	selayout iqa	0	complete	{}
+seoffset	bd42fb1	gpu	external	public01 offset --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomseoffset	bd42fb1	cpu	external_read	seoffset geometry	0	complete	{}
+shotseoffset	bd42fb1	cpu	framing	seoffset	0	complete	"{""rows"":40}"
+bodyseoffset	bd42fb1	cpu	external_body	seoffset	0	complete	{}
+wordsseoffset	bd42fb1	cpu	word_clock	seoffset --workers 3	0	complete	{}
+iqaseoffset	bd42fb1	iqa	external_read	seoffset iqa	0	complete	{}
+bandstills	bd42fb1	cpu	public_frames	sesplit seguard selayout seoffset	0	complete	{}
+bandcolors	bd42fb1	cpu	public_color	sesplit seguard selayout seoffset	0	complete	"{""rows"":80}"
+bandregions	bd42fb1	cpu	public_region	sesplit seguard selayout seoffset	0	complete	{}
+ccbackr	bd42fb1	gpu	repair_trials	back --resident	0	complete	"{""count"":1152,""peak"":73680622080,""verified"":true}"
+ccfrontr	bd42fb1	gpu	repair_trials	front --resident	0	complete	"{""count"":1344,""peak"":73680622080,""verified"":true}"
+moving01	bd42fb1	gpu	readout	--verify rawfour01 --seed 921401 --blocks 24 --portraits call02,call07 --arms identity wave25 wave50 slow25 slow50 waveaway waveneg slowaway slowneg rawprefix --cool 1.03	1	failed	{}
+stridemicro	bd42fb1	gpu	rowpack	bench	0	complete	"{""verified"":true}"
+timecheck	bd42fb1	gpu	screen	--kind timing --mixed --seed 314591 --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --arms plain delay1 delay2 --cool .36 --verify mixsplit	0	complete	"{""delay1"":739.737,""delay2"":739.488,""peak"":64843826688,""plain"":739.655,""reserved"":81981865984,""samples"":576}"
+synccheck	bd42fb1	cpu	sync	timecheck:plain timecheck:delay1 timecheck:delay2 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --jobs 4	0	complete	"{""rows"":480}"
+limits01	bd42fb1	gpu	rescue	longraw4 --arms plain weak double limit_mean limit_spread limit_shift --cool .36	0	complete	"{""samples"":174}"
+selagone	bd42fb1	gpu	external	public01 lagone --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomselagone	f21ad71	cpu	external_read	selagone geometry	0	complete	{}
+bodyselagone	f21ad71	cpu	external_body	selagone	0	complete	{}
+wordsselagone	f21ad71	cpu	word_clock	selagone --workers 3	0	complete	{}
+iqaselagone	f21ad71	iqa	external_read	selagone iqa	0	complete	{}
+selagtwo	f21ad71	gpu	external	public01 lagtwo --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+geomselagtwo	f21ad71	cpu	external_read	selagtwo geometry	0	complete	{}
+bodyselagtwo	f21ad71	cpu	external_body	selagtwo	0	complete	{}
+wordsselagtwo	f21ad71	cpu	word_clock	selagtwo --workers 3	0	complete	{}
+iqaselagtwo	f21ad71	iqa	external_read	selagtwo iqa	0	complete	{}
+stridedev	f21ad71	gpu	rowpack	--pack 2 --rows 0 raster 640x480 --modes fast --serial --defer --trim --portraits call02,call07 --blocks 12 --cool 1.14 --seed 20261217 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	0	complete	"{""eager"":0,""exact"":0,""fast"":995.402,""peak"":63670339584,""replay"":216,""reserved"":72146223104,""samples"":24}"
+moving02	f21ad71	gpu	readout	--verify rawfour01 --seed 921401 --blocks 24 --portraits call02,call07 --arms identity wave25 wave50 slow25 slow50 waveaway waveneg slowaway slowneg rawprefix --cool 1.03	0	complete	"{""exact"":48,""peak"":64847612416,""reserved"":81981865984,""samples"":528}"
+face_temporal	197b3df	cpu	landmarks	--mirror --processes 5 --arms rplain:moving02:plain ridentity:moving02:identity rwave25:moving02:wave25 rwave50:moving02:wave50 rslow25:moving02:slow25 rslow50:moving02:slow50 rwaveaway:moving02:waveaway rwaveneg:moving02:waveneg rslowaway:moving02:slowaway rslowneg:moving02:slowneg rrawprefix:moving02:rawprefix --portraits call02 call07	0	complete	"{""count"":33836}"
+events_temporal	197b3df	cpu	events	face_temporal	0	complete	"{""rows"":44}"
+behavior_temporal	197b3df	cpu	behavior	face_temporal	0	complete	"{""rows"":44}"
+face_report_temporal	197b3df	cpu	face_report	face_temporal --blocks 24	0	complete	{}
+motion_temporal	197b3df	cpu	vectors	--jobs 5 --arms rplain:moving02:plain ridentity:moving02:identity rwave25:moving02:wave25 rwave50:moving02:wave50 rslow25:moving02:slow25 rslow50:moving02:slow50 rwaveaway:moving02:waveaway rwaveneg:moving02:waveneg rslowaway:moving02:slowaway rslowneg:moving02:slowneg rrawprefix:moving02:rawprefix --portraits call02 call07	0	complete	{}
+movement_temporal	197b3df	cpu	movement	motion_temporal	0	complete	"{""rows"":44}"
+rhythmtemporal	197b3df	cpu	rhythm	face_temporal/motion_temporal	0	complete	"{""rows"":66}"
+ccback3	197b3df	gpu	repair_trials	back	0	complete	"{""count"":1152,""peak"":73529332224,""verified"":true}"
+limits02	197b3df	gpu	rescue	longraw4 --arms plain weak limit_spread --slices 1110:1125 1144:1156 1188:1205 --cool .36	0	complete	"{""samples"":132}"
+stridebank	197b3df	gpu	rowpack	--pack 2 --rows 0 catalog --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --metronome --seed 314591 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb	0	complete	"{""eager"":0,""exact"":0,""fast"":991.851,""peak"":59054640128,""replay"":1560,""reserved"":66848817152,""samples"":192}"
+rnd1w	197b3df	gpu	replicate	1 w	0	complete	"{""eager"":0,""exact"":0,""peak"":61953410560,""replay"":772,""reserved"":79928754176,""samples"":192,""whole"":435.141}"
+rnd1s	197b3df	gpu	replicate	1 s	0	complete	"{""eager"":0,""exact"":0,""fast"":742.698,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+rnd1u	a48f59f	gpu	replicate	1 u	0	complete	"{""eager"":0,""exact"":0,""fast"":491.067,""peak"":55167652864,""replay"":772,""reserved"":65259175936,""samples"":192}"
+rnd1a	a48f59f	gpu	replicate	1 a	0	complete	"{""eager"":0,""exact"":0,""fast"":491.931,""peak"":55171781120,""replay"":772,""reserved"":65030586368,""samples"":192}"
+rnd2s	a48f59f	gpu	replicate	2 s	0	complete	"{""eager"":0,""exact"":0,""fast"":739.759,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+rnd2u	a48f59f	gpu	replicate	2 u	0	complete	"{""eager"":0,""exact"":0,""fast"":490.513,""peak"":55167652864,""replay"":772,""reserved"":65259175936,""samples"":192}"
+rnd2a	a48f59f	gpu	replicate	2 a	0	complete	"{""eager"":0,""exact"":0,""fast"":491.979,""peak"":55171781120,""replay"":772,""reserved"":65030586368,""samples"":192}"
+rnd2w	a48f59f	gpu	replicate	2 w	0	complete	"{""eager"":0,""exact"":0,""peak"":61953410560,""replay"":772,""reserved"":79928754176,""samples"":192,""whole"":436.174}"
+rnd3u	a48f59f	gpu	replicate	3 u	0	complete	"{""eager"":0,""exact"":0,""fast"":490.103,""peak"":55167652864,""replay"":772,""reserved"":65259175936,""samples"":192}"
+rnd3a	a48f59f	gpu	replicate	3 a	0	complete	"{""eager"":0,""exact"":0,""fast"":490.764,""peak"":55171781120,""replay"":772,""reserved"":65030586368,""samples"":192}"
+rnd3w	a48f59f	gpu	replicate	3 w	0	complete	"{""eager"":0,""exact"":0,""peak"":61953410560,""replay"":772,""reserved"":79928754176,""samples"":192,""whole"":434.775}"
+rnd3s	a48f59f	gpu	replicate	3 s	0	complete	"{""eager"":0,""exact"":0,""fast"":739.507,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+rnd4a	a48f59f	gpu	replicate	4 a	0	complete	"{""eager"":0,""exact"":0,""fast"":488.977,""peak"":55171781120,""replay"":772,""reserved"":65030586368,""samples"":192}"
+rnd4w	a48f59f	gpu	replicate	4 w	0	complete	"{""eager"":0,""exact"":0,""peak"":61953410560,""replay"":772,""reserved"":79928754176,""samples"":192,""whole"":434.673}"
+rnd4s	a48f59f	gpu	replicate	4 s	0	complete	"{""eager"":0,""exact"":0,""fast"":739.579,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+rnd4u	a48f59f	gpu	replicate	4 u	0	complete	"{""eager"":0,""exact"":0,""fast"":487.823,""peak"":55167652864,""replay"":772,""reserved"":65259175936,""samples"":192}"
+singlepath	a48f59f	gpu	baseline	--modes whole --serial --blocks 24 --portraits call01,call03,call04,call05,call06,call08,call09,call10 --seed 314591 --cool .31	0	complete	"{""eager"":0,""exact"":0,""peak"":61953410560,""replay"":772,""reserved"":79928754176,""samples"":192,""whole"":435.461}"
+trialpair	a48f59f	gpu	shared	short --references stillwhole singlepath	0	complete	"{""exact"":768,""peak"":73463440384,""reserved"":80199286784,""samples"":768,""whole"":441.087}"
+isolationone	a48f59f	gpu	shared	mixed	0	complete	"{""exact"":0,""peak"":73463440384,""reserved"":79255568384,""samples"":235,""whole"":434.651}"
+isolationtwo	a48f59f	gpu	shared	quiet	0	complete	"{""exact"":0,""peak"":73463440384,""reserved"":79255568384,""samples"":235,""whole"":435.013}"
+longpair	a48f59f	gpu	shared	long --references isolationone isolationtwo	0	complete	"{""exact"":470,""peak"":73463440384,""reserved"":79255568384,""samples"":470,""whole"":441.648}"
+seguardlag	a48f59f	gpu	external	public01 guardlag --cool .30	1	failed	{}
+longw01	a48f59f	gpu	duration	--mode whole --steps 4 --portrait call01 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.903}"
+mirroredw01	9feb480	cpu	mirror_long	longw01	0	complete	{}
+driftw01	9feb480	cpu	drift	longw01	0	complete	{}
+movew01	9feb480	cpu	posture	longw01	0	complete	{}
+longd01	9feb480	gpu	duration	--mode fast --steps 2 --portrait call01 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":493.756,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd01	9feb480	cpu	mirror_long	longd01	0	complete	{}
+driftd01	9feb480	cpu	drift	longd01	0	complete	{}
+moved01	9feb480	cpu	posture	longd01	0	complete	{}
+clipdemo	3a1236b	cpu	review_long	--reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out --people 01	0	complete	{}
+sejoint	9feb480	gpu	external	public01 guardlag --cool .30	0	complete	"{""peak"":64842548736,""reserved"":81711333376}"
+jointstills	3a1236b	cpu	public_frames	sesplit seguard sejoint	1	failed	{}
+geomsejoint	3a1236b	cpu	external_read	sejoint geometry	0	complete	{}
+bodysejoint	3a1236b	cpu	external_body	sejoint	0	complete	{}
+jointpictures	3a1236b	cpu	public_frames	sesplit seguard sejoint	0	complete	{}
+jointcolors	3a1236b	cpu	public_color	sesplit seguard sejoint	0	complete	"{""rows"":60}"
+prior01	3a1236b	gpu	screen	--kind prior --mixed --seed 907117 --blocks 24 --portraits call02,call07 --arms plain near fullmean earlier away --cool .36	0	complete	"{""away"":744.696,""earlier"":744.536,""fullmean"":744.646,""near"":744.908,""peak"":64844645888,""plain"":743.872,""reserved"":81981865984,""samples"":240}"
+wordssejoint	3a1236b	cpu	word_clock	sejoint --workers 3	0	complete	{}
+face_prior	3a1236b	cpu	landmarks	--mirror --processes 5 --arms rplain:prior01:plain rnear:prior01:near rfullmean:prior01:fullmean rearlier:prior01:earlier raway:prior01:away --portraits call02 call07	0	complete	"{""count"":15380}"
+events_prior	3a1236b	cpu	events	face_prior	0	complete	"{""rows"":20}"
+behavior_prior	3a1236b	cpu	behavior	face_prior	0	complete	"{""rows"":20}"
+face_report_prior	3a1236b	cpu	face_report	face_prior --blocks 24	0	complete	{}
+jointregions	3a1236b	cpu	public_region	sesplit seguard sejoint	0	complete	{}
+iqasejoint	3a1236b	iqa	external_read	sejoint iqa	0	complete	{}
+motion_prior	3a1236b	cpu	vectors	--jobs 5 --arms rplain:prior01:plain rnear:prior01:near rfullmean:prior01:fullmean rearlier:prior01:earlier raway:prior01:away --portraits call02 call07	0	complete	{}
+movement_prior	3a1236b	cpu	movement	motion_prior	0	complete	"{""rows"":20}"
+rhythmprior	3a1236b	cpu	rhythm	face_prior/motion_prior	0	complete	"{""rows"":30}"
+longd03	3a1236b	gpu	duration	--mode fast --steps 2 --portrait call03 --seed 961221 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":494.327,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd03	e444228	cpu	mirror_long	longd03	0	complete	{}
+moved03	e444228	cpu	posture	longd03	0	complete	{}
+driftd03	e444228	cpu	drift	longd03	0	complete	{}
+longw03	e444228	gpu	duration	--mode whole --steps 4 --portrait call03 --seed 961221 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":438.097}"
+mirroredw03	e444228	cpu	mirror_long	longw03	0	complete	{}
+movew03	e444228	cpu	posture	longw03	0	complete	{}
+driftw03	e444228	cpu	drift	longw03	0	complete	{}
+longw04	e444228	gpu	duration	--mode whole --steps 4 --portrait call04 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.718}"
+mirroredw04	e444228	cpu	mirror_long	longw04	0	complete	{}
+driftw04	e444228	cpu	drift	longw04	0	complete	{}
+movew04	e444228	cpu	posture	longw04	0	complete	{}
+longd04	e444228	gpu	duration	--mode fast --steps 2 --portrait call04 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":492.81,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd04	e444228	cpu	mirror_long	longd04	0	complete	{}
+driftd04	e444228	cpu	drift	longd04	0	complete	{}
+moved04	e444228	cpu	posture	longd04	0	complete	{}
+longd05	e444228	gpu	duration	--mode fast --steps 2 --portrait call05 --seed 961222 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":491.897,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd05	e444228	cpu	mirror_long	longd05	0	complete	{}
+moved05	e444228	cpu	posture	longd05	0	complete	{}
+driftd05	e444228	cpu	drift	longd05	0	complete	{}
+longw05	e444228	gpu	duration	--mode whole --steps 4 --portrait call05 --seed 961222 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.457}"
+mirroredw05	e444228	cpu	mirror_long	longw05	0	complete	{}
+movew05	e444228	cpu	posture	longw05	0	complete	{}
+driftw05	e444228	cpu	drift	longw05	0	complete	{}
+longw06	e444228	gpu	duration	--mode whole --steps 4 --portrait call06 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.277}"
+mirroredw06	e444228	cpu	mirror_long	longw06	0	complete	{}
+driftw06	e444228	cpu	drift	longw06	0	complete	{}
+movew06	e444228	cpu	posture	longw06	0	complete	{}
+longd06	e444228	gpu	duration	--mode fast --steps 2 --portrait call06 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":491.694,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd06	e444228	cpu	mirror_long	longd06	0	complete	{}
+driftd06	e444228	cpu	drift	longd06	0	complete	{}
+moved06	e444228	cpu	posture	longd06	0	complete	{}
+longd08	e444228	gpu	duration	--mode fast --steps 2 --portrait call08 --seed 961223 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":494.48,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd08	e444228	cpu	mirror_long	longd08	0	complete	{}
+moved08	e444228	cpu	posture	longd08	0	complete	{}
+driftd08	e444228	cpu	drift	longd08	0	complete	{}
+longw08	e444228	gpu	duration	--mode whole --steps 4 --portrait call08 --seed 961223 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.503}"
+mirroredw08	e444228	cpu	mirror_long	longw08	0	complete	{}
+movew08	e444228	cpu	posture	longw08	0	complete	{}
+driftw08	e444228	cpu	drift	longw08	0	complete	{}
+longw09	e444228	gpu	duration	--mode whole --steps 4 --portrait call09 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.025}"
+mirroredw09	e444228	cpu	mirror_long	longw09	0	complete	{}
+movew09	e444228	cpu	posture	longw09	0	complete	{}
+driftw09	e444228	cpu	drift	longw09	0	complete	{}
+longd09	e444228	gpu	duration	--mode fast --steps 2 --portrait call09 --seed 127135 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":492.18,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd09	e444228	cpu	mirror_long	longd09	0	complete	{}
+driftd09	e444228	cpu	drift	longd09	0	complete	{}
+moved09	e444228	cpu	posture	longd09	0	complete	{}
+longd10	e444228	gpu	duration	--mode fast --steps 2 --portrait call10 --seed 961224 --cool .27 --record-rng	0	complete	"{""eager"":0,""fast"":494.456,""frozen"":0,""peak"":52735730176,""replay"":5632,""reserved"":63281561600,""samples"":1407,""ticks"":45024}"
+mirroredd10	e444228	cpu	mirror_long	longd10	0	complete	{}
+driftd10	e444228	cpu	drift	longd10	0	complete	{}
+moved10	e444228	cpu	posture	longd10	0	complete	{}
+longw10	e444228	gpu	duration	--mode whole --steps 4 --portrait call10 --seed 961224 --cool .27 --record-rng	0	complete	"{""eager"":0,""frozen"":0,""peak"":59518240256,""replay"":5632,""reserved"":77718355968,""samples"":1407,""ticks"":45024,""whole"":437.588}"
+mirroredw10	e444228	cpu	mirror_long	longw10	0	complete	{}
+driftw10	e444228	cpu	drift	longw10	0	complete	{}
+movew10	e444228	cpu	posture	longw10	0	complete	{}
+motionlong	e444228	cpu	review_long	--reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out --people 01 03 04 05 06 08 09 10	0	complete	{}
+mixc01	e444228	gpu	duration	--mode fast --steps 4 --portrait call01 --seed 384032 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":743.778,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc01	e444228	cpu	mirror_long	mixc01	0	complete	{}
+mixdriftc01	e444228	cpu	drift	mixc01	0	complete	{}
+mixpostc01	e444228	cpu	posture	mixc01	0	complete	{}
+chromalong	00cf937	cpu	chroma	--reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out	0	complete	"{""rows"":1296}"
+mixx01	e444228	gpu	duration	--mode fast --steps 4 --portrait call01 --seed 384032 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":741.976,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx01	0edbea3	cpu	mirror_long	mixx01	0	complete	{}
+mixdriftx01	0edbea3	cpu	drift	mixx01	0	complete	{}
+mixpostx01	0edbea3	cpu	posture	mixx01	0	complete	{}
+gridtape04	0edbea3	gpu	duration	--mode fast --steps 4 --portrait call04 --seed 127135 --cool .27 --seconds 1800 --record-rng --match longc04 --boundaries	0	complete	"{""eager"":0,""fast"":747.447,""frozen"":0,""peak"":62408693248,""replay"":11264,""reserved"":79175876608,""samples"":1407,""ticks"":45024}"
+patch04	0edbea3	torch	patch_probe	gridtape04	1	failed	{}
+patch04b	1632592	torch	patch_probe	gridtape04	0	complete	{}
+mixx03	0edbea3	gpu	duration	--mode fast --steps 4 --portrait call03 --seed 384034 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":743.357,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx03	e53d332	cpu	mirror_long	mixx03	0	complete	{}
+mixpostx03	e53d332	cpu	posture	mixx03	0	complete	{}
+mixdriftx03	e53d332	cpu	drift	mixx03	0	complete	{}
+mixc03	e53d332	gpu	duration	--mode fast --steps 4 --portrait call03 --seed 384034 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":742.218,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc03	e53d332	cpu	mirror_long	mixc03	0	complete	{}
+mixpostc03	e53d332	cpu	posture	mixc03	0	complete	{}
+mixdriftc03	e53d332	cpu	drift	mixc03	0	complete	{}
+mixc04	e53d332	gpu	duration	--mode fast --steps 4 --portrait call04 --seed 384035 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":742.006,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc04	e53d332	cpu	mirror_long	mixc04	0	complete	{}
+mixpostc04	e53d332	cpu	posture	mixc04	0	complete	{}
+mixdriftc04	e53d332	cpu	drift	mixc04	0	complete	{}
+mixx04	e53d332	gpu	duration	--mode fast --steps 4 --portrait call04 --seed 384035 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":743.51,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx04	e53d332	cpu	mirror_long	mixx04	0	complete	{}
+mixdriftx04	e53d332	cpu	drift	mixx04	0	complete	{}
+mixpostx04	e53d332	cpu	posture	mixx04	0	complete	{}
+mixx05	e53d332	gpu	duration	--mode fast --steps 4 --portrait call05 --seed 384036 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":742.045,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx05	e53d332	cpu	mirror_long	mixx05	0	complete	{}
+mixpostx05	e53d332	cpu	posture	mixx05	0	complete	{}
+mixdriftx05	e53d332	cpu	drift	mixx05	0	complete	{}
+mixc05	e53d332	gpu	duration	--mode fast --steps 4 --portrait call05 --seed 384036 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":740.877,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc05	e53d332	cpu	mirror_long	mixc05	0	complete	{}
+mixpostc05	e53d332	cpu	posture	mixc05	0	complete	{}
+mixdriftc05	e53d332	cpu	drift	mixc05	0	complete	{}
+mixc06	e53d332	gpu	duration	--mode fast --steps 4 --portrait call06 --seed 384037 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":742.772,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc06	e53d332	cpu	mirror_long	mixc06	0	complete	{}
+mixdriftc06	e53d332	cpu	drift	mixc06	0	complete	{}
+mixpostc06	e53d332	cpu	posture	mixc06	0	complete	{}
+mixx06	e53d332	gpu	duration	--mode fast --steps 4 --portrait call06 --seed 384037 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":742.118,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx06	e53d332	cpu	mirror_long	mixx06	0	complete	{}
+mixdriftx06	e53d332	cpu	drift	mixx06	0	complete	{}
+mixpostx06	e53d332	cpu	posture	mixx06	0	complete	{}
+mixx08	e53d332	gpu	duration	--mode fast --steps 4 --portrait call08 --seed 384039 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":741.811,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx08	e53d332	cpu	mirror_long	mixx08	0	complete	{}
+mixpostx08	e53d332	cpu	posture	mixx08	0	complete	{}
+mixdriftx08	e53d332	cpu	drift	mixx08	0	complete	{}
+mixc08	e53d332	gpu	duration	--mode fast --steps 4 --portrait call08 --seed 384039 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":741.398,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc08	e53d332	cpu	mirror_long	mixc08	0	complete	{}
+mixpostc08	e53d332	cpu	posture	mixc08	0	complete	{}
+mixdriftc08	e53d332	cpu	drift	mixc08	0	complete	{}
+mixc09	e53d332	gpu	duration	--mode fast --steps 4 --portrait call09 --seed 384040 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":740.774,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc09	e53d332	cpu	mirror_long	mixc09	0	complete	{}
+mixdriftc09	e53d332	cpu	drift	mixc09	0	complete	{}
+mixpostc09	e53d332	cpu	posture	mixc09	0	complete	{}
+mixx09	e53d332	gpu	duration	--mode fast --steps 4 --portrait call09 --seed 384040 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":741.854,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx09	e53d332	cpu	mirror_long	mixx09	0	complete	{}
+mixdriftx09	e53d332	cpu	drift	mixx09	0	complete	{}
+mixpostx09	e53d332	cpu	posture	mixx09	0	complete	{}
+mixx10	e53d332	gpu	duration	--mode fast --steps 4 --portrait call10 --seed 384041 --cool .27 --seconds 900 --record-rng --mixture --guard weak	0	complete	"{""eager"":0,""fast"":742.143,""frozen"":0,""peak"":62409089536,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorx10	e53d332	cpu	mirror_long	mixx10	0	complete	{}
+mixpostx10	e53d332	cpu	posture	mixx10	0	complete	{}
+mixdriftx10	e53d332	cpu	drift	mixx10	0	complete	{}
+mixc10	e53d332	gpu	duration	--mode fast --steps 4 --portrait call10 --seed 384041 --cool .27 --seconds 900 --record-rng --mixture --guard plain	0	complete	"{""eager"":0,""fast"":741.786,""frozen"":0,""peak"":62408693248,""replay"":5640,""reserved"":79175876608,""samples"":704,""ticks"":22528}"
+mixmirrorc10	e53d332	cpu	mirror_long	mixc10	0	complete	{}
+detail512	e53d332	gpu	raster	512x384 --modes fast --defer --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .52 --seed 314591 --open-rest 5 --preflight --resident --trim --save	0	complete	"{""eager"":0,""exact"":0,""fast"":706.308,""peak"":55381374464,""replay"":1544,""reserved"":65137541120,""samples"":192}"
+mixpostc10	e53d332	cpu	posture	mixc10	0	complete	{}
+mixdriftc10	e53d332	cpu	drift	mixc10	0	complete	{}
+chromamix	e53d332	cpu	chroma	--mixed	0	complete	"{""rows"":864}"
+motionmix	e53d332	cpu	review_long	--mixed --people 01 03 04 05 06 08 09 10	0	complete	{}
+detail640	e53d332	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 314591 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb --save	0	complete	"{""eager"":0,""exact"":0,""fast"":995.821,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+detaildown	e53d332	cpu	detail	display	0	complete	{}
+detailiqa	e53d332	iqa	detail	musiq	0	complete	"{""count"":2304}"
+detailmesh	e53d332	cpu	landmarks	--mirror --processes 4 --arms small:mixsplit:fast trim:detail512:fast large:detaildown:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	"{""count"":36912}"
+detailface	e53d332	cpu	face_report	detailmesh	0	complete	{}
+detailvectors	e53d332	cpu	vectors	--jobs 4 --arms small:mixsplit:fast trim:detail512:fast large:detaildown:fast --portraits call01 call03 call04 call05 call06 call08 call09 call10	0	complete	{}
+detailmove	e53d332	cpu	movement	detailvectors	0	complete	"{""rows"":48}"
+detailclock	e53d332	cpu	sync	mixsplit:fast detail512:fast detaildown:fast --jobs 3 --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""rows"":480}"
+detailphoto	e53d332	cpu	quality	appearance mixsplit:fast detail512:fast detaildown:fast --portraits call01,call03,call04,call05,call06,call08,call09,call10	0	complete	"{""samples"":4608}"
+pausegrid	475f0de	cpu	pause_grid	detailmesh	0	complete	"{""rows"":48}"
+palette04	e53d332	gpu	rescue	gridtape04 --save --cool .29 --arms plain double offset100 local60 local100 --slices 31:43 174:186 283:312	0	complete	"{""samples"":265}"
+paletteimages	00850bb	cpu	gamut_read	palette04	0	complete	"{""samples"":265}"
+workpairpilot	00850bb	gpu	coexist	--pilot	0	complete	"{""exact"":24,""peak"":73528922624,""reserved"":82785075200,""samples"":36}"
+workpair	6788a5e	gpu	coexist		1	thermal	{}
+bigseed1	6788a5e	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 130363 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb --save	0	complete	"{""eager"":0,""exact"":0,""fast"":996.08,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+readseed1	e234c19	cpu	size_repeat	bigseed1 1 --reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out	0	complete	{}
+bigseed2	e234c19	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 493103 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb --save	0	complete	"{""eager"":0,""exact"":0,""fast"":995.844,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+readseed2	e234c19	cpu	size_repeat	bigseed2 2 --reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out	0	complete	{}
+bigseed3	e234c19	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 761887 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb --save	0	complete	"{""eager"":0,""exact"":0,""fast"":995.591,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+readseed3	e234c19	cpu	size_repeat	bigseed3 3 --reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out	0	complete	{}
+bigseed4	e234c19	gpu	raster	640x480 --modes fast --serial --defer --trim --portraits call01,call03,call04,call05,call06,call08,call09,call10 --blocks 24 --mixed --cool .98 --seed 870983 --open-rest 5 --preflight --host-cues overlap1 --packed --warm-extents --stage-rgb --save	0	complete	"{""eager"":0,""exact"":0,""fast"":995.658,""peak"":63670339584,""replay"":1560,""reserved"":72146223104,""samples"":192}"
+readseed4	e234c19	cpu	size_repeat	bigseed4 4 --reference REPO/runs/chertavatar-20261213/scratch/p45-dec17/out	0	complete	{}
+sink01	e234c19	gpu	sink	--reference mixc01	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink03	e234c19	gpu	sink	--reference mixc03	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink04	e234c19	gpu	sink	--reference mixc04	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink05	e234c19	gpu	sink	--reference mixc05	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink06	e234c19	gpu	sink	--reference mixc06	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink08	e234c19	gpu	sink	--reference mixc08	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink09	e234c19	gpu	sink	--reference mixc09	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sink10	e234c19	gpu	sink	--reference mixc10	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+sinklong	e234c19	gpu	sink	--reference longc04	0	complete	"{""exact"":1407,""peak"":62408488448,""reserved"":79175876608,""samples"":1407}"
+workburst	e234c19	gpu	coexist	--bursts	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+heap0	51b2167	gpu	coexist	--bursts --heap observe	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+heap1	51b2167	gpu	coexist	--bursts --heap sweep	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+heap2	51b2167	gpu	coexist	--bursts --heap freeze	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+heap3	51b2167	gpu	coexist	--bursts --heap freeze	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+heap4	51b2167	gpu	coexist	--bursts --heap observe	0	complete	"{""exact"":768,""peak"":73528922624,""reserved"":82785075200,""samples"":1152}"
+tailobserve01	f9015b0	gpu	sink	--reference mixc01 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze01	f9015b0	gpu	sink	--reference mixc01 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze03	f9015b0	gpu	sink	--reference mixc03 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve03	f9015b0	gpu	sink	--reference mixc03 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve04	f9015b0	gpu	sink	--reference mixc04 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze04	f9015b0	gpu	sink	--reference mixc04 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze05	f9015b0	gpu	sink	--reference mixc05 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve05	f9015b0	gpu	sink	--reference mixc05 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve06	f9015b0	gpu	sink	--reference mixc06 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze06	f9015b0	gpu	sink	--reference mixc06 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze08	f9015b0	gpu	sink	--reference mixc08 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve08	f9015b0	gpu	sink	--reference mixc08 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve09	f9015b0	gpu	sink	--reference mixc09 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze09	f9015b0	gpu	sink	--reference mixc09 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailfreeze10	f9015b0	gpu	sink	--reference mixc10 --heap freeze	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"
+tailobserve10	f9015b0	gpu	sink	--reference mixc10 --heap observe	0	complete	"{""exact"":235,""peak"":62408488448,""reserved"":79175876608,""samples"":235}"

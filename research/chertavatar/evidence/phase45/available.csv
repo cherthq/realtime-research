@@ -1,0 +1,9 @@
+level,test,receiving,earlier,turns,any,full,no_stall_with_extra,median,p95,maximum
+50,combined120,0,71,71,2,0,0,0,0,7
+50,combined120,1,249,76,110,0,30,0,2,10
+50,normal,0,72,72,0,0,0,0,0,0
+50,normal,1,248,76,108,0,108,0,2,2
+95,combined120,0,72,72,0,0,0,0,0,0
+95,combined120,1,248,76,108,0,38,0,2,7
+95,normal,0,72,72,0,0,0,0,0,0
+95,normal,1,248,76,108,0,108,0,2,4

@@ -1,0 +1,9 @@
+key,base,guarded,method,n,untouched,blocks_with_action,first,acted,total_strength,peak_ratio
+call01,mixc01,mixx01,weak,704,31,31,31,52,1.964884,0.3114465
+call03,mixc03,mixx03,weak,704,19,88,19,141,26.54144,0.5208264
+call04,mixc04,mixx04,weak,704,7,111,7,308,30.95642,0.3998318
+call05,mixc05,mixx05,weak,704,1,582,1,1512,409.0482,0.6574251
+call06,mixc06,mixx06,weak,704,43,1,43,1,0.00705322,0.2773958
+call08,mixc08,mixx08,weak,704,73,19,73,24,1.564788,0.3588306
+call09,mixc09,mixx09,weak,704,13,20,13,23,1.497818,0.3703631
+call10,mixc10,mixx10,weak,704,19,24,19,31,3.816632,0.4258544

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="678" viewBox="0 0 1120 678" role="img" aria-labelledby="title desc">
+<title id="title">How much shoulder movement survives packet splitting?</title><desc id="desc">Relative motion with four evaluations and two evaluations with an adapter, compared to intact four-step blocks. Separate short and long matched comparisons.</desc>
+<rect width="1120" height="678" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   EIGHT PAIRED PORTRAITS   /   512 × 384</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">How much shoulder movement survives packet splitting?</text>
+<text x="40" y="123" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Each dot is a paired ratio to the four-step whole block. Whiskers show 95% intervals across portraits.</text>
+<text x="40" y="155" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">100% matches whole-block movement. Shading marks the 95–115% target.</text>
+<text x="202" y="203" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">Display intervals</text>
+<text x="202" y="228" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">31 s   ·   four seeds</text>
+<rect x="350.5" y="249" width="39.60000000000002" height="298" fill="#e6f2ea"/>
+<path d="M202 249L202 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="202.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">20%</text>
+<path d="M241.6 249L241.6 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="241.6" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">40%</text>
+<path d="M281.2 249L281.2 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="281.20000000000005" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">60%</text>
+<path d="M320.8 249L320.8 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="320.8" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">80%</text>
+<path d="M360.4 249L360.4 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="360.4" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">100%</text>
+<path d="M400 249L400 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="400.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">120%</text>
+<path d="M360.4 249L360.4 547" stroke="#182d45" stroke-width="1.2"/>
+<text x="40" y="281" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Four steps</text>
+<text x="40" y="255" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">8 intervals</text>
+<path d="M313.065 276L341.058 276" stroke="#007660" stroke-width="3"/>
+<path d="M313.065 271L313.065 281" stroke="#007660" stroke-width="1.4"/>
+<path d="M341.058 271L341.058 281" stroke="#007660" stroke-width="1.4"/>
+<circle cx="335.8959556" cy="276" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="467" y="281" fill="#007660" font-size="17" font-weight="700" text-anchor="end">87.6%</text>
+<text x="40" y="316" fill="#994326" font-size="16" font-weight="700" text-anchor="start">Two + adapter</text>
+<path d="M262.97 311L319.549 311" stroke="#994326" stroke-width="3"/>
+<path d="M262.97 306L262.97 316" stroke="#994326" stroke-width="1.4"/>
+<path d="M319.549 306L319.549 316" stroke="#994326" stroke-width="1.4"/>
+<circle cx="277.96862020000003" cy="311" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="467" y="316" fill="#994326" font-size="17" font-weight="700" text-anchor="end">58.4%</text>
+<text x="40" y="386" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Four steps</text>
+<text x="40" y="360" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">32 intervals</text>
+<path d="M322.98 381L353.514 381" stroke="#007660" stroke-width="3"/>
+<path d="M322.98 376L322.98 386" stroke="#007660" stroke-width="1.4"/>
+<path d="M353.514 376L353.514 386" stroke="#007660" stroke-width="1.4"/>
+<circle cx="333.5810782" cy="381" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="467" y="386" fill="#007660" font-size="17" font-weight="700" text-anchor="end">86.5%</text>
+<text x="40" y="421" fill="#994326" font-size="16" font-weight="700" text-anchor="start">Two + adapter</text>
+<path d="M253.549 416L314.45 416" stroke="#994326" stroke-width="3"/>
+<path d="M253.549 411L253.549 421" stroke="#994326" stroke-width="1.4"/>
+<path d="M314.45 411L314.45 421" stroke="#994326" stroke-width="1.4"/>
+<circle cx="272.24442039999997" cy="416" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="467" y="421" fill="#994326" font-size="17" font-weight="700" text-anchor="end">55.5%</text>
+<text x="40" y="491" fill="#007660" font-size="16" font-weight="700" text-anchor="start">Four steps</text>
+<text x="40" y="465" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">64 intervals</text>
+<path d="M310.172 486L353.64 486" stroke="#007660" stroke-width="3"/>
+<path d="M310.172 481L310.172 491" stroke="#007660" stroke-width="1.4"/>
+<path d="M353.64 481L353.64 491" stroke="#007660" stroke-width="1.4"/>
+<circle cx="325.336279" cy="486" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="467" y="491" fill="#007660" font-size="17" font-weight="700" text-anchor="end">82.3%</text>
+<text x="40" y="526" fill="#994326" font-size="16" font-weight="700" text-anchor="start">Two + adapter</text>
+<path d="M245.974 521L308.43 521" stroke="#994326" stroke-width="3"/>
+<path d="M245.974 516L245.974 526" stroke="#994326" stroke-width="1.4"/>
+<path d="M308.43 516L308.43 526" stroke="#994326" stroke-width="1.4"/>
+<circle cx="277.4523154" cy="521" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="467" y="526" fill="#994326" font-size="17" font-weight="700" text-anchor="end">58.1%</text>
+<text x="504" y="203" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">Source intervals</text>
+<text x="504" y="228" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">31 s   ·   four seeds</text>
+<rect x="652.5" y="249" width="39.60000000000002" height="298" fill="#e6f2ea"/>
+<path d="M504 249L504 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="504.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">20%</text>
+<path d="M543.6 249L543.6 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="543.6" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">40%</text>
+<path d="M583.2 249L583.2 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="583.2" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">60%</text>
+<path d="M622.8 249L622.8 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="622.8" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">80%</text>
+<path d="M662.4 249L662.4 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="662.4" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">100%</text>
+<path d="M702 249L702 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="702.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">120%</text>
+<path d="M662.4 249L662.4 547" stroke="#182d45" stroke-width="1.2"/>
+<path d="M615.383 276L642.562 276" stroke="#007660" stroke-width="3"/>
+<path d="M615.383 271L615.383 281" stroke="#007660" stroke-width="1.4"/>
+<path d="M642.562 271L642.562 281" stroke="#007660" stroke-width="1.4"/>
+<circle cx="637.2842346" cy="276" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="769" y="281" fill="#007660" font-size="17" font-weight="700" text-anchor="end">87.3%</text>
+<path d="M565.261 311L624.383 311" stroke="#994326" stroke-width="3"/>
+<path d="M565.261 306L565.261 316" stroke="#994326" stroke-width="1.4"/>
+<path d="M624.383 306L624.383 316" stroke="#994326" stroke-width="1.4"/>
+<circle cx="580.366818" cy="311" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="769" y="316" fill="#994326" font-size="17" font-weight="700" text-anchor="end">58.6%</text>
+<path d="M623.57 381L656.555 381" stroke="#007660" stroke-width="3"/>
+<path d="M623.57 376L623.57 386" stroke="#007660" stroke-width="1.4"/>
+<path d="M656.555 376L656.555 386" stroke="#007660" stroke-width="1.4"/>
+<circle cx="635.6624166" cy="381" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="769" y="386" fill="#007660" font-size="17" font-weight="700" text-anchor="end">86.5%</text>
+<path d="M556.085 416L615.172 416" stroke="#994326" stroke-width="3"/>
+<path d="M556.085 411L556.085 421" stroke="#994326" stroke-width="1.4"/>
+<path d="M615.172 411L615.172 421" stroke="#994326" stroke-width="1.4"/>
+<circle cx="573.8502222" cy="416" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="769" y="421" fill="#994326" font-size="17" font-weight="700" text-anchor="end">55.3%</text>
+<path d="M614.131 486L654.34 486" stroke="#007660" stroke-width="3"/>
+<path d="M614.131 481L614.131 491" stroke="#007660" stroke-width="1.4"/>
+<path d="M654.34 481L654.34 491" stroke="#007660" stroke-width="1.4"/>
+<circle cx="626.3146782" cy="486" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="769" y="491" fill="#007660" font-size="17" font-weight="700" text-anchor="end">81.8%</text>
+<path d="M549.387 521L609.009 521" stroke="#994326" stroke-width="3"/>
+<path d="M549.387 516L549.387 526" stroke="#994326" stroke-width="1.4"/>
+<path d="M609.009 516L609.009 526" stroke="#994326" stroke-width="1.4"/>
+<circle cx="577.9921446" cy="521" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="769" y="526" fill="#994326" font-size="17" font-weight="700" text-anchor="end">57.4%</text>
+<text x="806" y="203" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">Visible endpoints</text>
+<text x="806" y="228" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">30 min   ·   looped audio</text>
+<rect x="954.5" y="249" width="39.60000000000002" height="298" fill="#e6f2ea"/>
+<path d="M806 249L806 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="806.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">20%</text>
+<path d="M845.6 249L845.6 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="845.6" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">40%</text>
+<path d="M885.2 249L885.2 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="885.2" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">60%</text>
+<path d="M924.8 249L924.8 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="924.8" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">80%</text>
+<path d="M964.4 249L964.4 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="964.4" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">100%</text>
+<path d="M1004 249L1004 547" stroke="#d5dee8" stroke-width="1"/>
+<text x="1004.0" y="569" fill="#465e72" font-size="13" font-weight="400" text-anchor="middle">120%</text>
+<path d="M964.4 249L964.4 547" stroke="#182d45" stroke-width="1.2"/>
+<path d="M956.469 276L965.438 276" stroke="#007660" stroke-width="3"/>
+<path d="M956.469 271L956.469 281" stroke="#007660" stroke-width="1.4"/>
+<path d="M965.438 271L965.438 281" stroke="#007660" stroke-width="1.4"/>
+<circle cx="958.5997285999999" cy="276" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="281" fill="#007660" font-size="17" font-weight="700" text-anchor="end">97.1%</text>
+<path d="M860.103 311L919.221 311" stroke="#994326" stroke-width="3"/>
+<path d="M860.103 306L860.103 316" stroke="#994326" stroke-width="1.4"/>
+<path d="M919.221 306L919.221 316" stroke="#994326" stroke-width="1.4"/>
+<circle cx="895.6285214" cy="311" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="316" fill="#994326" font-size="17" font-weight="700" text-anchor="end">65.3%</text>
+<path d="M953.241 381L962.451 381" stroke="#007660" stroke-width="3"/>
+<path d="M953.241 376L953.241 386" stroke="#007660" stroke-width="1.4"/>
+<path d="M962.451 376L962.451 386" stroke="#007660" stroke-width="1.4"/>
+<circle cx="956.2022456" cy="381" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="386" fill="#007660" font-size="17" font-weight="700" text-anchor="end">95.9%</text>
+<path d="M843.262 416L927.045 416" stroke="#994326" stroke-width="3"/>
+<path d="M843.262 411L843.262 421" stroke="#994326" stroke-width="1.4"/>
+<path d="M927.045 411L927.045 421" stroke="#994326" stroke-width="1.4"/>
+<circle cx="884.5105244" cy="416" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="421" fill="#994326" font-size="17" font-weight="700" text-anchor="end">59.7%</text>
+<path d="M948.443 486L964.711 486" stroke="#007660" stroke-width="3"/>
+<path d="M948.443 481L948.443 491" stroke="#007660" stroke-width="1.4"/>
+<path d="M964.711 481L964.711 491" stroke="#007660" stroke-width="1.4"/>
+<circle cx="961.7504828" cy="486" r="6" fill="#007660" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="491" fill="#007660" font-size="17" font-weight="700" text-anchor="end">98.7%</text>
+<path d="M850.687 521L935.229 521" stroke="#994326" stroke-width="3"/>
+<path d="M850.687 516L850.687 526" stroke="#994326" stroke-width="1.4"/>
+<path d="M935.229 516L935.229 526" stroke="#994326" stroke-width="1.4"/>
+<circle cx="878.5053428" cy="521" r="6" fill="#994326" stroke="white" stroke-width="1.2"/>
+<text x="1071" y="526" fill="#994326" font-size="17" font-weight="700" text-anchor="end">56.6%</text>
+<path d="M40 592L1080 592" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="621" fill="#182d45" font-size="16" font-weight="400" text-anchor="start">A display interval can span one or two 40 ms source ticks. Long runs compare visible, adequately lit endpoints.</text>
+<text x="40" y="648" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">The tests differ in input and tracking. An increase in motion can also come from a jump or a change in framing.</text>
+</g>
+</svg>

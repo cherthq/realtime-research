@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="634" viewBox="0 0 1120 634" role="img" aria-labelledby="title desc">
+<title id="title">Four denoising steps, about half the render time</title><desc id="desc">Measured comparisons between eager and optimized computation on one H100. Both axes start at zero. Interval ends show the 95th percentile.</desc>
+<rect width="1120" height="634" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   RENDERER STUDY   ·   512 × 384   ·   ONE H100</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">Four denoising steps, about half the render time</text>
+<text x="40" y="122" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Each row compares the same inputs, schedule and output. Endpoints are the median and 95th percentile.</text>
+<text x="40" y="174" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">A. One full block</text>
+<text x="1078" y="174" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">32 ticks    /    1,280 ms budget</text>
+<path d="M270 202L270 265" stroke="#e3e9ef" stroke-width="1"/>
+<text x="270.0" y="196" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M434.672 202L434.672 265" stroke="#e3e9ef" stroke-width="1"/>
+<text x="434.6715328467153" y="196" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">320</text>
+<path d="M599.343 202L599.343 265" stroke="#e3e9ef" stroke-width="1"/>
+<text x="599.3430656934306" y="196" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">640</text>
+<path d="M764.015 202L764.015 265" stroke="#e3e9ef" stroke-width="1"/>
+<text x="764.0145985401459" y="196" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">960</text>
+<path d="M928.686 202L928.686 265" stroke="#994326" stroke-width="1.6"/>
+<text x="928.6861313868613" y="196" fill="#994326" font-size="14" font-weight="400" text-anchor="middle">1280</text>
+
+<text x="236" y="227" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Eager</text>
+<rect x="270" y="214" width="462.88" height="16" rx="2" fill="#396494"/>
+<path d="M732.877 222L743.733 222" stroke="#396494" stroke-width="2"/>
+<path d="M743.733 216L743.733 228" stroke="#396494" stroke-width="2"/>
+<text x="753.7332974817518" y="228" fill="#396494" font-size="16" font-weight="700" text-anchor="start">899  /  921 ms</text>
+
+<text x="236" y="260" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Optimized</text>
+<rect x="270" y="247" width="226.78" height="16" rx="2" fill="#007660"/>
+<path d="M496.784 255L498.201 255" stroke="#007660" stroke-width="2"/>
+<path d="M498.201 249L498.201 261" stroke="#007660" stroke-width="2"/>
+<text x="508.20088394160587" y="261" fill="#007660" font-size="16" font-weight="700" text-anchor="start">441  /  443 ms</text>
+<text x="40" y="305" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">120 paired blocks across ten portraits. All optimized frames and final states matched the originals.</text>
+<path d="M40 341L1080 341" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="382" fill="#182d45" font-size="21" font-weight="700" text-anchor="start">B. Two independently timed packets</text>
+<text x="1078" y="382" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">16 ticks each    /    640 ms budget</text>
+<path d="M270 423L270 577" stroke="#e3e9ef" stroke-width="1"/>
+<text x="270.0" y="417" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M369.823 423L369.823 577" stroke="#e3e9ef" stroke-width="1"/>
+<text x="369.82300884955754" y="417" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">160</text>
+<path d="M469.646 423L469.646 577" stroke="#e3e9ef" stroke-width="1"/>
+<text x="469.6460176991151" y="417" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">320</text>
+<path d="M569.469 423L569.469 577" stroke="#e3e9ef" stroke-width="1"/>
+<text x="569.4690265486726" y="417" fill="#465e72" font-size="14" font-weight="400" text-anchor="middle">480</text>
+<path d="M669.292 423L669.292 577" stroke="#994326" stroke-width="1.6"/>
+<text x="669.2920353982302" y="417" fill="#994326" font-size="14" font-weight="400" text-anchor="middle">640</text>
+<text x="40" y="448" fill="#182d45" font-size="17" font-weight="700" text-anchor="start">First</text>
+<text x="236" y="448" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Eager</text>
+<rect x="270" y="435" width="565.80" height="16" rx="2" fill="#396494"/>
+<path d="M835.799 443L854.123 443" stroke="#396494" stroke-width="2"/>
+<path d="M854.123 437L854.123 449" stroke="#396494" stroke-width="2"/>
+<text x="864.1225030530974" y="449" fill="#396494" font-size="16" font-weight="700" text-anchor="start">907  /  936 ms</text>
+
+<text x="236" y="481" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Optimized</text>
+<rect x="270" y="468" width="272.61" height="16" rx="2" fill="#007660"/>
+<path d="M542.606 476L577.212 476" stroke="#007660" stroke-width="2"/>
+<path d="M577.212 470L577.212 482" stroke="#007660" stroke-width="2"/>
+<text x="587.2119323672566" y="482" fill="#007660" font-size="16" font-weight="700" text-anchor="start">437  /  492 ms</text>
+<text x="40" y="537" fill="#182d45" font-size="17" font-weight="700" text-anchor="start">Second</text>
+<text x="236" y="537" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Eager</text>
+<rect x="270" y="524" width="500.74" height="16" rx="2" fill="#396494"/>
+<path d="M770.74 532L799.727 532" stroke="#396494" stroke-width="2"/>
+<path d="M799.727 526L799.727 538" stroke="#396494" stroke-width="2"/>
+<text x="809.727005221239" y="538" fill="#396494" font-size="16" font-weight="700" text-anchor="start">803  /  849 ms</text>
+
+<text x="236" y="570" fill="#465e72" font-size="17" font-weight="400" text-anchor="end">Optimized</text>
+<rect x="270" y="557" width="189.28" height="16" rx="2" fill="#007660"/>
+<path d="M459.284 565L493.174 565" stroke="#007660" stroke-width="2"/>
+<path d="M493.174 559L493.174 571" stroke="#007660" stroke-width="2"/>
+<text x="503.17444750000004" y="571" fill="#007660" font-size="16" font-weight="700" text-anchor="start">303  /  358 ms</text>
+<text x="40" y="610" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">192 paired blocks across eight portraits. Both packets met their deadline on every optimized block.</text>
+</g>
+</svg>

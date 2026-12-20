@@ -1,0 +1,7 @@
+task,mode,sites,active,rounds,measured_us,ratio,faster,chosen
+rotate,0,54,24,12,391.956,1,0,False
+rotate,2,54,24,12,314.204,1.247457,24,True
+rotate,4,54,24,12,322.328,1.216016,24,False
+rotate,8,54,24,12,323.996,1.209756,24,False
+scale,0,36,16,12,204.764,1,0,True
+scale,1,36,16,12,203.588,1.005776,13,False

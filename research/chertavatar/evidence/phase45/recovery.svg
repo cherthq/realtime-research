@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="736" viewBox="0 0 1120 736" role="img" aria-labelledby="title desc">
+<title id="title">Brightness recovery and motion vary by portrait</title><desc id="desc">Seconds below half light with and without correction, fraction of blocks touched, and remaining shoulder displacement relative to the unmodified split renderer.</desc>
+<rect width="1120" height="736" fill="white"/>
+<style>text{paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}</style>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="42" fill="#396494" font-size="15" font-weight="700" text-anchor="start">CHERTAVATAR   /   LONG SESSIONS   ·   EIGHT PAIRS   ·   30 MINUTES PER RUN</text>
+<text x="40" y="86" fill="#182d45" font-size="32" font-weight="700" text-anchor="start">Brightness recovery and motion vary by portrait</text>
+<text x="40" y="122" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Same four-step renderer, speech loop and random draws within each pair. No restarts during a run.</text>
+<text x="40" y="170" fill="#182d45" font-size="18" font-weight="700" text-anchor="start">Portrait</text>
+<text x="255" y="170" fill="#182d45" font-size="18" font-weight="700" text-anchor="middle">Seconds below half light</text>
+<text x="512" y="170" fill="#182d45" font-size="18" font-weight="700" text-anchor="middle">Blocks treated</text>
+<text x="885" y="170" fill="#182d45" font-size="18" font-weight="700" text-anchor="middle">Shoulder motion retained</text>
+<text x="40" y="198" fill="#465e72" font-size="16" font-weight="400" text-anchor="start">Seed</text>
+<text x="231" y="198" fill="#396494" font-size="16" font-weight="400" text-anchor="end">Original</text>
+<text x="361" y="198" fill="#007660" font-size="16" font-weight="400" text-anchor="end">Guarded</text>
+<text x="512" y="198" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">% of 1,407</text>
+<path d="M40 214L1080 214" stroke="#d5dee8" stroke-width="1"/>
+<text x="744" y="198" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">320 ms</text>
+<text x="883" y="198" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">1.28 s</text>
+<text x="1022" y="198" fill="#465e72" font-size="16" font-weight="400" text-anchor="middle">2.56 s</text>
+<text x="40" y="248" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">01</text>
+<text x="80" y="248" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">shared</text>
+<text x="231" y="248" fill="#396494" font-size="19" font-weight="400" text-anchor="end">3.24</text>
+<text x="361" y="248" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 242L547 242" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 242L419.559 242" stroke="#396494" stroke-width="9"/>
+<text x="633" y="248" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">1.2%</text>
+<text x="744" y="248" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">100.6%</text>
+<text x="883" y="248" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">99.3%</text>
+<text x="1022" y="248" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">102.5%</text>
+<text x="40" y="294" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">04</text>
+<text x="80" y="294" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">shared</text>
+<text x="231" y="294" fill="#396494" font-size="19" font-weight="400" text-anchor="end">0.00</text>
+<text x="361" y="294" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 288L547 288" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 288L427.352 288" stroke="#396494" stroke-width="9"/>
+<text x="633" y="294" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">7.2%</text>
+<rect x="696" y="270" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="744" y="294" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">92.4%</text>
+<rect x="835" y="270" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="883" y="294" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">91.6%</text>
+<rect x="974" y="270" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="1022" y="294" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">91.3%</text>
+<text x="40" y="340" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">06</text>
+<text x="80" y="340" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">shared</text>
+<text x="231" y="340" fill="#396494" font-size="19" font-weight="400" text-anchor="end">10.36</text>
+<text x="361" y="340" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.04</text>
+<path d="M418 334L547 334" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 334L423.409 334" stroke="#396494" stroke-width="9"/>
+<text x="633" y="340" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">4.2%</text>
+<text x="744" y="340" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">111.9%</text>
+<text x="883" y="340" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">109.5%</text>
+<text x="1022" y="340" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">102.8%</text>
+<text x="40" y="386" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">09</text>
+<text x="80" y="386" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">shared</text>
+<text x="231" y="386" fill="#396494" font-size="19" font-weight="400" text-anchor="end">0.00</text>
+<text x="361" y="386" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 380L547 380" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 380L419.834 380" stroke="#396494" stroke-width="9"/>
+<text x="633" y="386" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">1.4%</text>
+<text x="744" y="386" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">96.5%</text>
+<text x="883" y="386" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">100.9%</text>
+<text x="1022" y="386" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">98.7%</text>
+<path d="M40 412L1080 412" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="448" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">03</text>
+<text x="80" y="448" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">new</text>
+<text x="231" y="448" fill="#396494" font-size="19" font-weight="400" text-anchor="end">9.64</text>
+<text x="361" y="448" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.12</text>
+<path d="M418 442L547 442" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 442L476.678 442" stroke="#396494" stroke-width="9"/>
+<text x="633" y="448" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">45.5%</text>
+<text x="744" y="448" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">101.1%</text>
+<text x="883" y="448" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">105.1%</text>
+<text x="1022" y="448" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">98.3%</text>
+<text x="40" y="494" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">05</text>
+<text x="80" y="494" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">new</text>
+<text x="231" y="494" fill="#396494" font-size="19" font-weight="400" text-anchor="end">0.00</text>
+<text x="361" y="494" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 488L547 488" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 488L519.22 488" stroke="#396494" stroke-width="9"/>
+<text x="633" y="494" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">78.5%</text>
+<text x="744" y="494" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">97.3%</text>
+<text x="883" y="494" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">99.2%</text>
+<text x="1022" y="494" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">98.3%</text>
+<text x="40" y="540" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">08</text>
+<text x="80" y="540" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">new</text>
+<text x="231" y="540" fill="#396494" font-size="19" font-weight="400" text-anchor="end">0.00</text>
+<text x="361" y="540" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 534L547 534" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 534L418.367 534" stroke="#396494" stroke-width="9"/>
+<text x="633" y="540" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">0.3%</text>
+<rect x="696" y="516" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="744" y="540" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">91.8%</text>
+<rect x="835" y="516" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="883" y="540" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">93.7%</text>
+<rect x="974" y="516" width="96" height="34" rx="6" fill="#fae4d8"/>
+<text x="1022" y="540" fill="#994326" font-size="18" font-weight="700" text-anchor="middle">92.9%</text>
+<text x="40" y="586" fill="#182d45" font-size="19" font-weight="700" text-anchor="start">10</text>
+<text x="80" y="586" fill="#465e72" font-size="15" font-weight="400" text-anchor="start">new</text>
+<text x="231" y="586" fill="#396494" font-size="19" font-weight="400" text-anchor="end">0.00</text>
+<text x="361" y="586" fill="#007660" font-size="19" font-weight="700" text-anchor="end">0.00</text>
+<path d="M418 580L547 580" stroke="#e3ebef" stroke-width="9"/>
+<path d="M418 580L423.868 580" stroke="#396494" stroke-width="9"/>
+<text x="633" y="586" fill="#182d45" font-size="17" font-weight="400" text-anchor="end">4.5%</text>
+<text x="744" y="586" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">99.4%</text>
+<text x="883" y="586" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">99.7%</text>
+<text x="1022" y="586" fill="#182d45" font-size="18" font-weight="400" text-anchor="middle">98.9%</text>
+<path d="M40 625L1080 625" stroke="#d5dee8" stroke-width="1"/>
+<text x="40" y="658" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Half light means 50% of the original run’s opening median. A treated block had at least one correction.</text>
+<text x="40" y="686" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Shaded values fall outside the 95–115% target for median net displacement on mutually lit stretches.</text>
+<text x="40" y="714" fill="#465e72" font-size="17" font-weight="400" text-anchor="start">Four portraits share the discovery seed. Each of the other four uses a different seed.</text>
+</g>
+</svg>

@@ -1,0 +1,7 @@
+mode,size,count,sum,cohort
+full,48,48,43,dev
+heard,48,48,40,dev
+silent,48,48,0,dev
+full,192,192,162,transfer
+heard,192,192,138,transfer
+silent,192,192,32,transfer
