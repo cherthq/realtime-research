@@ -56,7 +56,7 @@ def render(backend, args, pcm, mask, use_mix):
     backend.open_session(args.portrait)
     preview = backend.listening.preview
     mix = opening_mix(backend, mask) if use_mix else nullcontext()
-    name = "mixed" if use_mix else "original"
+    name = "mixed" if use_mix else "baseline"
     target = ROOT / (name + ".mkv")
     command = [
         "ffmpeg",
@@ -150,18 +150,20 @@ def main():
     ROOT.mkdir(parents=True, exist_ok=False)
     backend = f.start()
     with f.sampler(backend, 2):
-        original = render(backend, args, pcm, mask, False)
+        baseline = render(backend, args, pcm, mask, False)
         mixed = render(backend, args, pcm, mask, True)
-    if original["rng_sha256"] != mixed["rng_sha256"]:
+    if baseline["rng_sha256"] != mixed["rng_sha256"]:
         raise ValueError("Unmatched random streams")
     report = {
+        "steps": 2,
+        "adapter_sha256": f.ADAPTER,
         "seed": args.seed,
         "packet": args.packet,
         "grid": [f.WIDTH, f.HEIGHT],
         "audio_sha256": f.sha(args.audio),
         "portrait_sha256": f.sha(args.portrait),
         "mask_sha256": f.sha(args.mask),
-        "original": original,
+        "baseline": baseline,
         "mixed": mixed,
     }
     (ROOT / "pair.json").write_text(json.dumps(report, indent=2) + "\n")

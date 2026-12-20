@@ -35,9 +35,9 @@ def main():
         x, y = values.T
         ys = range(len(rows))
         ax.hlines(ys, y, x, color="#b9c4cb", lw=2)
-        ax.scatter(x, ys, color="#b45221", label="Original", s=30, zorder=3)
+        ax.scatter(x, ys, color="#b45221", label="Two steps", s=30, zorder=3)
         ax.scatter(
-            y, ys, color="#126293", label="Opening mix", s=29, zorder=4, marker="D"
+            y, ys, color="#126293", label="Two steps + mix", s=29, zorder=4, marker="D"
         )
         ax.set_title(
             f"{width} × {width * 3 // 4}   ·   {packet} frames   ·   {1 - y.mean() / x.mean():.0%} less",

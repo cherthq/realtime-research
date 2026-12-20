@@ -18,7 +18,7 @@ This is an offline AvatarForever study. The restart times were supplied to the e
 
 [Phase 1 checklist](PHASE1.md) · [Restart tests](PHASE1_RESULTS.md) · [Cached listening cue](FAST_CUE.md) · [Long replay and resolution](SCALE_RESULTS.md)
 
-**Can the room stay consistent?** In an [offline test across eight portraits](background/README.md), mixing the opening background into recent history reduced local change by 64% with 16-frame packets and 73% at 640 × 480 with whole blocks. Brief lettering still appeared in a five-minute stress test.
+**Can the room stay consistent?** In an [offline test across eight portraits](background/README.md), adding an opening background mix to the improved Two steps model reduced local change by 64% with 16-frame packets and 73% at 640 × 480 with whole blocks. Brief lettering still appeared in a five-minute stress test.
 
 ## Phase 1 review guide
 

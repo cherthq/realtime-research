@@ -2,7 +2,11 @@
 
 **Mixing the generated opening into recent background history reduced local change on all eight portraits.** On the 16 + 7 checkpoint path the average fell from 9.53 to 3.40 color levels. The 32-frame path saw a similar gain at 512 × 384 and a larger one at 640 × 480. This is an offline experiment. The playground and SDK keep their existing defaults.
 
-![Paired local change by portrait, comparing the original with the opening mix at each resolution and packet size](portraits.png)
+**Baseline.** Both sides use the playground’s improved [Two steps](../playground/protocol.py) model. The [offline sampler](../replay/fixed.py) and [playground renderer](../playground/renderer.py) attach the same trained adapter and use the [two-step schedule](../replay/adapters.py). The four-step AvatarForever model is outside this comparison. All 40 pairs used `sampler.pt` with SHA-256 `0cf4a8b1b142350b18d0fe8b604fbca06982614ce7fc6ba9edd2a51d4000110f`.
+
+![Paired local change by portrait, comparing Two steps with Two steps plus the opening mix at each resolution and packet size](portraits.png)
+
+Each numbered row is one portrait. Read left to right across the three panels to compare 16-frame checkpoints at 512 × 384, whole 32-frame blocks at the same resolution, and whole blocks at 640 × 480. In each panel the orange circle marks Two steps, and the blue diamond adds the local mix. The size of the gap varies by scene.
 
 ## What changes in the renderer
 
@@ -16,7 +20,7 @@ There is no change to weights, random draws, audio lookahead or output pixels af
 
 One H100 80 GB, two denoising steps, 25 fps, 1,529 frames per clip, including a 25-frame opening. All five comparisons use the same eight demo portraits. Each pair uses identical framing, audio, seed and speaking prompt. The 32-frame runs use one seed per portrait. The checkpoint bank fixes the seed to 12029. All use seven frames of audio lookahead.
 
-| Audio | Size | Packet | Original → mix | Reduction | Paired difference, 95% interval |
+| Audio | Size | Packet | Two steps → Two steps + mix | Reduction | Paired difference, 95% interval |
 |---|---|---:|---:|---:|---:|
 | Stress script | 512 × 384 | 16 | 9.53 → 3.40 | 64.3% | −6.13 [−9.53, −2.99] |
 | Stress script | 512 × 384 | 32 | 7.74 → 2.89 | 62.6% | −4.85 [−7.59, −2.31] |
@@ -36,7 +40,7 @@ One H100 80 GB, two denoising steps, 25 fps, 1,529 frames per clip, including a 
 
 From `research/chertavatar`, run `python -m background.report` with NumPy and `python -m unittest -v test_background`. The figure can be regenerated with `python -m background.figure` and Matplotlib. The tests use the renderer and scoring environments for Torch and OpenCV respectively.
 
-[paired.csv](paired.csv) contains one row per pair from the offline study on [c5a0cc4](https://github.com/cherthq/realtime-research/commit/c5a0cc4118d6817e1d6d4f2773d48a25694a38db). The replay below isolates the local mix from the original multi-method harness. The scorer recomputes the primary metric. Secondary columns are recorded diagnostics from that harness.
+[paired.csv](paired.csv) contains one row per pair from the offline study on [c5a0cc4](https://github.com/cherthq/realtime-research/commit/c5a0cc4118d6817e1d6d4f2773d48a25694a38db). The replay below isolates the local mix from the larger study harness. The scorer recomputes the primary metric. Secondary columns are recorded diagnostics from that harness.
 
 - `brightness` is mean absolute deviation of whole-frame luma from the first second. `p99_step` takes the largest absolute change in tile luma after removing the median exterior change, then its 99th percentile after frame 56.
 - `blinks` counts brief bilateral closures reaching at most 35% of baseline open height and reopening. `ambiguous` is the fraction of frames with at least one eyelid between 35% and 80% for four or more frames. Gaze changes can trigger it.
@@ -58,7 +62,7 @@ mask="$CHERT_OUTPUT/$CHERT_JOB.npz"
 "$MP" -m research.chertavatar.background.measure "$portrait" "$mask" --width 512
 "$PY" -m research.chertavatar.background.render "$portrait" "$mask" "$AUDIO" --packet 16
 "$MP" -m research.chertavatar.background.measure "$portrait" "$mask" --width 512 \
-  --movies "$CHERT_OUTPUT/$CHERT_JOB"/{original,mixed}.mkv
+  --movies "$CHERT_OUTPUT/$CHERT_JOB"/{baseline,mixed}.mkv
 ```
 
-For whole blocks use `--packet 32` and the seed in the paired table. To change resolution set `AVATAR_RESOLUTION=640x480` before starting Python and regenerate the mask with `--width 640`. A new WAV tests the method on a different input. Exact replay of a recorded row requires the original local WAV.
+For whole blocks use `--packet 32` and the seed in the paired table. To change resolution set `AVATAR_RESOLUTION=640x480` before starting Python and regenerate the mask with `--width 640`. A new WAV tests the method on a different input. Exact replay of a recorded row requires the same local WAV.
