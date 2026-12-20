@@ -325,6 +325,14 @@ class GraphEngine(Engine):
             self.slots.stage(self.quiet_variant if profile == "quiet" else profile)
 
     def stats(self):
+        # A compact bank can alias several logical prompts to one set of slots.
+        text_bytes = 0
+        if not self.borrowed_text:
+            text_bytes = self.text.bytes if self.text else 0
+            if self.slots is not None:
+                text_bytes = getattr(
+                    self.slots, "resident", text_bytes + self.slots.bytes
+                )
         return {
             **(
                 self.embedding_cache.stats() if self.embedding_cache is not None else {}
@@ -334,10 +342,7 @@ class GraphEngine(Engine):
             "replays": self.replays,
             "eager": self.eager,
             "shared_text": self.borrowed_text,
-            "text_bytes": 0
-            if self.borrowed_text
-            else (self.text.bytes if self.text else 0)
-            + (self.slots.bytes if self.slots else 0),
+            "text_bytes": text_bytes,
             "cue_switches": self.slots.switches if self.slots else 0,
             "fast_continuations": self.workspace.hits if self.workspace else 0,
             "restored_copies": self.workspace.restores if self.workspace else 0,
@@ -380,7 +385,7 @@ class GraphEngine(Engine):
             for module, name, original in slots:
                 setattr(module, name, original)
 
-    def prime(self, b, *, reclaim=False, text_owner=None):
+    def prime(self, b, *, reclaim=False, text_owner=None, cue_slots=CueSlots):
         """Run off the live path with the sampler attached, then rewind."""
         if b.chunk_index < 2 or self.branches or b.prompt_cache is not None:
             raise ValueError(
@@ -452,7 +457,7 @@ class GraphEngine(Engine):
                     if i == 0 and self.text is not None and not self.borrowed_text:
                         self.text.freeze()
                         if self.cue_cache:
-                            self.slots = CueSlots(
+                            self.slots = cue_slots(
                                 self.text, self.prompts, swap=self.swap
                             )
                 side.synchronize()

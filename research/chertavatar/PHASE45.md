@@ -1,6 +1,6 @@
 # Phase 4.5 experiment log
 
-**Use the four-step CUDA graph when the model stays warm.** Whole blocks are suitable when all the audio is ready. The split path exposes a boundary after 16 frames for a scheduler to handle an interruption. Both use the full prompt cache. This code runs offline and leaves the deployed worker, weights and call settings unchanged.
+**Use the four-step CUDA graph when the model stays warm.** Whole blocks are suitable when all the audio is ready. The split path exposes a boundary after 16 frames for a scheduler to handle an interruption. Both benchmarks below use the full prompt cache. The [optional compact bank](phase45/PROMPT_BANK.md) saves memory at a small latency cost on cue changes. This code runs offline and leaves the deployed worker, weights and call settings unchanged.
 
 [Full study][study] · [Original run ledger][ledger] · [Follow-up runs][follow] · [Public inputs][public]
 
