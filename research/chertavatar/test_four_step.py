@@ -145,3 +145,40 @@ class FourStepTorchTest(unittest.TestCase):
             memo.install(m),
         ):
             pass
+
+    def test_prompt_capture_without_priming_uses_backend_schedule(self):
+        import sys
+        from pathlib import Path
+        from unittest.mock import patch
+
+        import torch
+
+        def attention():
+            return SimpleNamespace(
+                to_k=torch.nn.Identity(),
+                to_v=torch.nn.Identity(),
+                k_norm=torch.nn.Identity(),
+            )
+
+        # The attentive cue trial captures prompts without priming CUDA graphs.
+        root = str(Path(__file__).resolve().parents[2])
+        fixed = SimpleNamespace(FS=1920, WIDTH=512, HEIGHT=384)
+        history = SimpleNamespace(MAP=("vv", "aa", "va", "av"))
+        with (
+            patch.object(sys, "path", [root, *sys.path]),
+            patch.dict(sys.modules, fixed=fixed, history=history),
+        ):
+            from phase3.graphs import GraphEngine
+
+            block = SimpleNamespace(attn2=attention(), audio_attn2=attention())
+            for steps in (2, 4):
+                with self.subTest(steps=steps):
+                    backend = SimpleNamespace(
+                        sigmas=range(steps + 1), prompt_contexts={"speaking": object()}
+                    )
+                    helper = GraphEngine(freeze_text=True, normalized_text=True)
+                    helper.model = SimpleNamespace(transformer_blocks=[block])
+                    with helper.capture_text(backend):
+                        projections = backend.prompt_cache.projections
+                        self.assertEqual([p.steps for p in projections], [steps] * 4)
+                    self.assertIsNone(backend.prompt_cache)

@@ -216,6 +216,13 @@ def snapshot(dst, src, *, shared=False):
     dst.populated = True
 
 
+def _solver_steps(sigmas):
+    steps = len(sigmas) - 1
+    if steps not in (2, 4):
+        raise ValueError("Expected two or four solver evaluations")
+    return steps
+
+
 class GraphEngine(Engine):
     def __init__(
         self,
@@ -349,7 +356,9 @@ class GraphEngine(Engine):
         from realtime.gpu.prompt_cache import FixedPromptCache
 
         blocks = self.model.transformer_blocks
+        # Attentive cue trials also capture text directly, before prime().
         self.schedule = b.sigmas
+        steps = _solver_steps(self.schedule)
         names = ("speaking", "quiet", "onset") if self.cue_cache else ("speaking",)
         self.prompts = {name: b.prompt_contexts[name] for name in names}
         slots = [
@@ -364,9 +373,7 @@ class GraphEngine(Engine):
                     if key == "k_norm":
                         attn.to_k = torch.nn.Sequential(attn.to_k, attn.k_norm)
                         attn.k_norm = torch.nn.Identity()
-            b.prompt_cache = self.text = FixedPromptCache(
-                blocks, self.evaluations, names
-            )
+            b.prompt_cache = self.text = FixedPromptCache(blocks, steps, names)
             bound = [
                 getattr(module, key) for module, key, _ in slots if key != "k_norm"
             ]
@@ -386,9 +393,7 @@ class GraphEngine(Engine):
             )
         self.embedding_cache = None
         self.model = b.modules.transformer.velocity_model
-        self.evaluations = len(b.sigmas) - 1
-        if self.evaluations not in (2, 4):
-            raise ValueError("Expected two or four solver evaluations")
+        self.evaluations = _solver_steps(b.sigmas)
         if self.reuse_history:
             from .selective import HistoryReuse
 
