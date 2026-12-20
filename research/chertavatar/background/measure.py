@@ -4,11 +4,11 @@ import argparse
 import hashlib
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 
 def portrait_mask(path, width):
+    import cv2
     import mediapipe as mp
 
     image = cv2.imread(str(path))
@@ -44,12 +44,16 @@ def portrait_mask(path, width):
 
 
 def residual(frame, opening, mask):
+    import cv2
+
     # A common shift in any color channel has zero spatial standard deviation.
     _, spread = cv2.meanStdDev(frame.astype(np.float32) - opening, mask=mask)
     return float(np.sqrt(np.mean(spread**2)))
 
 
 def measure(path, keep):
+    import cv2
+
     if keep.dtype != bool or keep.ndim != 2 or keep.all() or not keep.any():
         raise ValueError("Expected protected and exterior tiles")
     shape = tuple(size * 32 for size in keep.shape)
@@ -82,6 +86,14 @@ def measure(path, keep):
     return count, float(np.mean(values))
 
 
+def compare(paths, keep):
+    """Check the comparison horizon before printing any scores."""
+    results = [(path, *measure(path, keep)) for path in paths]
+    if len({count for _, count, _ in results}) != 1:
+        raise ValueError("Compare recordings with the same number of frames")
+    return results
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("portrait", type=Path)
@@ -89,6 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, choices=(512, 640), required=True)
     parser.add_argument("--movies", type=Path, nargs="+")
     args = parser.parse_args()
+    import cv2
+
     cv2.setNumThreads(1)
     keep = portrait_mask(args.portrait, args.width)
     portrait_id = hashlib.sha256(args.portrait.read_bytes()).hexdigest()
@@ -99,8 +113,8 @@ if __name__ == "__main__":
             )
         if not matches:
             raise ValueError("Input mask changed")
-        for path in args.movies:
-            print(path, "frames and mean local change", *measure(path, keep))
+        for path, count, value in compare(args.movies, keep):
+            print(path, "frames and mean local change", count, value)
     else:
         with args.mask.open("xb") as f:
             np.savez(f, keep=keep, portrait=portrait_id)

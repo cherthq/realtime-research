@@ -4,6 +4,7 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
@@ -45,6 +46,31 @@ class Evidence(unittest.TestCase):
                 path.write_text("".join(altered))
                 with self.assertRaises(ValueError):
                     groups(path)
+
+    def test_two_step_adapter_is_always_verified(self):
+        from background.render import checked_adapter
+
+        fixed = SimpleNamespace(
+            AP="sampler.pt", ADAPTER="pinned", sha=lambda _: "different"
+        )
+        with self.assertRaisesRegex(ValueError, "Unexpected two-step adapter"):
+            checked_adapter(fixed)
+        fixed.sha = lambda _: "pinned"
+        self.assertEqual(checked_adapter(fixed), "pinned")
+
+    def test_equal_scoring_horizons(self):
+        from background.measure import compare
+
+        paths = ["baseline", "mixed"]
+        with (
+            patch("background.measure.measure", side_effect=[(89, 13), (57, 7)]),
+            self.assertRaisesRegex(ValueError, "same number of frames"),
+        ):
+            compare(paths, None)
+        with patch("background.measure.measure", side_effect=[(89, 13), (89, 7)]):
+            self.assertEqual(
+                compare(paths, None), [("baseline", 89, 13), ("mixed", 89, 7)]
+            )
 
     @unittest.skipUnless(
         importlib.util.find_spec("cv2"), "Needs the scoring environment"

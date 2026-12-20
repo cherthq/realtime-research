@@ -53,6 +53,8 @@ The stress script (`drift1`) interleaves speech, stops and pauses. The natural p
 Use the [offline study setup](../README.md#rerun-generation-and-scoring), the pinned sampler adapter and FFmpeg with libx264rgb. Run from the repository root. Set `MP` to a Python with MediaPipe 0.10.21 and OpenCV 4.11, `PY` to the AvatarForever interpreter, `CHERT_ASSETS` to the study assets and `AUDIO` to a 48 kHz mono 16-bit PCM WAV. The default 48 blocks need 61.44 seconds including lookahead. Use a fresh output directory for each run.
 
 ```bash
+# Install once for 16-frame replay. Whole blocks need no LiveKit package.
+"$PY" -m pip install livekit==1.2.0
 export PYTHONPATH="$PWD:$PWD/research/chertavatar/replay"
 export AVATAR_RESOLUTION=512x384 CHERT_JOB=room16
 export CHERT_OUTPUT="$PWD/runs/background"
@@ -65,4 +67,8 @@ mask="$CHERT_OUTPUT/$CHERT_JOB.npz"
   --movies "$CHERT_OUTPUT/$CHERT_JOB"/{baseline,mixed}.mkv
 ```
 
-For whole blocks use `--packet 32` and the seed in the paired table. To change resolution set `AVATAR_RESOLUTION=640x480` before starting Python and regenerate the mask with `--width 640`. A new WAV tests the method on a different input. Exact replay of a recorded row requires the same local WAV.
+For whole blocks use `--packet 32` and the seed in the paired table. To change resolution set `AVATAR_RESOLUTION=640x480` before starting Python and regenerate the mask with `--width 640`.
+
+The 16-frame checkpoint bank imports LiveKit locally. No room or account is required. Each run checks the adapter before loading the renderer. The scoring command checks that all movies have the same decoded frame count before printing any comparison.
+
+A new WAV tests the method on a different input. Exact replay of a recorded row requires the same local WAV.

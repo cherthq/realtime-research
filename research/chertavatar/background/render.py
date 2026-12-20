@@ -7,22 +7,22 @@ import time
 import wave
 from contextlib import nullcontext
 from dataclasses import replace
+from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
-import fixed as f
 import numpy as np
-from inputs import ROOT
-from realtime.contracts import AudioChunk
-
-from ..phase2.resident import SessionBank
-from ..phase2.stream import Edge, Request
-from .mix import opening_mix
 
 
 def packets(backend, pcm, split, blocks):
     """Advance only the committed branch, with the same seven-frame lookahead."""
+    import fixed as f
+    from realtime.contracts import AudioChunk
+
     if split:
+        from ..phase2.resident import SessionBank
+        from ..phase2.stream import Edge, Request
+
         owner = object()
         bank = SessionBank(backend, owner, 7)
         parent = Edge(0, 0)
@@ -52,6 +52,11 @@ def packets(backend, pcm, split, blocks):
 
 
 def render(backend, args, pcm, mask, use_mix):
+    import fixed as f
+    from inputs import ROOT
+
+    from .mix import opening_mix
+
     backend.seed = args.seed
     backend.open_session(args.portrait)
     preview = backend.listening.preview
@@ -121,6 +126,15 @@ def render(backend, args, pcm, mask, use_mix):
     return {"render_ms": times, "rng_sha256": f.hasharr(backend.generator.get_state())}
 
 
+def checked_adapter(f):
+    # This replay always uses two steps, even for job names that skip the
+    # adapter check in the shared four-step research loader.
+    actual = f.sha(f.AP)
+    if actual != f.ADAPTER:
+        raise ValueError("Unexpected two-step adapter")
+    return actual
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("portrait", type=Path)
@@ -134,6 +148,14 @@ def main():
         parser.error("The checkpoint bank fixes its seed to 12029")
     if args.blocks < 3:
         parser.error("Need opening, recent and current blocks")
+    if args.packet == 16 and find_spec("livekit") is None:
+        parser.error(
+            "16-frame replay requires livekit==1.2.0 in the renderer environment"
+        )
+
+    import fixed as f
+    from inputs import ROOT
+
     with wave.open(str(args.audio), "rb") as audio:
         if audio.getparams()[:3] != (1, 2, 48000):
             parser.error("Expected 48 kHz mono signed 16-bit PCM")
@@ -147,6 +169,7 @@ def main():
         mask = data["keep"]
     if mask.dtype != bool or mask.shape != (f.HEIGHT // 32, f.WIDTH // 32):
         parser.error("Wrong mask for this resolution")
+    adapter_sha = checked_adapter(f)
     ROOT.mkdir(parents=True, exist_ok=False)
     backend = f.start()
     with f.sampler(backend, 2):
@@ -156,7 +179,7 @@ def main():
         raise ValueError("Unmatched random streams")
     report = {
         "steps": 2,
-        "adapter_sha256": f.ADAPTER,
+        "adapter_sha256": adapter_sha,
         "seed": args.seed,
         "packet": args.packet,
         "grid": [f.WIDTH, f.HEIGHT],
