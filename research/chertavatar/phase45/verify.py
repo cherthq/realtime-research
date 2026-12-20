@@ -1,6 +1,8 @@
 """Compare matched four-step renderers on one GPU with no private inputs."""
 
 import argparse
+import hashlib
+import json
 import time
 
 import numpy as np
@@ -12,11 +14,15 @@ def audio(blocks):
     fs = 48000
     pcm = np.zeros((32 * blocks + 7) * (fs // 25), dtype=np.int16)
     t = np.arange(2 * fs) / fs
-    pcm[fs : 3 * fs] = 4096 * np.sin(2 * np.pi * 180 * t)
+    tone = 4096 * np.sin(2 * np.pi * 180 * t)
+    # Revisit both cue changes in longer runs, without changing the six-block case.
+    for offset in range(fs, len(pcm), 6 * 32 * (fs // 25)):
+        target = pcm[offset : offset + len(tone)]
+        target[:] = tone[: len(target)]
     return pcm
 
 
-def engine(backend, width, *, compact=False):
+def engine(backend, width):
     from phase3.graphs import GraphEngine
     from phase3.pixels import PixelFusion
     from phase3.rms import ExactNorm
@@ -35,18 +41,13 @@ def engine(backend, width, *, compact=False):
         prepared_audio="graph",
         cue_cache=True,
         normalized_text=True,
-        swap_cues=not compact,
+        swap_cues=True,
     )
     graph.window = width
     graph.pixels = PixelFusion()
     if width == 16:
         warm_decoder(backend, graph)
-    if compact:
-        from .resident import SingleBank
-
-        SingleBank().prime(graph, backend)
-    else:
-        graph.prime(backend, reclaim=True)
+    graph.prime(backend, reclaim=True)
     if width == 16:
         install(graph)
     return graph
@@ -126,11 +127,7 @@ def block(b, saved, data, start, width, graph):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "mode",
-        choices=("whole", "split", "compact"),
-        help="compact uses the split renderer with a single active prompt bank",
-    )
+    parser.add_argument("mode", choices=("whole", "split"))
     parser.add_argument(
         "--blocks", type=int, choices=range(4, 33), default=6, metavar="4..32"
     )
@@ -150,13 +147,14 @@ def main():
         # graph pool. Retain only digests while replaying the second pass.
         before = thermal.sample()
         reference = []
+        changes = []
         times = {"eager": [], "graph": []}
         g = None
         for name, samples in times.items():
             f.put(b, initial)
             torch.cuda.empty_cache()
             if name == "graph":
-                g = engine(b, width, compact=args.mode == "compact")
+                g = engine(b, width)
             block(b, initial, data[: 39 * f.FS], 0, width, g)
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
@@ -165,7 +163,10 @@ def main():
             for i in range(args.blocks):
                 start = i * 32
                 pcm = data[start * f.FS : (start + 39) * f.FS]
+                prior = g.slots.switches if g else 0
                 state, frames, ms = block(b, state, pcm, start, width, g)
+                if g:
+                    changes.append(g.slots.switches - prior)
                 samples.append(ms)
                 signature = (f.hasharr(frames), digest(state))
                 if g is None:
@@ -176,7 +177,7 @@ def main():
             del state, frames
         if g.replays - start_count != args.blocks * 4 * (32 // width):
             raise ValueError("Not every evaluation used the captured graph")
-        thermal.verify(before, thermal.sample())
+        counters = thermal.verify(before, thermal.sample())
         report = {
             "mode": args.mode,
             "exact": args.blocks,
@@ -186,8 +187,12 @@ def main():
             },
             "graph_peak_bytes": torch.cuda.max_memory_allocated(),
             "prompt_bytes": g.stats()["text_bytes"],
-            "switches": g.slots.switches,
-            "checked_projections": getattr(g.slots, "checks", 0),
+            "switches": sum(changes),
+            "switches_by_block": changes,
+            "p95_ms": {k: float(np.percentile(v, 95)) for k, v in times.items()},
+            "thermal_counters": counters,
+            "pcm_sha256": f.hasharr(data),
+            "trace_sha256": hashlib.sha256(json.dumps(reference).encode()).hexdigest(),
         }
         print(report)
         f.write("complete.json", report)

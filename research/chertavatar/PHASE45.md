@@ -1,20 +1,16 @@
 # Phase 4.5 experiment log
 
-**Decision.** Keep four-step graph replay at 512 × 384. Use the split path when the caller can interrupt. Use the compact prompt bank only when memory is tight. Both changes are opt-in research code. The deployed worker, model weights and playback settings are unchanged.
+**Use the four-step CUDA graph when the model stays warm.** Whole blocks are suitable when all the audio is ready. The split path lets a caller interrupt between two halves. Both use the full prompt cache. This code runs offline and leaves the deployed worker, weights and call settings unchanged.
 
-[Full study][study] · [Original run ledger][ledger] · [Follow-up runs][follow] · [Repeat the public comparison][public]
+[Full study][study] · [Original run ledger][ledger] · [Follow-up runs][follow] · [Public inputs][public]
 
-## What earned a place in the renderer
+## Isolate CUDA replay
 
-The [paired timings][timings] cover 20 synthetic StreamEval development inputs on one H100, BF16, at 25 source ticks/s with a 24 FPS display cap. Each comparison held the sampler, prompt, input, initial state and random stream fixed. Timings include warm rendering and synchronized RGB readback. Each graph matched its own control on all 1,648 blocks, including pixels and saved state.
+Run eager and graph execution at the same width, BF16, 512 × 384, with four evaluations, the same 48 kHz audio, portrait, random stream and initial state. Compare each path to its own control. The whole and split renderers can see different future audio. The split timing covers both halves together.
 
-| Contribution | Control → result | What it buys |
-| --- | --- | --- |
-| Four-step graph, whole block | 890 → 434 ms per 32 ticks, **2.05×** | Fastest when the full audio window is ready. A separate prompt-cached worker took 866 ms. |
-| Same graph optimizations, two replaceable halves | 1,723 → 740 ms per 32 ticks, **2.33×** | All 3,296 halves met 640 ms. The eager split missed all of them. Front and back p95 were 491 and 359 ms. |
-| [Compact prompt bank][memory] on the split path | 13.50 → **4.69 GiB** of prompt storage | Frees 8.81 GiB after initialization. Median block time rose from 747 to 793 ms in a separate 20-block check. All 20 outputs and states matched. |
+Timing starts after restoring the block and synchronizing CUDA. It includes generation through synchronized RGB readback. Loading, graph capture, warm-up, hashes, cooling and playback are outside the interval. Use the output hashes to reject mismatched runs. This measures rendering only.
 
-Times are pooled medians. Speedups are the median of per-input ratios. Whole and split see different amounts of future audio and can generate different pictures. The public split measurement used the compact bank. It checks 2,304 projections before releasing duplicates, so startup still needs space for all three profiles.
+The [earlier 20-input study][timings] recorded 890 → 434 ms per whole block with the same prompt settings. Its split timing also changed prompt storage. Keep that result separate from the CUDA-only comparison here.
 
 ## What we left out and why
 
@@ -42,12 +38,12 @@ unset PYTORCH_ALLOC_CONF
 export PYTHONPATH="$PWD/../..:$PWD:$PWD/replay:$PWD/playground${PYTHONPATH:+:$PYTHONPATH}"
 export CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python -m unittest -q test_four_step
-for mode in whole split compact; do
-  CHERT_JOB="$mode" python -m phase45.verify "$mode"
+for mode in whole split; do
+  CHERT_JOB="$mode" python -m phase45.verify "$mode" --blocks 24
 done
 ```
 
-[The check](phase45/verify.py) uses a bundled portrait and a synthetic tone between silent intervals. It runs six blocks per mode by default. Each path carries its own state. It checks pixels, history, reference, audio, cue, random state, graph usage and thermal counters before writing `$CHERT_OUTPUT/<mode>/complete.json`.
+[The check](phase45/verify.py) uses a bundled portrait and a synthetic tone between silent intervals. The command runs 24 blocks per mode with four quiet and speech cycles. Use the six-block default for a smoke test. Each path carries its own state. It checks pixels, history, reference, audio, cue, random state, graph usage and thermal counters before writing `$CHERT_OUTPUT/<mode>/complete.json`.
 
 An initial full-bank split check exhausted the H100 when the eager decoder ran alongside the captured graphs. The checker now runs the reference first and retains only its fingerprints. This tests parity in a small sample. Use the [archived public protocol][public] for randomized timing comparisons.
 
@@ -56,7 +52,6 @@ An initial full-bank split check exhausted the H100 when the eager decoder ran a
 [follow]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/evidence/phase45/follow/runs.csv
 [public]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/phase45/EXTERNAL.md#reproduce-the-public-input-timing-check
 [timings]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/evidence/phase45/external_speed.csv
-[memory]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/evidence/phase45/service.csv
 [reuse]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/evidence/phase45/reuse.csv
 [motion]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/evidence/phase45/long_ratios.csv
 [decisions]: https://github.com/cherthq/realtime-research/blob/aa8c6372b636c2aa121c0d8e0f89be0184ab9c11/research/chertavatar/phase45/CHOICES.md

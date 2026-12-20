@@ -24,51 +24,16 @@ class FourStepTest(unittest.TestCase):
         self.assertTrue(pcm[32 * 1920 : 64 * 1920].any())
         self.assertFalse(pcm[96 * 1920 :].any())
 
+    def test_repeated_workload_includes_cue_changes_and_partial_tail(self):
+        half = 6 * 32 * 1920
+        track = audio(12)
+        self.assertTrue(np.array_equal(track[:half], track[half : 2 * half]))
+        self.assertTrue(np.array_equal(audio(8), track[: (8 * 32 + 7) * 1920]))
+        self.assertFalse(track[-7 * 1920 :].any())
+
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "requires torch")
 class FourStepTorchTest(unittest.TestCase):
-    def test_compact_bank_checks_bits_and_skips_repeated_cues(self):
-        import torch
-
-        from phase45.resident import SingleBank, same
-
-        with self.assertRaises(ValueError):
-            same(torch.tensor([0.0]), torch.tensor([-0.0]))
-        bank = SingleBank()
-        bank.profile = "speaking"
-        bank.keys = [(0, s) for s in range(4)]
-        bank.static = {key: [torch.zeros(1)] for key in bank.keys}
-        bank.recorded = {
-            ("quiet", *key): [torch.tensor([key[1] + 1.0])] for key in bank.keys
-        }
-        calls = []
-        bank.graph = SimpleNamespace(replay=lambda: calls.append("replay"))
-        bank.stage("quiet")
-        bank.stage("quiet")
-        self.assertEqual(calls, ["replay"])
-        self.assertEqual(
-            [bank.static[key][0].item() for key in bank.keys], [1, 2, 3, 4]
-        )
-        with self.assertRaises(ValueError):
-            bank.stage("not-a-cue")
-        self.assertEqual(bank.profile, "quiet")
-
-    def test_interrupted_projection_requires_a_fresh_bank(self):
-        from phase45.resident import SingleBank
-
-        bank = SingleBank()
-        bank.keys = []
-        bank.profile = "quiet"
-
-        def cancel():
-            raise RuntimeError("cancelled")
-
-        bank.graph = SimpleNamespace(replay=cancel)
-        with self.assertRaisesRegex(RuntimeError, "cancelled"):
-            bank.stage("onset")
-        with self.assertRaisesRegex(RuntimeError, "interrupted"):
-            bank.stage("quiet")
-
     def test_four_step_cues_preserve_addresses_and_order(self):
         import torch
 
