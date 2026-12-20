@@ -1,0 +1,6 @@
+job,portrait,checked,whole,same_rgb,from_start,controls,spliced
+color04,call04,63,False,0,0,48,72
+early04,call04,54,False,0,0,48,72
+color09,call09,92,False,0,236,24,36
+wholecolor,call04,112,True,,,,
+wholecolor,call09,92,True,,,,

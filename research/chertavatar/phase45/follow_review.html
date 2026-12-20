@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ChertAvatar · Motion review</title>
+<style>
+:root{color-scheme:dark;--main:#f5f6f8;--line:#373e45;--ink:#111519;--muted:#b6c0c5;--accent:#adeacb}
+*{box-sizing:border-box}
+body{margin:0 auto;font:16px/1.5 system-ui,sans-serif;color:var(--main);background:var(--ink);max-width:1072px;padding:20px 24px 36px}
+header,nav,.row,.choice,.fields{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,.row,nav{justify-content:space-between}
+header{padding:6px 0 16px;border-bottom:1px solid var(--line)}
+b{font-size:19px;letter-spacing:-.04em}
+small,.kicker,.sides{font:600 12px/1.5 ui-monospace,monospace;color:var(--accent);letter-spacing:.06em}
+h1{margin:18px 0 6px;font-size:clamp(22px,4vw,32px);font-weight:580;letter-spacing:-.034em;line-height:1.2}
+p{margin:6px 0 15px;color:var(--muted)}
+button{color:var(--main);border:1px solid #49525d;background:#20272e;border-radius:8px;font:inherit;font-size:14px;font-weight:530;cursor:pointer;padding:8px 14px}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,button:not(:disabled):hover{border-color:var(--accent);outline:1px solid var(--accent)}
+button[aria-pressed=true],#next:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.sides{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:6px 0}
+video{display:block;width:100%;background:black;aspect-ratio:8/3;border-radius:10px}
+figure{margin:0;position:relative}
+figure::after{content:"";position:absolute;top:0;bottom:52px;left:50%;background:var(--ink);width:2px;pointer-events:none}
+.choice{margin:14px 0}
+.choice strong{margin-right:6px}
+.fields{margin:6px 0;color:var(--muted)}
+.fields strong{color:var(--main);min-width:74px;font-size:14px}
+.fields button{padding:5px 10px;font-size:13px}
+nav{margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+#info{color:var(--muted);font-size:13px;margin-top:9px}
+progress{width:110px;height:8px;accent-color:var(--accent)}
+@media(max-width:620px){body{padding:12px}.choice strong{width:100%}.fields{gap:5px}.fields button,button{font-size:13px;padding:7px}.fields strong{width:100%}progress{display:none}}
+</style>
+<header><b>ChertAvatar</b><div class="row"><span class="kicker" id="panel"></span><progress value="0" max="32"></progress></div></header>
+<main>
+<h1>Which movement looks more natural?</h1>
+<p>Play both sides at normal speed with sound. They share one recording. Look at the face and shoulders during speech and pauses.</p>
+<div class="row"><small id="counter"></small><button id="again">Replay</button></div>
+<div class="sides"><span>A</span><span>B</span></div>
+<figure><video id="movie" controls playsinline preload="metadata" loop></video></figure>
+<div class="choice" role="group" aria-label="Preference"><strong>My choice</strong>
+<button data-vote="A">Prefer A</button><button data-vote="B">Prefer B</button>
+<button data-vote="Tie">Tie</button><button data-vote="Neither">Neither</button></div>
+<div id="tags"></div>
+<nav><button id="prev">← Back</button><small id="count" aria-live="polite"></small><div class="row"><button id="save">Export ratings</button><button id="next">Next →</button></div></nav>
+<div id="info" role="status">Mark any defects you see on each side. Leave the tags empty if nothing looks wrong. Ratings stay on this device.</div>
+</main>
+<script>
+const study=/*STUDY*/;
+const el=id=>document.getElementById(id), scenes=study.scenes, movie=el('movie');
+const storage='motion-v1-'+study.panel+'-'+scenes.map(s=>s.sha256.slice(0,8)).join('');
+const votes=scenes.map(s=>({sha256:s.sha256, choice:null, A:[], B:[]}));
+try {
+ const old=JSON.parse(localStorage.getItem(storage));
+ if(Array.isArray(old)&&old.length===scenes.length&&old.every((v,i)=>v.sha256===votes[i].sha256))old.forEach((v,i)=>votes[i]=v);
+} catch{}
+let idx=Math.max(0,votes.findIndex(v=>!v.choice));
+const selectors=[...document.querySelectorAll('[data-vote]')];
+el('panel').textContent='PRIVATE  /  PANEL '+study.panel;
+function show(){
+ movie.pause();movie.src='clips/'+scenes[idx].file;movie.playbackRate=1;
+ el('counter').textContent='SCENE '+String(idx+1).padStart(2,'0')+' / '+scenes.length;
+ refresh();
+}
+function refresh(){
+ const v=votes[idx], done=votes.filter(x=>x.choice).length;
+ el('count').textContent=done+' of '+scenes.length+' rated';
+ document.querySelector('progress').value=done;
+ el('prev').disabled=idx===0; el('next').disabled=!v.choice||idx===scenes.length-1;
+ el('save').disabled=done!==scenes.length;
+ for(const b of selectors)b.setAttribute('aria-pressed',String(v.choice===b.dataset.vote));
+ for(const b of document.querySelectorAll('[data-tag]'))b.setAttribute('aria-pressed',String(v[b.dataset.side].includes(b.dataset.tag)));
+}
+function save(){
+ try{localStorage.setItem(storage,JSON.stringify(votes))}catch{el('info').textContent='Storage unavailable. Keep this page open until you export.'}
+ refresh();
+}
+for(const b of selectors)b.onclick=()=>{votes[idx].choice=b.dataset.vote;save()};
+for(const side of ['A','B']){
+ const line=document.createElement('div');line.className='fields';
+ const title=document.createElement('strong');title.textContent=side+' defects';line.append(title);
+ for(const [value,label] of Object.entries({eyes:'Eyes',mouth:'Mouth',motion:'Head / shoulders',color:'Color / lighting'})){
+  const b=document.createElement('button');b.dataset.side=side;b.dataset.tag=value;b.textContent=label;
+  b.setAttribute('aria-label',side+' '+label);
+  b.onclick=()=>{const v=votes[idx], a=v[side];v[side]=a.includes(value)?a.filter(x=>x!==value):a.concat(value);save()};
+  line.append(b);
+ }
+ el('tags').append(line);
+}
+el('prev').onclick=()=>{if(idx){idx--;show()}};
+el('next').onclick=()=>{if(idx+1<scenes.length){idx++;show()}};
+el('again').onclick=()=>{movie.currentTime=0;movie.play()};
+movie.onerror=()=>{el('info').textContent='Playback unavailable. Keep the clips folder beside this page.'};
+el('save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({panel:study.panel,votes},null,2)],{type:'application/json'}));
+ a.download='motion-panel-'+study.panel+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+show();
+</script>
+</html>

@@ -6,6 +6,8 @@ The [new matched tests](PHASE45.md) keep four denoising evaluations. The optimiz
 
 [One-page findings](evidence/phase45/results.md) · [All comparisons](PHASE45.md) · [Run the public test](phase45/EXTERNAL.md#reproduce-the-public-input-timing-check) · [Reproduce and check](phase45/README.md) · [Run log](evidence/phase45/results.tsv)
 
+The [follow-up experiments](phase45/FOLLOW_RESULTS.md) trace the delay from a recorded question to local playback and test where mouth, lighting and movement errors start. The earlier switch saved zero time at the median. Keep the four-step split at 512 × 384 for further tests. Independent viewer ratings and phone measurements are still pending.
+
 ## Earlier two-step and playback studies
 
 **How much faster can a caller see and hear a reply?** In [24 matched replays](PHASE4.md) with an opening prepared in advance, the first packet of listening video reached the test receiver in **0.92 ms** instead of **414.30 ms** at the median. The first reply audio still took **3.26 seconds** after the question. These are local receiver measurements after setup. The live call path and its phone latency remain unverified.

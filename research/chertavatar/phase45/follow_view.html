@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:; connect-src 'none'">
+<title>ChertAvatar · Phase 4.5 study viewer</title>
+<style>
+:root{--ink:#13233e;--ink2:#4a5972;--blue:#234dbe;--warm:#aa500d;--line:#d3dcec;--paper:white;--soft:#eff3fa;--wash:#f4f7fc;--focus:#077987}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,2.8vw,32px);letter-spacing:-.035em;line-height:1.22;font-weight:670}
+h2{font-size:18px;letter-spacing:-.02em}p{color:var(--ink2)}small{font-size:13px;color:var(--ink2)}strong{font-weight:650}
+button,input,select{font:inherit;accent-color:var(--blue);min-width:0}button,select{color:var(--ink);background:var(--paper);cursor:pointer;border:1px solid #bdc9dc;padding:8px 11px;border-radius:7px;font-size:14px;font-weight:550;min-height:40px}
+button:hover,select:hover{background:var(--soft);border-color:#8d9fbe}button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main,.inner{max-width:1192px;padding:0 36px;margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.brand,.split,.actions,nav,.top,.titleRow,.labels,.pair,.fields,.legend,.row,.times,.mobiletime,.metricname{display:flex;align-items:center}
+.top,.split,.titleRow,.labels,.times,.metricname{justify-content:space-between;gap:10px}
+.top{min-height:63px}.brand{gap:11px;font-size:17px;font-weight:680;letter-spacing:-.03em}
+.brand span{font-size:14px;font-weight:500;color:var(--ink2);border-left:1px solid var(--line);padding-left:14px;margin-left:4px;letter-spacing:0}
+.private{display:flex;align-items:center;gap:6px;font-weight:550}
+nav{gap:32px;overflow-x:auto;scrollbar-width:thin}
+nav button{color:var(--ink2);border:none;border-bottom:3px solid transparent;padding:8px 0 12px;white-space:nowrap;border-radius:0;font-size:15px}
+nav button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:650}
+nav button:hover{background:transparent;color:var(--blue)}
+.titleRow{margin:25px 0 21px}.titleRow p{margin-top:6px;max-width:850px}
+.views{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(315px,1fr);gap:20px;align-items:start}
+.frame,.aside,.panel{border:1px solid var(--line);border-radius:13px;background:var(--paper);overflow:hidden;min-width:0}
+.frame{padding:18px}.fields{gap:13px;flex-wrap:wrap;margin-bottom:14px}.fields label,.field{flex:1;display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}
+.fields .wide{flex:2.25}.pair{gap:12px;align-items:stretch}
+figure{flex:1;min-width:0}figcaption{display:flex;align-items:center;gap:8px;font-weight:610;margin:0 0 8px;font-size:14px}
+canvas{display:block;width:100%;background:#111924;border-radius:7px}
+.dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--blue);display:inline-block}
+.b{background:var(--warm);border-radius:2px}
+.actions{gap:8px;margin-top:15px}
+.actions button{display:inline-flex;align-items:center;justify-content:center;min-width:39px;padding:0 9px}
+button.main{background:var(--blue);color:#fff;gap:6px;border:none;min-width:84px}
+button.main:hover{background:#163e9b}svg{display:block;flex:none}
+#seek{cursor:pointer;flex:1;height:32px;width:100%;margin:0 5px}
+#clock{min-width:47px;font-size:14px;font-weight:620;text-align:right}
+.under{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;flex-wrap:wrap;color:var(--ink2);font-size:13px}
+.aside>div,.panel{padding:20px}.aside>div+div,.section{border-top:1px solid var(--line)}
+.labels{margin-top:16px;gap:12px;align-items:start}
+.labels>div{flex:1;min-width:0;display:grid;gap:3px}
+.labels strong{font-size:27px;line-height:1.25;font-weight:650;letter-spacing:-.03em}
+.labels>div:first-child strong{color:var(--blue)}.labels>div+div strong{color:var(--warm)}
+#plot{width:100%;height:auto;margin:6px 0 0;cursor:crosshair;touch-action:pan-y}
+#explain{margin-top:9px;font-size:13px}.aside p{font-size:14px}.aside h2+p{margin-top:8px}
+.meter{margin:0 0 15px;display:grid;gap:3px}.meter:last-child{margin:0}.track{height:9px;background:var(--soft);border-radius:3px;position:relative}.fill{height:100%;background:var(--blue);border-radius:3px}
+.meter span{color:var(--ink2);font-size:14px}.section{padding-top:16px;margin-top:16px}
+.row{gap:16px;flex-wrap:wrap;margin-bottom:24px}.row .field{max-width:300px}
+.timing-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}.timing-list strong{font-size:28px;display:block;letter-spacing:-.03em}
+#bands h2{margin-bottom:13px}#bands p,#delay p{font-size:14px}
+.panel .legend{flex-wrap:wrap;gap:14px;margin:12px 0;color:var(--ink2);font-size:13px}.legend>span{display:flex;align-items:center;gap:6px}
+.conf{height:35px;position:relative;background:linear-gradient(90deg,transparent calc(60% - 1px),#8592ac 60%,transparent calc(60% + 1px)),linear-gradient(90deg,transparent 55%,#e5f4ef 55%,#e5f4ef 75%,transparent 75%)}
+.whisker{position:absolute;top:16px;height:3px;background:var(--blue)}
+.point{position:absolute;top:11px;height:13px;width:13px;background:var(--blue);border-radius:50%;transform:translateX(-50%)}
+.interval{margin-top:18px}.interval strong{font-size:21px}.axis{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px}
+#bands summary{font-weight:600;font-size:15px;color:var(--blue);cursor:pointer}
+#bands table{font-variant-numeric:tabular-nums}
+@media(max-width:460px){#bands table{font-size:12px}#bands th,#bands td{padding:8px 3px}}
+.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:9px 7px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--ink2)}
+.details{padding:19px 0 26px;color:var(--ink2);font-size:13px;max-width:100ch}
+#lightcurve{display:block;width:100%;margin:12px 0 2px}
+#lumaset{width:100%}
+#luma #at0{color:var(--warm)}#luma #at16{color:#077987}
+#luma .fields{align-items:flex-end}
+#luma .wide{flex:2}
+#luma .section h2{margin-bottom:4px}
+nav .compact{display:none}
+@media(max-width:750px){nav{gap:0;justify-content:space-between}nav .desktop{display:none}nav .compact{display:inline}}
+@media(max-width:370px){nav button[data-view]{font-size:12px}}
+#oops{padding:14px;background:#ffebdb;color:#822513;margin-bottom:12px}
+[hidden]{display:none!important}
+@media(max-width:940px){
+main,.inner{padding:0 21px}.views{grid-template-columns:1fr;gap:14px}.aside{display:grid;grid-template-columns:1fr 1fr}.aside>div+div{border-top:0;border-left:1px solid var(--line)}
+.fields .wide{flex:1.6}.frame{padding:16px}.titleRow{margin:19px 0 15px}nav{gap:23px}
+}
+@media(max-width:610px){
+main,.inner{padding:0 14px}.top{min-height:54px}.brand{font-size:16px;gap:8px}.brand span{font-size:13px;padding-left:9px}.private{font-size:12px}.private span{display:none}
+nav{gap:0;justify-content:space-between}nav button{font-size:13px;padding:9px 0;min-height:42px}nav .desktop{display:none}
+.titleRow p{font-size:14px}.frame{padding:12px}.fields{gap:9px;margin-bottom:12px}.fields .wide{flex:1 0 100%;order:-1}button,select{min-height:42px}
+.pair{gap:7px}figcaption{font-size:12px;gap:5px;line-height:1.3;min-height:31px;margin-bottom:4px}.dot{width:8px;height:8px}
+.actions{gap:6px;display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;margin-top:8px}
+#seek{grid-row:1;grid-column:1 / -1;margin:0;height:24px}#clock{grid-column:4}
+.under{margin-top:10px;padding-top:9px;font-size:12px;gap:4px}.aside{display:block}.aside>div+div{border-top:1px solid var(--line);border-left:0}
+.aside>div,.panel{padding:15px}.labels{margin-top:12px}.labels strong{font-size:23px}.timing-list{gap:6px}.timing-list strong{font-size:21px}.timing-list small{font-size:11px}.row .field{max-width:none;flex:1 0 130px}
+.interval small{font-size:12px}.interval strong{font-size:18px}.interval .split{align-items:end}.interval .split span{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="inner">
+<div class="top">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke-width="3"><path stroke="#234dbe" d="m4 10 8-6h10l6 7v10l-8 7H10l-6-7z"/><path stroke="#aa500d" d="m10 13 6-4 6 4v6l-6 4-6-4z"/></svg>ChertAvatar<span>Phase 4.5</span></div>
+  <small class="private"><svg width="15" height="15" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg> Private<span>study viewer</span></small>
+</div>
+<nav aria-label="Experiments">
+<button data-view="face" aria-pressed="true"><span class="desktop">Facial </span><span style="text-transform:capitalize">motion</span></button>
+<button data-view="color">Color<span class="desktop"> drift</span></button>
+<button data-view="light"><span class="desktop">Brightness</span><span class="compact">Light</span></button>
+<button data-view="time"><span class="desktop">Response </span><span style="text-transform:capitalize">timing</span></button>
+<button data-view="size">Resolution</button>
+</nav>
+</div></header>
+<main>
+<div class="titleRow"><div><h1 id="title"></h1><p id="intro"></p></div></div>
+<div id="oops" role="alert" hidden></div>
+<section id="player" class="views" aria-label="Matched frames">
+<div class="frame">
+  <div class="fields" id="facefields">
+    <label>Portrait<select id="person"></select></label>
+    <label>Seed<select id="seed"></select></label>
+    <label class="wide">Compare<select id="comparison">
+      <option>Whole vs split in silence</option><option>Effect of earlier speech</option>
+      <option>First word after silence</option><option>First word after speech</option>
+      <option>Change opening only</option><option>Change recent video only</option><option>Change next draw only</option>
+    </select></label>
+    <label id="altField" hidden>Swap from<select id="altSeed"></select></label>
+  </div>
+  <div class="fields" id="colorfields">
+    <label>Boundary<select id="scene"></select></label>
+    <label class="wide">Compare<select id="swap"><option>Replace recent history</option><option>Reverse the swap</option><option>Whole vs split</option><option>Standard vs short decoder</option><option>Mean vs spatial pattern</option><option>Reverse the component swap</option></select></label>
+  </div>
+  <div class="pair">
+  <figure><figcaption><i class="dot"></i><span id="left"></span></figcaption><canvas id="a" aria-label="First continuation"></canvas></figure>
+  <figure><figcaption><i class="dot b"></i><span id="right"></span></figcaption><canvas id="b" aria-label="Second continuation"></canvas></figure>
+  </div>
+  <video muted playsinline preload="auto" id="film" hidden></video>
+  <div class="actions">
+    <button id="play" class="main">Play</button>
+    <button id="back" aria-label="Previous frame" title="Previous frame"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2 2h2v12H2z M14 2 5 8l9 6z"/></svg></button>
+    <button id="next" aria-label="Next frame" title="Next frame"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M12 2h2v12h-2z M2 2l9 6-9 6z"/></svg></button>
+    <input id="seek" type="range" min="0" max="95" step="1" value="0" aria-label="Frame">
+    <output id="clock" for="seek"></output>
+  </div>
+  <div class="split under"><span id="source"></span><span>25 fps · Muted · One playback clock</span></div>
+</div>
+<aside class="aside">
+<div>
+  <label class="field">Measure<select id="metric"></select></label>
+  <div class="labels">
+    <div><small id="la"></small><strong id="va"></strong></div>
+    <div><small id="lb"></small><strong id="vb"></strong></div>
+  </div>
+  <svg id="plot" viewBox="0 0 330 158" role="img" aria-label="Time traces"></svg>
+  <p id="explain"></p>
+</div>
+<div><h2 id="note"></h2><p id="read"></p>
+<div id="cutControls" class="actions" hidden><button id="before">Before cut</button><button id="after">After cut</button><button id="peak">Peak</button></div>
+</div>
+</aside>
+</section>
+<section id="luma" class="views" hidden>
+  <div class="panel">
+    <div class="fields">
+      <label class="wide">Comparison<select id="lumaset"></select></label>
+      <label>Portrait<select id="lumaperson"></select></label>
+    </div>
+    <h2 id="lighttitle">Absolute brightness change</h2>
+    <p id="lightsub">Median per source tick on a 0–255 scale</p>
+    <svg id="lightcurve" role="img" aria-label="Frame brightness changes by position in the block"></svg>
+    <div class="split"><small>Start of block</small><small>Midpoint</small><small>Last tick</small></div>
+    <div class="section"><h2 id="peaklabel"></h2><p id="lumanote"></p></div>
+  </div>
+  <aside class="aside">
+    <div><h2>One 32-frame block</h2>
+      <div class="labels"><div><small>At the start</small><strong id="at0"></strong></div><div><small>At tick 16</small><strong id="at16"></strong></div></div>
+      <p class="section" id="lumabase"></p>
+    </div>
+    <div><h2>What counts as flicker?</h2><p id="lightcaveat"></p></div>
+  </aside>
+</section>
+<section id="delay" class="views" hidden>
+  <div class="panel">
+    <div class="row">
+     <label class="field">Recording<select id="recording"><option value="answer">Answer</option><option value="math">Arithmetic</option><option value="search">Search</option></select></label>
+     <label class="field">Source offset<select id="offset"></select></label>
+    </div>
+    <div id="delaybars"></div>
+    <div class="section"><h2 id="elapsed"></h2><p id="words"></p></div>
+  </div>
+  <aside class="aside">
+   <div><h2>Local first sound</h2><div class="labels"><div><small>Median</small><strong id="median"></strong></div><div><small>95th percentile</small><strong id="p95"></strong></div></div>
+   <p class="section">Three recordings, eight offsets each. The clock starts at the recorded end marker. Microphone uplink, the FaceTime bridge and phone playback are outside it.</p></div>
+   <div><h2 id="savings"></h2><p>The simulated switch could save 320 ms in those cases if the earlier state existed. The median saving is zero. We left the current scheduler in place.</p></div>
+  </aside>
+</section>
+<section id="bands" class="views" hidden>
+  <div class="panel">
+    <div class="fields">
+      <label class="wide">Change under test<select id="contrast"><option>Trim decoder work at 512</option><option>Render at 640 with trimming</option><option>Change both together</option></select></label>
+      <label>Frame clock<select id="sizeclock"><option value="display">24 fps display</option><option value="raw">25 Hz source</option></select></label>
+    </div>
+    <div id="intervals"></div>
+    <div class="section"><p>Each point summarizes shoulder displacement relative to the first configuration. Lines show 95% portrait bootstrap intervals. The shaded range is the 95–115% movement target.</p></div>
+    <details class="section" id="perportrait"><summary>Compare the eight portraits</summary>
+      <div class="tablewrap"><table aria-label="Shoulder displacement per portrait"><thead><tr><th>Portrait</th><th>320 ms</th><th>1.28 s</th><th>2.56 s</th></tr></thead><tbody id="rowset"></tbody></table></div>
+      <p class="section">Each row summarizes four paired repeats. The chart and these rows use medians of log ratios, converted back to percentages.</p>
+    </details>
+  </div>
+  <aside class="aside">
+    <div><h2>Timing windows</h2><p id="sizeclocknote"></p><p class="section">Eight portraits across four repeats. The same motion tracker sees 512 × 384 frames in every condition. The larger render is downsampled first.</p></div>
+    <div><h2>How to read this</h2><p>100% means equal displacement. Smaller values can describe smoother transitions or less motion. These measurements alone cannot tell which clip looks more human.</p></div>
+  </aside>
+</section>
+<p class="details" id="foot"></p>
+</main>
+<script>
+"use strict";
+const study=__STUDY__;
+const $=id=>document.getElementById(id), text=(id,v)=>{$(id).textContent=v}, sel=id=>$(id).selectedIndex;
+const video=$("film"), xy=["a","b"], api=[["lip","Mouth opening"],["lid","Eyelid opening"]], colorMetrics=[["green","Green coverage · larger of both"],["all","Green coverage · full frame"],["center","Green coverage · center"]];
+let mode="face", crop, signals, last=0, pauseAt=0, lastSrc="", animation=0;
+const option=(id,pairs)=>$(id).replaceChildren(...pairs.map(([v,t])=>new Option(t,v)));
+const show=(id,visible)=>$(id).hidden=!visible;
+function err(message){text("oops",message);show("oops",true)}
+window.addEventListener("error",ev=>err(ev.message || "Unable to load this private recording."));
+video.onerror=()=>err("This video is unavailable. Keep the media folders next to this page and open it in Chrome or Edge.");
+const seconds=t=>(t/25).toFixed(2)+" s";
+const keys=Object.keys(study.faces);
+option("person",keys.map(k=>[k,k.slice(-2)]));
+option("seed",study.faces[keys[0]].rows.map(r=>[r.seed,r.seed]));
+if(!Object.keys(study.grid).length)$("comparison").length=4;
+option("scene",study.color.map((c,i)=>[i,c.portrait.slice(-2)+" · Block "+c.source]));
+const titles={
+ light:["Where does brightness change?","Each 32-frame block covers 1.28 seconds of video. Compare the block start in orange with the halfway point in green.","Each bar takes the median absolute change at that tick within each seed, then the median over four seeds. The vertical scale adapts to each chart. These measurements come from raw pixels, before video encoding."],
+ face:["Does the mouth move in silence?","Compare the same face at the same instant. Switch the history, change the random draw or add a word to see what changes.","Landmarks were measured on original frames. These cropped previews use a separate video encode. Shaded speech marks the input window. No preference ratings are included."],
+ color:["Does the color follow the history?","Compare the same moment across rendering paths, or swap the previous block’s visual state while keeping the reference, audio and random draws fixed.","Coverage is measured on raw RGB, sampled every fourth pixel in each direction. A trigger can come from the background. The swaps test the cause of a defect. They can cause visible jumps at the cut."],
+ time:["Where does a turn spend its time?","Inspect one recorded turn at a time. The eight stages below add up to that turn’s first local sound.","The switch calculation uses 96 simulated starts. It is a separate test from the 24 local replays. Offsets reuse the same speech and do not represent different callers."],
+ size:["How much body motion survives?","Separate decoder trimming from the change in rendering resolution. Compare the 24 fps display with the original 25 Hz source.","The size change also changes the noise grid and execution path. The eight portraits were resampled as groups in 20,000 bootstrap draws. These are descriptive checks on this panel."]};
+function pick(which){
+ video.pause(); mode=which;show("oops",false);
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
+ ["title","intro","foot"].forEach((id,i)=>text(id,titles[mode][i]));
+ show("player",mode==="face"||mode==="color");show("delay",mode==="time");show("bands",mode==="size");
+ show("colorfields",mode==="color");show("facefields",mode==="face");
+ show("luma",mode==="light");
+ show("cutControls",mode==="color");
+ if(mode==="time"){timing();return}
+ if(mode==="size"){size();return}
+ if(mode==="light"){luma();return}
+ option("metric",mode==="face"?api:colorMetrics); load();
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>{
+    if(location.hash==="#"+b.dataset.view)pick(b.dataset.view);
+    else location.hash=b.dataset.view;
+ };
+ if(b.dataset.view in study&&!study[b.dataset.view].length)b.hidden=true;
+});
+function load(){
+ video.pause();
+ let file,labels,note,read,m;
+ if(mode==="face"){
+   const f=study.faces[$("person").value], i=sel("comparison"), j=sel("seed");
+   show("altField",i>=4);
+   if(i>=4){
+     const prev=$("altSeed").value,grid=study.grid[$("person").value];
+     option("altSeed",f.rows.map((r,k)=>[k,r.seed]).filter(([k])=>k!==j));
+     if(prev!==""&&Number(prev)!==j)$("altSeed").value=prev;
+     const other=Number($("altSeed").value),change=i-4;
+     const index=[j*21,j*21+(other-j)*[16,4,1][change]];
+     labels=["Unchanged",["New opening","New history","New draw"][change]];
+     file=grid.file;signals=index.map(k=>grid.tracks[k]);
+     crop={grid:true,width:256,height:224,x:index.map(k=>(k%8)*256),y:index.map(k=>Math.floor(k/8)*224),n:96,word:false,start:0};
+     const delta=signals[0].lip.map((a,k)=>Math.abs(a-signals[1].lip[k]));
+     pauseAt=delta.indexOf(Math.max(...delta));
+     note="Silent throughout";
+     read=["Swap the initial visual reference code. Keep recent video and future random draws fixed.","Swap the most recent visual state. Keep the opening and future random draws fixed.","Change only the random draws after the cut. Keep both visual states fixed."][change]+" The preview starts at the largest lip gap difference. These are diagnostic state swaps.";
+   }else{
+   const cols=[[0,1],[1,2],[1,3],[2,4]][i];
+   labels=[["Whole · Quiet","Split · Quiet"],["Quiet history","After speech"],["Still quiet","First word"],["Still quiet","Next word"]][i];
+   crop={width:256,height:224,x:cols.map(v=>256*v),y:256*j,n:96,word:i>=2,start:0};
+   file=f.file;signals=cols.map(c=>f.rows[j].tracks[c]);pauseAt=i>=2?38:(i===1?2:10);
+   const events=signal=>{let lo=0,hi=0,on=false,count=0;for(const x of signal.lip){lo=x<=8?lo+1:0;hi=x>8?hi+1:0;if(lo>=4)on=true;if(on&&hi>=4){on=false;count++}}return count};
+   if(i===0){
+     note="Reopenings in silence";
+     read="Whole "+events(signals[0])+" · Split "+events(signals[1])+". A reopening needs four frames at or below 8%, then four above. A smile can count. For portrait 08, try seed 761887 as a quiet control.";
+   }else if(i===1){
+     note="Watch the first second";read="Both continuations receive silence. On portraits 05 and 06, a large initial change often comes from the mouth closing after speech.";
+   }else{
+     note="Check the common prefix";read="The first 16 frames match exactly. A word enters the audio at 1.28 s. The renderer can use seven ticks of lookahead, so the remaining pre-word frames may differ.";
+   }
+   }
+ }else{
+   const base=study.color[sel("scene")], choice=sel("swap"), parts=choice>=4;
+   const r=parts?base.parts:base,rev=choice===1||choice===5;
+   show("cutControls",choice<2||parts);
+   if(choice>=2&&!parts){
+    const i=choice-2;
+    labels=i?["Standard decoder","Short decoder"]:["Whole block","Split block"];
+    crop={width:512,height:384,x:[512*i,512*(i+1)],y:0,n:384+r.lead,lead:0,word:false,start:r.source*32-r.lead,methods:true};
+    signals=r.pathTracks.slice(i,i+2); file=r.methodsFile;
+    const v=r.pathTracks[1].green;pauseAt=v.indexOf(Math.max(...v.slice(r.lead)),r.lead);crop.peak=pauseAt;
+    note="Block "+r.source+" · Same tick";
+    read=i?"Both decoders receive identical latents. Compare the color near the edges as well as the center. The chart uses the raw frames.":"The whole and split paths start at the same reference with the same audio. Differences can build up over earlier blocks.";
+   }else{
+   labels=rev?["Early control","Late history"]:["Late control","Early history"];
+   crop={width:512,height:384,x:[0,512],y:rev?384:0,n:384+r.lead,lead:r.lead,word:false,start:32*(rev?r.donor:r.source)-r.lead};
+   signals=rev?r.tracks.slice(2):r.tracks.slice(0,2);file=r.file;
+   const v=signals[rev?1:0].green;pauseAt=v.indexOf(Math.max(...v.slice(r.lead)),r.lead);crop.peak=pauseAt;
+   note="Blocks "+r.source+" and "+r.donor;
+   const jump=rev?r.jump.slice(2):r.jump.slice(0,2);
+   read="At 0.64 s, the face center moved "+jump[0].toFixed(1)+" px in the control and "+jump[1].toFixed(1)+" px after the swap. Step across the cut to check the jump.";
+   if(parts){
+     labels=["Channel means","Spatial pattern"];
+     note=rev?"Late state into early video":"Early state into late video";
+     read="At 0.64 s, the face center moved "+jump[0].toFixed(1)+" px after replacing the channel means and "+jump[1].toFixed(1)+" px after replacing the spatial pattern.";
+   }
+   }
+ }
+ for(const [i,id] of ["left","right"].entries()){
+   text(id,labels[i]);text(i?"lb":"la",labels[i]);
+   const c=$(xy[i]); c.width=crop.width;c.height=crop.height;
+ }
+ crop.note=note;crop.read=read;$("seek").max=crop.n-1;
+ graph(); update(pauseAt);
+ if(file!==lastSrc){lastSrc=file;toggle(false);video.src=file;video.load()}else jump(pauseAt);
+}
+
+function toggle(ok=true){
+ for(const id of ["back","next","play","seek"])$(id).disabled=!ok;
+}
+function update(i){
+ last=Math.max(0,Math.min(crop.n-1,i));$("seek").value=last;
+ text("clock",seconds(last));text("source","Frame "+(last+1)+" / "+crop.n+(mode==="color"?" · Tick "+(last+crop.start):(crop.word&&last>=32&&last<54?" · Word":" · Silence")));
+ const m=$("metric").value;
+ ["va","vb"].forEach((id,k)=>text(id,signals[k][m][last].toFixed(mode==="face"?1:2)+"%"));
+ const cur=$("cursor");if(cur)cur.setAttribute("transform","translate("+(33+287*last/(crop.n-1))+" 0)");
+}
+function paint(i){
+ if(video.readyState<2||video.seeking||$("player").hidden)return;
+ for(const [j,id] of xy.entries()){
+   const c=$(id), w=c.width,h=c.height;
+   c.getContext("2d").drawImage(video,crop.x[j],crop.grid?crop.y[j]:crop.y,w,h,0,0,w,h);
+ }
+ update(i);toggle();
+}
+function jump(t){
+ video.pause();t=Math.min(crop.n-1,Math.max(0,t));pauseAt=t;
+ if(video.readyState<1)return;
+ if(!video.seeking&&Math.floor(video.currentTime*25+.0001)===t&&video.readyState>=2){paint(t);return}
+ video.currentTime=(t+.15)/25;
+}
+video.onloadedmetadata=()=>{
+ if(Math.round(video.duration*25)!==crop.n || video.videoWidth!==(crop.grid?2048:crop.n===96?1280:crop.methods?1536:1024) || video.videoHeight!==(crop.grid?1792:crop.n===96?1024:crop.methods?384:768)){
+ err("The video and measurement grids do not match.");toggle(false);return}
+ jump(pauseAt);
+};
+video.onseeked=()=>paint(Math.floor(video.currentTime*25+.0001));
+video.onloadeddata=()=>{if(video.paused&&!video.seeking)paint(Math.floor(video.currentTime*25+.0001))};
+function playLabel(on){
+ $("play").innerHTML='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="'+(on?'M2 1h4v14H2zM10 1h4v14h-4z':'M2 1l13 7-13 7z')+'"/></svg>'+(on?'Pause':'Play');
+}
+playLabel(false);
+function clock(){
+ if(video.paused)return;
+ if(video.requestVideoFrameCallback){
+    animation=video.requestVideoFrameCallback((t,frame)=>{
+      if(video.paused)return;
+      paint(Math.round(frame.mediaTime*25));clock()
+    });
+ }else animation=requestAnimationFrame(()=>{paint(Math.floor(video.currentTime*25));clock()})
+}
+video.onplay=()=>{playLabel(true);clock()};
+video.onpause=()=>{
+ if(video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(animation);
+ else cancelAnimationFrame(animation);
+ playLabel(false);
+ if(video.ended)paint(crop.n-1);
+};
+$("play").onclick=()=>{
+ if(video.paused){ if(last>=crop.n-1)video.currentTime=0;
+ video.play().catch(e=>{if(e.name!=="AbortError")err("Playback unavailable. "+e.message)})}
+ else video.pause()
+};
+$("back").onclick=()=>jump(last-1);$("next").onclick=()=>jump(last+1);
+$("before").onclick=()=>jump(crop.lead-1);$("after").onclick=()=>jump(crop.lead);$("peak").onclick=()=>jump(crop.peak);
+$("seek").oninput=()=>jump(Number($("seek").value));
+$("plot").onclick=e=>{
+ const b=$("plot").getBoundingClientRect(), pos=330*(e.clientX-b.x)/b.width;
+ jump(Math.round((pos-33)*(crop.n-1)/287))
+};
+function graph(){
+ const m=$("metric").value, eye=m==="lid", color=mode==="color";
+ const s=signals.map(a=>a[m]), th=eye?65:color?.5:8, inc=eye?20:color?.5:5;
+ if(!color){
+   text("title",eye?"Do both paths show the same blink?":titles.face[0]);
+ }
+ if(eye&&sel("comparison")<4){
+   const longest=series=>{
+     let run=0,best=0;
+     for(const value of series){run=value<65?run+1:0;best=Math.max(best,run)}
+     return 40*best;
+   };
+   text("note","Longest span below 65%");
+   text("read",$("left").textContent+" "+longest(s[0])+" ms. "+$("right").textContent+" "+longest(s[1])+" ms. Watch the eyelids as they reopen. Low readings can also come from a downward glance.");
+ }else{
+   text("note",crop.note);text("read",crop.read);
+ }
+ const high=Math.max(...s.flat()),top=Math.ceil(Math.max(th*1.35,high*1.03)/inc)*inc;
+ const x=i=>33+287*i/(crop.n-1),y=v=>128-v*114/top;
+ let content=crop.word?'<rect x="'+x(32)+'" y="14" height="114" width="'+(x(54)-x(32))+'" fill="#e4ebfa"/>':'';
+ for(const v of [0,top/2,top]){
+   content+='<path stroke="#d7dfeb" d="M33 '+y(v)+'h287"/><text fill="#4a5972" font-size="11" text-anchor="end" x="29" y="'+(y(v)+4)+'">'+(+v.toFixed(2))+'</text>';
+ }
+ content+='<path stroke="#77849a" stroke-dasharray="3 4" d="M33 '+y(th)+'h287"/>';
+ if(color&&crop.lead)content+='<path stroke="#7487a9" stroke-dasharray="3 3" d="M'+x(crop.lead)+' 14v114"/>';
+ s.forEach((values,j)=>{
+    const path=values.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+    content+='<path d="'+path+'" fill="none" stroke="'+(j?"#aa500d":"#234dbe")+'" stroke-width="'+(j?1.9:2.25)+'" stroke-linejoin="round" '+(j?'stroke-dasharray="5 2"':'')+'/>';
+ });
+ for(const i of [0,1,2,3]){content+='<text x="'+(33+287*i/3)+'" text-anchor="'+(!i?"start":i===3?"end":"middle")+'" y="148" fill="#4a5972" font-size="11">'+(crop.n*i/75).toFixed(2)+'s</text>'}
+ $("plot").innerHTML=content+'<g id="cursor"><path stroke="#14223c" d="M0 10v119"/><circle r="3" cy="10" fill="#14223c"/></g>';
+ text("explain",eye?"Both eyes relative to a fixed open-eye reference. The dashed line marks 65%. Glasses, head pose and gaze can affect this estimate.":color?"The dashed line marks 0.5% green coverage. Choose the full frame or center to locate a trigger.":"Lip gap as a percentage of mouth width. The dashed line marks 8%. Click the plot to seek.");
+ update(last);
+}
+$("metric").onchange=graph;
+for(const id of ["person","seed","comparison","altSeed","swap","scene"])$(id).onchange=load;
+const timeNames=["Provider","Audio context","Wait for render slot","Render","Other preparation","Encoded hold","Playback queue","Leading silence"];
+const lightsets=[["split-raw","Silent · split"],["whole-raw","Silent · whole"],["short512-raw","Mixed · short 512"],["short512-display","Mixed · short 512 at 24 fps"]];
+const signedsets=[["plain-all","Split · full image"],["whole-all","Whole · full image"],["trim-all","Short · full image"],["plain-wall","Split · background"],["whole-wall","Whole · background"],["trim-wall","Short · background"],["short512-all","Mixed · short 512"]];
+for(const [title,list,values] of [["Change per tick",lightsets,study.light],["Relative to the last frame",signedsets,study.profiles]]){
+ const group=document.createElement("optgroup");
+ group.label=title;
+ for(const [name,label] of list)if(values.some(r=>r.path===name))group.append(new Option(label,name));
+ if(group.childElementCount)$("lumaset").append(group);
+}
+function luma(){
+ const selected=$("lumaset").value;
+ const signed=study.profiles.some(r=>r.path===selected);
+ const rows=(signed?study.profiles:study.light).filter(r=>r.path===selected);
+ text("foot",signed?"Each bar is the median difference from the last image of the preceding block. "+(selected==="short512-all"?"The height is the median of four repeat medians. The counts pool all four runs.":"These matched windows come from one recorded run for this portrait.")+" The scale adapts to each chart. All readings use pixels before encoding.":titles.light[2]);
+ const prev=$("lumaperson").value;
+ option("lumaperson",rows.map(r=>[r.portrait,r.portrait.slice(-2)]));
+ const a=rows.find(r=>r.portrait===prev)||rows[0];
+ $("lumaperson").value=a.portrait;
+ const svg=$("lightcurve"), width=Math.round(Math.max(230,svg.getBoundingClientRect().width)),h=214;
+ const cap=Math.max(.1,Math.ceil(Math.max(...a.y)*11)/10),dx=(width-37)/32;
+ const bottom=signed?Math.min(0,Math.floor(Math.min(...a.y)*11)/10):0;
+ svg.setAttribute("viewBox","0 0 "+width+" "+h);
+ text("lighttitle",signed?"Brightness across a block":"Absolute brightness change");
+ text("lightsub",signed?"Median difference from the previous block’s last image, on a 0–255 scale":"Median per source tick on a 0–255 scale");
+ svg.setAttribute("aria-label",signed?"Brightness relative to preceding block. First eight ticks minus last eight "+a.delta.toFixed(3):"Brightness change by tick. Tick zero ranks "+a.rank+" of 32 with a change of "+a.y[0].toFixed(3));
+ const y=v=>h-25-(v-bottom)/(cap-bottom)*(h-39);
+ let chart="";
+ for(const v of (bottom<0?[bottom,0,cap]:[0,cap/2,cap])){
+   chart+='<path stroke="#d8e1ea" d="M34 '+y(v)+'H'+width+'"/><text x="28" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="#4a5972">'+v.toFixed(2)+'</text>';
+ }
+ for(const [i,v] of a.y.entries()){
+   const pos=35+dx*i, color=i===0?"#aa500d":i===16?"#077987":"#6b8ccf";
+   chart+='<rect x="'+pos+'" y="'+Math.min(y(0),y(v))+'" width="'+(dx*.8)+'" height="'+Math.abs(y(0)-y(v))+'" fill="'+color+'" rx="1"><title>Tick '+i+' · '+v.toFixed(3)+'</title></rect>';
+   if(i%8===0||i===31)chart+='<text x="'+(pos+dx*.4)+'" y="'+(h-7)+'" font-size="11" text-anchor="'+(i===31?"end":"middle")+'" fill="#4a5972">'+i+'</text>';
+ }
+ svg.innerHTML=chart;
+ text("at0",a.y[0].toFixed(3));text("at16",a.y[16].toFixed(3));
+ text("lightcaveat",signed?"The zero line is the previous block’s final image. Positive values are brighter. We use whole frames or a fixed background patch. Subject movement can still affect both. A small change may be invisible.":"This measures changes in the average brightness of the entire frame. A high bar can come from motion, a change in lighting or a cut. Even the tallest bar may be too small to see.");
+ if(signed){
+   text("lumabase","First eight ticks minus last eight, median difference "+(a.delta>0?"+":"")+a.delta.toFixed(3)+"."+(selected==="short512-all"?" We summarize each of four repeats first.":""));
+   text("peaklabel",a.higher+" of "+a.count+" blocks started brighter");
+   text("lumanote","We compare the average of the first eight frames with the last eight. "+(a.qualified?a.returned+" of "+a.qualified+" jumps of at least 0.25 levels returned to within half the jump on the next frame.":"No initial jumps reached 0.25 levels."));
+   return;
+ }
+ text("lumabase","At other ticks the typical change was "+a.inside.toFixed(3)+".");
+ text("peaklabel","The block boundary ranks "+a.rank+" of 32");
+ text("lumanote",selected.startsWith("short")?"Each repeat uses 24 blocks with speech and silence."+(selected.endsWith("display")?" A change across a skipped tick is divided evenly between the two source ticks.":""):"Each silent continuation contains only two full block transitions. Use the longer mixed clips to check whether this pattern persists.");
+}
+$("lumaset").onchange=$("lumaperson").onchange=luma;
+window.addEventListener("resize",()=>{if(mode==="light")luma()});
+function timing(){
+ const q=study.timing;
+ text("median",(q.median/1000).toFixed(2)+" s");text("p95",(q.p95/1000).toFixed(2)+" s");text("savings",q.wins+" of "+q.n+" theoretical wins");
+ const offsets=q.turns.filter(a=>a.name===$("recording").value);
+ const prior=$("offset").value;
+ option("offset",offsets.map(r=>[r.phase,r.phase+" ticks"]));
+ if(offsets.some(x=>String(x.phase)===prior))$("offset").value=prior;
+ turn();
+}
+function turn(){
+ const row=study.timing.turns.find(a=>a.name===$("recording").value&&a.phase===+$("offset").value);
+ const scale=Math.max(...study.timing.turns.flatMap(a=>a.stages));
+ $("delaybars").innerHTML=row.stages.map((u,i)=>'<div class="meter"><div class="metricname"><span>'+timeNames[i]+'</span><strong>'+(u<10?u.toFixed(2):Math.round(u).toLocaleString("en"))+' ms</strong></div><div class="track"><div style="width:'+(100*u/scale)+'%" class="fill"></div></div></div>').join("");
+ text("elapsed",(row.ms/1000).toFixed(2)+" s to first local sound");
+ text("words",row.words?"First substantive word within "+row.words.map(x=>(x/1000).toFixed(2)).join("–")+" s.":"There is no verified first-word timestamp for this recording.");
+}
+$("recording").onchange=timing;$("offset").onchange=turn;
+function size(){
+ const [control,test]=[["regular512","short512"],["short512","short640"],["regular512","short640"]][sel("contrast")];
+ const track=$("sizeclock").value, display=track==="display";
+ const q=study.size.filter(a=>a.track===track&&a.control===control&&a.test===test);
+ const times=display?{net8:"8 intervals",net32:"32 intervals",net64:"64 intervals"}:{net8:"320 ms",net32:"1.28 seconds",net64:"2.56 seconds"};
+ text("sizeclocknote",display?"The 24 fps cap skips one frame per second. The three windows span 320–360 ms, 1.32–1.36 s and 2.64–2.68 s of source time. Motion is normalized by elapsed time.":"Every source interval lasts 40 ms. These windows include all frames before the display cap is applied.");
+ const unit=display?["8","32","64"]:["320 ms","1.28 s","2.56 s"];
+ document.querySelectorAll("#perportrait thead th:not(:first-child)").forEach((node,i)=>node.textContent=unit[i]);
+ const fmt=v=>(100*v).toFixed(1)+"%";
+ const low=Math.min(.4,...study.size.map(r=>Math.floor(r.low*10)/10)), high=Math.max(1.4,...study.size.map(r=>Math.ceil(r.high*10)/10));
+ const pct=z=>100*(z-low)/(high-low);
+ $("rowset").replaceChildren();
+ for(const key of Object.keys(q[0].people).sort()){
+   const row=$("rowset").insertRow();
+   const head=document.createElement("th");
+   head.scope="row";head.textContent=key.slice(-2);row.append(head);
+   for(const name of Object.keys(times)){
+     row.insertCell().textContent=fmt(q.find(x=>x.metric===name).people[key]);
+   }
+ }
+ $("intervals").innerHTML=Object.keys(times).map(metric=>{
+ const r=q.find(r=>r.metric===metric);
+ return '<div class="interval"><div class="split"><span>'+times[metric]+'</span><strong>'+fmt(r.estimate)+'</strong></div><div class="conf" style="background:linear-gradient(90deg,transparent calc('+pct(1)+'% - 1px),#8592ac '+pct(1)+'%,transparent calc('+pct(1)+'% + 1px)),linear-gradient(90deg,transparent '+pct(.95)+'%,#e5f4ef '+pct(.95)+'%,#e5f4ef '+pct(1.15)+'%,transparent '+pct(1.15)+'%)"><i class="whisker" style="left:'+pct(r.low)+'%;width:'+(pct(r.high)-pct(r.low))+'%"></i><i class="point" style="left:'+pct(r.estimate)+'%"></i></div><div class="axis"><span>'+Math.round(low*100)+'%</span><span>Interval '+fmt(r.low)+' – '+fmt(r.high)+'</span><span>'+Math.round(high*100)+'%</span></div></div>'
+ }).join("")
+}
+$("contrast").onchange=$("sizeclock").onchange=size;
+function route(){
+ const tab=Array.from(document.querySelectorAll('nav button')).find(b=>!b.hidden&&"#"+b.dataset.view===location.hash);
+ pick(tab?tab.dataset.view:"face");
+}
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>

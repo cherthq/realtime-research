@@ -6,6 +6,8 @@
 
 This research branch leaves the demo settings and weights unchanged. We adapted [Karpathy's autoresearch loop](https://github.com/karpathy/autoresearch/blob/master/program.md) to video inference. Each proposal has a bounded run, a matched control, a recorded decision and a reason to stop. The study includes rejected changes, incomplete runs and hardware limits. The paper and public implementation of [Avatar-Forever](https://github.com/leeruibin/avatarforever) are the starting point.
 
+For the later timing, eye, mouth, color and resolution checks, see the [follow-up results](phase45/FOLLOW_RESULTS.md) and [reproduction guide](phase45/FOLLOW_RUN.md).
+
 ## Rendering the same work faster
 
 ![Full blocks and replaceable halves with four steps, H100](evidence/phase45/speed.svg)

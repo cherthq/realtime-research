@@ -1,5 +1,9 @@
 # Replaying the four-step study
 
+[Follow-up results](FOLLOW_RESULTS.md) · [Experiment plan and decision rules](REMAINING.md) · [Check or repeat the follow-up](FOLLOW_RUN.md)
+
+The instructions below reproduce the earlier study. The follow-up uses a separate directory and preserves every original control.
+
 [Findings](../PHASE45.md) · [Decisions](CHOICES.md) · [Protocol](DESIGN.md) · [Implementation](METHOD.md) · [Paired controls](CONFIRM.md) · [Private input setup](../phase3/README.md#replay-the-evidence)
 
 Use the checkout root's `research/chertavatar` directory for the commands below. The research graph is opt-in, runs entirely offline and does not change the demo. No camera, API calls or phone are involved. The separate [external fixture](EXTERNAL.md) needs a one-time public data download.

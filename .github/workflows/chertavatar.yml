@@ -32,6 +32,7 @@ jobs:
           cat evidence/phase4/results.md >> "$GITHUB_STEP_SUMMARY"
           python -m phase4.figure
           python -m phase45.evidence
+          python -m phase45.follow_audit
           python -m phase45.figure
           head -n 3 evidence/phase45/results.md >> "$GITHUB_STEP_SUMMARY"
           git diff --exit-code -- evidence/phase3/results.svg evidence/phase4/*.svg evidence/phase4/results.md evidence/phase45/*.svg
