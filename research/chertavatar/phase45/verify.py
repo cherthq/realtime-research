@@ -22,7 +22,7 @@ def audio(blocks):
     return pcm
 
 
-def engine(backend, width):
+def engine(backend, width, *, compact=False):
     from phase3.graphs import GraphEngine
     from phase3.pixels import PixelFusion
     from phase3.rms import ExactNorm
@@ -41,13 +41,18 @@ def engine(backend, width):
         prepared_audio="graph",
         cue_cache=True,
         normalized_text=True,
-        swap_cues=True,
+        swap_cues=not compact,
     )
     graph.window = width
     graph.pixels = PixelFusion()
     if width == 16:
         warm_decoder(backend, graph)
-    graph.prime(backend, reclaim=True)
+    if compact:
+        from .resident import SingleBank
+
+        SingleBank().prime(graph, backend)
+    else:
+        graph.prime(backend, reclaim=True)
     if width == 16:
         install(graph)
     return graph
@@ -127,7 +132,11 @@ def block(b, saved, data, start, width, graph):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("whole", "split"))
+    parser.add_argument(
+        "mode",
+        choices=("whole", "split", "compact"),
+        help="compact uses the split renderer with a single active prompt bank",
+    )
     parser.add_argument(
         "--blocks", type=int, choices=range(4, 33), default=6, metavar="4..32"
     )
@@ -154,7 +163,7 @@ def main():
             f.put(b, initial)
             torch.cuda.empty_cache()
             if name == "graph":
-                g = engine(b, width)
+                g = engine(b, width, compact=args.mode == "compact")
             block(b, initial, data[: 39 * f.FS], 0, width, g)
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
@@ -177,6 +186,8 @@ def main():
             del state, frames
         if g.replays - start_count != args.blocks * 4 * (32 // width):
             raise ValueError("Not every evaluation used the captured graph")
+        if args.mode == "compact" and g.slots.checks != 3 * 192 * 4:
+            raise ValueError("Incomplete quiet/onset/speaking projection check")
         counters = thermal.verify(before, thermal.sample())
         report = {
             "mode": args.mode,
@@ -193,6 +204,7 @@ def main():
             "thermal_counters": counters,
             "pcm_sha256": f.hasharr(data),
             "trace_sha256": hashlib.sha256(json.dumps(reference).encode()).hexdigest(),
+            "checked_projections": getattr(g.slots, "checks", 0),
         }
         print(report)
         f.write("complete.json", report)
