@@ -19,7 +19,10 @@ def hooked(module):
 
 
 class HistoryReuse:
-    def __init__(self, model, mode):
+    def __init__(self, model, mode, *, steps=2):
+        if steps not in (2, 4) or (steps == 4 and mode == "mixed"):
+            raise ValueError("Unsupported history schedule")
+        self.steps = steps
         if mode not in ("plain", "mixed", "single"):
             raise ValueError("Unknown selective projection mode")
         self.mode = mode
@@ -35,7 +38,8 @@ class HistoryReuse:
                 route = block.video_to_audio_attn
                 if not (hooked(route.to_k) or hooked(route.to_v)):
                     self.slots.update((step, 4 * i + AV) for step in range(2))
-        if len(blocks) != 48 or skip != [0, 24, 47]:
+        expected = [0, 24, 47] if steps == 2 else []
+        if len(blocks) != 48 or skip != expected:
             raise ValueError("The sampler's value projection hooks changed")
 
     def attend(self, cache, key, left, q, k, v):
@@ -67,7 +71,7 @@ class HistoryReuse:
         slot = (0, index)
         if slot not in self.slots or not hasattr(cache, "video_bank"):
             return None
-        if self.mode != "single" or index % 4 != VV or step not in (0, 1):
+        if self.mode != "single" or index % 4 != VV or step not in range(self.steps):
             raise ValueError("Only step-invariant self history can use this path")
         if slot not in cache.video_bank:
             raise ValueError("Missing committed history")

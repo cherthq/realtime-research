@@ -1,5 +1,7 @@
 # ChertAvatar streaming experiments
 
+[Four-step CUDA replay](PHASE45.md) compares whole and interruptible rendering against their eager controls using fixed inputs. Includes the benchmark commands, measured limits and Phase 4.5 experiment log.
+
 **How much faster can a caller see and hear a reply?** In [24 matched replays](PHASE4.md) with an opening prepared in advance, the first packet of listening video reached the test receiver in **0.92 ms** instead of **414.30 ms** at the median. The first reply audio still took **3.26 seconds** after the question. These are local receiver measurements after setup. The live call path and its phone latency remain unverified.
 
 [One-page results](evidence/phase4/results.md) · [Timing comparison](evidence/phase4/timing.svg) · [Reproduce the experiments](phase4/README.md) · [Numerical checks](evidence/phase4)

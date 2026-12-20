@@ -1,4 +1,4 @@
-"""Per-sampler CUDA graphs for the four steady-state transformer passes.
+"""Per-sampler CUDA graphs for steady-state transformer passes.
 
 Only graph the 48 transformer blocks. Audio, prompt preparation, the
 scheduler, stochastic sampler, VAE and cancellation are outside capture.
@@ -216,6 +216,13 @@ def snapshot(dst, src, *, shared=False):
     dst.populated = True
 
 
+def _solver_steps(sigmas):
+    steps = len(sigmas) - 1
+    if steps not in (2, 4):
+        raise ValueError("Expected two or four solver evaluations")
+    return steps
+
+
 class GraphEngine(Engine):
     def __init__(
         self,
@@ -344,7 +351,9 @@ class GraphEngine(Engine):
         from realtime.gpu.prompt_cache import FixedPromptCache
 
         blocks = self.model.transformer_blocks
+        # Attentive cue trials also capture text directly, before prime().
         self.schedule = b.sigmas
+        steps = _solver_steps(self.schedule)
         names = ("speaking", "quiet", "onset") if self.cue_cache else ("speaking",)
         self.prompts = {name: b.prompt_contexts[name] for name in names}
         slots = [
@@ -359,7 +368,7 @@ class GraphEngine(Engine):
                     if key == "k_norm":
                         attn.to_k = torch.nn.Sequential(attn.to_k, attn.k_norm)
                         attn.k_norm = torch.nn.Identity()
-            b.prompt_cache = self.text = FixedPromptCache(blocks, 2, names)
+            b.prompt_cache = self.text = FixedPromptCache(blocks, steps, names)
             bound = [
                 getattr(module, key) for module, key, _ in slots if key != "k_norm"
             ]
@@ -379,6 +388,7 @@ class GraphEngine(Engine):
             )
         self.embedding_cache = None
         self.model = b.modules.transformer.velocity_model
+        self.evaluations = _solver_steps(b.sigmas)
         if self.reuse_history:
             from .selective import HistoryReuse
 
@@ -393,7 +403,9 @@ class GraphEngine(Engine):
                 raise ValueError(
                     "This cache requires unmodified projections and coordinates"
                 )
-            self.selective = HistoryReuse(self.model, self.reuse_history)
+            self.selective = HistoryReuse(
+                self.model, self.reuse_history, steps=self.evaluations
+            )
             if self.reuse_history == "single":
                 self.splice = self.selective.splice
         saved = f.take(b)
@@ -450,7 +462,7 @@ class GraphEngine(Engine):
             torch.cuda.current_stream().wait_stream(side)
             f.put(b, saved)
         if len(self.branches) != 32 // self.window or any(
-            len(v.calls) != 2 for v in self.branches.values()
+            len(v.calls) != self.evaluations for v in self.branches.values()
         ):
             raise RuntimeError("Incomplete graph set")
         if self.norm is not None and not self.norm.verified:
@@ -462,7 +474,7 @@ class GraphEngine(Engine):
         if self.schedule_enabled:
             from .schedule_cache import Schedule
 
-            self.embedding_cache = Schedule(self.model)
+            self.embedding_cache = Schedule(self.model, steps=self.evaluations)
         self.replays = self.eager = 0
         if self.workspace:
             self.workspace.clear()
@@ -585,17 +597,20 @@ class GraphEngine(Engine):
         self.replays += 1
         if not suffix:
             cache.populated = True
+        # No persistent output is needed until the last Euler evaluation.
+        if step + 1 < self.evaluations or self.window == 32:
+            return outputs
         continuation = index + 1 < 32 // self.window
-        if step and bool(slot.out) != (
+        if bool(slot.out) != (
             continuation or getattr(self, "save_eight", False)
         ):
             raise ValueError("Missing or unexpected continuation")
-        if step and not suffix:
+        if not suffix:
             defer = getattr(memory, "defer", None)
             if defer is not None and defer(cache, result, slot):
                 return outputs
             snapshot(cache, slot.cache, shared=self.shared)
-        if step and slot.out:
+        if slot.out:
             # A fresh prefix is needed after every non-final segment.
             # Suffix branches read old AR features without modifying them.
             result.update(bank(None, slot.out))

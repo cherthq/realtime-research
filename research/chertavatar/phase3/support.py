@@ -43,7 +43,7 @@ def support(count, layers, start, end):
 
 def segment(width, prefix, tokens):
     """Select a graph by committed *video* length, never by call order."""
-    if width not in (8, 16) or tokens <= 0 or tokens % 4:
+    if width not in (8, 16, 32) or tokens <= 0 or tokens % 4:
         raise ValueError("Invalid streaming geometry")
     block = tokens * width // 32
     if prefix < 0 or prefix >= tokens or prefix % block:
