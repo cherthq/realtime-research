@@ -1,6 +1,6 @@
 # Phase 4.5 experiment log
 
-**Use the four-step CUDA graph when the model stays warm.** Whole blocks are suitable when all the audio is ready. The split path lets a caller interrupt between two halves. Both use the full prompt cache. This code runs offline and leaves the deployed worker, weights and call settings unchanged.
+**Use the four-step CUDA graph when the model stays warm.** Whole blocks are suitable when all the audio is ready. The split path exposes a boundary after 16 frames for a scheduler to handle an interruption. Both use the full prompt cache. This code runs offline and leaves the deployed worker, weights and call settings unchanged.
 
 [Full study][study] · [Original run ledger][ledger] · [Follow-up runs][follow] · [Public inputs][public]
 
@@ -10,7 +10,16 @@ Run eager and graph execution at the same width, BF16, 512 × 384, with four eva
 
 Timing starts after restoring the block and synchronizing CUDA. It includes generation through synchronized RGB readback. Loading, graph capture, warm-up, hashes, cooling and playback are outside the interval. Use the output hashes to reject mismatched runs. This measures rendering only.
 
-The [earlier 20-input study][timings] recorded 890 → 434 ms per whole block with the same prompt settings. Its split timing also changed prompt storage. Keep that result separate from the CUDA-only comparison here.
+### Independent CUDA measurements
+
+Two fresh processes per row on one H100 80 GB. Each process ran the same 24 inputs of 32 frames each through eager execution, then CUDA replay. Process order was whole, split, split, whole. Pool the 48 timings per row. The repeats test timing variability on one portrait and a synthetic cue sequence. They do not add independent identities.
+
+| Path | Eager median / p95 (ms) | CUDA median / p95 (ms) | Median speedup | Exact blocks |
+| --- | ---: | ---: | ---: | ---: |
+| Whole | 889.4 / 936.1 | 437.8 / 444.7 | 2.03× | 48/48 |
+| Split, both halves | 1710.6 / 1822.3 | 745.2 / 755.1 | 2.30× | 48/48 |
+
+Both graph paths kept the full 13.50 GiB prompt bank. Eager execution ran first in each process, so this is a warm implementation comparison with fixed within-process order. No measured block changed its RGB output or saved state versus the matching eager run. No thermal counter increased. The separate [20-input study][timings] changed prompt storage in the split arm, so its split numbers are excluded here.
 
 ## What we left out and why
 
@@ -38,12 +47,25 @@ unset PYTORCH_ALLOC_CONF
 export PYTHONPATH="$PWD/../..:$PWD:$PWD/replay:$PWD/playground${PYTHONPATH:+:$PYTHONPATH}"
 export CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python -m unittest -q test_four_step
-for mode in whole split; do
-  CHERT_JOB="$mode" python -m phase45.verify "$mode" --blocks 24
+for job in whole-a split-a split-b whole-b; do
+  CHERT_JOB="$job" python -m phase45.verify "${job%-*}" --blocks 24
 done
+python - <<'PY'
+import json, os
+from pathlib import Path
+import numpy as np
+root = Path(os.environ["CHERT_OUTPUT"])
+for path in ("whole", "split"):
+    runs = [json.loads((root / f"{path}-{i}" / "complete.json").read_text()) for i in "ab"]
+    for key in ("pcm_sha256", "trace_sha256", "prompt_bytes"):
+        assert runs[0][key] == runs[1][key]
+    for mode in ("eager", "graph"):
+        ms = np.concatenate([r["block_ms"][mode] for r in runs])
+        print(path, mode, len(ms), np.percentile(ms, [50, 95]))
+PY
 ```
 
-[The check](phase45/verify.py) uses a bundled portrait and a synthetic tone between silent intervals. The command runs 24 blocks per mode with four quiet and speech cycles. Use the six-block default for a smoke test. Each path carries its own state. It checks pixels, history, reference, audio, cue, random state, graph usage and thermal counters before writing `$CHERT_OUTPUT/<mode>/complete.json`.
+[The check](phase45/verify.py) uses a bundled portrait and a synthetic tone between silent intervals. Each process runs 24 blocks with four quiet and speech cycles. Use the six-block default for a smoke test. Each path carries its own state. It checks pixels, history, reference, audio, cue, random state, graph usage and thermal counters before writing `$CHERT_OUTPUT/<job>/complete.json`.
 
 An initial full-bank split check exhausted the H100 when the eager decoder ran alongside the captured graphs. The checker now runs the reference first and retains only its fingerprints. This tests parity in a small sample. Use the [archived public protocol][public] for randomized timing comparisons.
 
