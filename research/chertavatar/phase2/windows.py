@@ -175,13 +175,15 @@ def window_attention(
 
     with history.install(model, wrap), patch.object(model, history.PROCESS, execute):
         yield
-    assert step == 1
+    assert step == len(b.sigmas) - 2
     if offset:
-        assert len(prior.kv) == 2 * len(model.transformer_blocks) * len(history.MAP)
+        assert len(prior.kv) == (step + 1) * len(model.transformer_blocks) * len(
+            history.MAP
+        )
 
 
 class WindowRenderer:
-    """Bounded 8/16 tick cursor over a warmed two-step renderer."""
+    """Bounded 8/16/32 tick cursor over a warmed two- or four-step renderer."""
 
     # Research subclasses can change the execution strategy without duplicating
     # the transaction, cancellation, RNG or checkpoint ownership rules.
@@ -194,10 +196,11 @@ class WindowRenderer:
         return decoder(z, *args, **kwargs)
 
     def __init__(self, backend, step=16, look=7, *, strict=False):
-        if step not in (8, 16) or look not in (0, 3, 7):
+        if step not in (8, 16, 32) or look not in (0, 3, 7):
             raise ValueError("Unsupported stride or lookahead")
-        if backend.chunk_index < (2 if strict else 1) or len(backend.sigmas) != 3:
-            raise ValueError("Need a warmed two-step renderer")
+        evaluations = len(backend.sigmas) - 1
+        if backend.chunk_index < (2 if strict else 1) or evaluations not in (2, 4):
+            raise ValueError("Need a warmed two- or four-step renderer")
         self.b = backend
         self.reference = backend.reference
         self.step, self.look, self.strict = step, look, strict

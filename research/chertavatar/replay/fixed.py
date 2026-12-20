@@ -71,10 +71,16 @@ def portrait(name):
     return REPO / "realtime/demo-avatars" / (name + ".png")
 
 
-def start(name="call07"):
+def start(name="call07", *, teacher_only=False):
+    """The public four-step study can run without the private two-step adapter."""
     t = time.perf_counter()
     worker = Path(inspect.getfile(AvatarForeverBackend))
-    if os.environ["CHERT_JOB"] not in ("four", "pilot", "parts"):
+    check_adapter = not teacher_only and os.environ["CHERT_JOB"] not in (
+        "four",
+        "pilot",
+        "parts",
+    )
+    if check_adapter:
         assert sha(AP) == ADAPTER
 
     assert sha(WEIGHTS) == RELEASE
@@ -91,13 +97,12 @@ def start(name="call07"):
         cache_prompt=False,
         listening_profile="onset_boost",
     )
+    b.four_step_only = teacher_only
     write(
         "conditions.json",
         {
             "base_sha": RELEASE,
-            "adapter_sha": ADAPTER
-            if os.environ["CHERT_JOB"] not in ("four", "pilot", "parts")
-            else None,
+            "adapter_sha": ADAPTER if check_adapter else None,
             "worker_sha": sha(worker),
             "info": b.info(),
             "upstream_module_sha": sha(inspect.getfile(upstream)),
@@ -122,6 +127,8 @@ def start(name="call07"):
 
 @contextlib.contextmanager
 def sampler(b, steps):
+    if steps == 2 and getattr(b, "four_step_only", False):
+        raise ValueError("This study only permits the original four-step sampler")
     assert steps in (2, 4)
     b.sigmas = torch.tensor(
         STUDENT_SIGMAS if steps == 2 else TEACHER_SIGMAS,
