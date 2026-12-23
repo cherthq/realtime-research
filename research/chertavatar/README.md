@@ -151,6 +151,10 @@ python -m unittest -v
 
 The [replay instructions](AUTO14_REPLAY.md) cover the additional dependencies and private inputs needed to regenerate the experiments. The [trial ledger](AUTO14.tsv) records failed candidates as well as controls.
 
+## Speech onset
+
+[Phase 5](PHASE5.md) checks when edits before speech can meet both the onset deadline and the motion limit. The [paired counts](evidence/phase5/onsets.csv) and [Python tests](test_onset_check.py) need no GPU.
+
 ## Reading the evidence
 
 - Each restart row represents one recording and portrait under one method. Pair indices follow the case list. Time is measured on a 25 Hz clock with the 24 FPS presentation selection. Lip gap is inner-lip separation divided by mouth width. Opening is the first gap above 0.08 in the window from nine ticks before the cut through 12 ticks after the annotated restart. Signed error is generated time minus recorded opening time. An already-open first sample bounds the crossing. The exact earlier start is unknown.
